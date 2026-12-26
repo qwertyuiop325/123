@@ -13,3 +13,7 @@ Mroczna Puszcza: ogólna trudność, paliwo, punkty kontrolne i nagrody są w `P
 Lodowa Przełęcz: to samo w `PRZELECZ` i `ODCINKI_LODU`. Odległość, przy której pojawia się informacja o paliwie (wszystkie mapy): `INFO_O_PALIWIE`.
 
 Skuter śnieżny: wpis `skuter` w `AUTA`. Zachowanie na śniegu jest w polu `snieg`, na pozostałych mapach w `bezSniegu`, a płoza i gąsienica w `ploza`, `plozaPromien` i `gasienica`. Łączny limit premii kolców i opon zimowych: `MAKS_PREMIA_PRZYCZEPNOSCI`.
+
+Trzy najtrudniejsze mapy mają ten sam układ: Przeklęty Kanion w `KANION` i `ODCINKI_KANIONU`, Piekielna Huta w `HUTA` i `ODCINKI_HUTY`, Czarna Dziura w `ORBITA` i `ODCINKI_ORBITY`.
+
+Motocykl, łazik kosmiczny i poduszkowiec: wpisy `motocykl`, `kosmiczny` i `poduszkowiec` w `AUTA`. Pola dodatkowe: `udzialy` (podział napędu na koła), `balans` (obrona przed wywrotką), `osie` (dodatkowe koła), `kopula` (odporność na spadające przedmioty), `poziomowanie` i `slabaGrawitacja`, `poduszka` (śmigło i brak przyczepności).

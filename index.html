@@ -47,8 +47,8 @@
     .karta{width:160px;padding:6px;gap:3px}
     .karta canvas{width:120px;height:60px}
     .ulep{padding:4px 8px}
-    #listaAut{flex-wrap:nowrap;gap:6px;width:100%}                /* wszystkie auta w jednym rzędzie */
-    #listaAut .karta{flex:1 1 0;width:auto;min-width:0;padding:5px 3px;font-size:13px}
+    #listaAut{flex-wrap:nowrap;gap:6px;width:100%;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;flex-shrink:0;padding-bottom:3px}   /* auta w jednym rzędzie, przewijanym w bok */
+    #listaAut .karta{flex:1 0 112px;width:auto;padding:5px 3px;font-size:13px}
     #listaAut .karta canvas{width:100%;height:auto}
     #listaAut .karta .mala{font-size:11px;line-height:1.2;flex:1}
     #listaAut .karta button{padding:7px 6px;font-size:13px}
@@ -200,6 +200,34 @@ const AUTA = [
     obrys:[[-1.4,-0.05],[-1.4,0.35],[-0.6,1.05],[0.25,0.95],[1.6,0.15],[1.5,-0.1],[0.3,-0.2]],
     ton:1.75,                                // wysokość dźwięku silnika
     nazwyUlepszen:{ opony:'Gąsienica i płoza' } },
+  { id:'motocykl', nazwa:'Motocykl', opis:'Rakieta na dwóch kołach, łatwo o wywrotkę', cena:45000,
+    masa:0.5, sila:10.5, vmax:25, przyczepnosc:1.4, sztywnosc:90, tlumienie:10,
+    rozstaw:2.2, promien:0.58, paliwo:85, spalanie:3.0, obrot:7.2, podnoszenie:1, bezwladnosc:1.0,
+    kolor:'#ff5a1f',
+    udzialy:[0.6,0.4],                       // jaka część napędu idzie na tylne i przednie koło
+    balans:{ od:0.35, sila:15 },             // jeździec ciałem broni się przed wywrotką: od jakiego kąta (rad) i jak mocno
+    glowa:{ x:-0.1, y:1.3, r:0.27 },
+    obrys:[[-1.05,0.05],[-0.6,1.05],[0.25,1.0],[0.95,0.4],[0,-0.2]],
+    jezdziec:{ uchwyt:[0.5,-0.82], kolano:[0.12,-0.3], stopa:[-0.05,0.16] },
+    ton:2.1 },
+  { id:'kosmiczny', nazwa:'Łazik kosmiczny', opis:'Sześć kół i szklana kopuła, król słabej grawitacji', cena:60000,
+    masa:1.5, sila:9.0, vmax:14.5, przyczepnosc:1.12, sztywnosc:75, tlumienie:12,
+    rozstaw:3.0, promien:0.5, paliwo:120, spalanie:4.3, obrot:4.0, podnoszenie:1.2, bezwladnosc:1.6,
+    kolor:'#e9edf5',
+    osie:[0],                                // dodatkowe osie między przednią a tylną
+    kopula:true,                             // spadające skały, sople i meteory nie robią krzywdy kierowcy
+    poziomowanie:2.4,                        // w locie bez gazu i hamulca samo wraca do poziomu
+    slabaGrawitacja:{ przyczepnosc:1.3, stabilnosc:0.35, spalanie:0.85 },   // premia tam, gdzie g < 8
+    ton:0.75 },
+  { id:'poduszkowiec', nazwa:'Poduszkowiec', opis:'Płynie nad piachem i taśmami, słabo hamuje', cena:90000,
+    masa:1.0, sila:8.6, vmax:20, przyczepnosc:1.0, sztywnosc:80, tlumienie:12,
+    rozstaw:2.7, promien:0.62, paliwo:110, spalanie:4.4, obrot:4.4, podnoszenie:0, bezwladnosc:1.8,
+    kolor:'#f4a019',
+    osie:[0],
+    balans:{ od:0.3, sila:6 },               // poduszka powietrzna broni się przed wywrotką
+    poduszka:{ tarcie:0.22, wLocie:0.4, wsteczny:5.5, grzaski:0.25 },   // chwyt podłoża, część ciągu w locie, siła hamowania śmigłem, mnożnik oporu błota, zasp i piachu
+    ton:1.35,
+    nazwyUlepszen:{ silnik:'Śmigło', opony:'Dysze sterujące' } },
 ];
 const ULEPSZENIA = [
   { id:'silnik',     nazwa:'Silnik',      opis:'Moc i prędkość maksymalna', cena:300 },
@@ -238,6 +266,15 @@ const POZIOMY = [
   { id:'przelecz', nazwa:'Lodowa Przełęcz', cena:60000, g:9.8, tarcie:0.7, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, snieg:true,
     niebo:['#060b24','#1d3a63'], tlo:['#2b4a75','#1c3254'], grunt:'#33496b', wierzch:'#eef7ff', styl:'przelecz' },
+  { id:'kanion', nazwa:'Przeklęty Kanion', cena:80000, g:9.8, tarcie:0.8, nachylenie:1,
+    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:2, burza:'226,170,104',
+    niebo:['#5a1f2e','#f08a4b'], tlo:['#a8492f','#7a2f26'], grunt:'#8c3f26', wierzch:'#e8a45c', styl:'kanion' },
+  { id:'huta', nazwa:'Piekielna Huta', cena:120000, g:9.8, tarcie:0.85, nachylenie:1,
+    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:3,
+    niebo:['#120d14','#5c2413'], tlo:['#33262c','#211a20'], grunt:'#2c2d35', wierzch:'#8b93a3', styl:'huta' },
+  { id:'orbita', nazwa:'Czarna Dziura', cena:200000, g:6, tarcie:0.85, nachylenie:1,
+    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:4,
+    niebo:['#04030c','#1c0f3d'], tlo:['#2c2358','#1a1538'], grunt:'#232845', wierzch:'#6fe3ff', styl:'orbita' },
 ];
 
 // ---------------- MROCZNA PUSZCZA: TRUDNOŚĆ ----------------
@@ -308,8 +345,89 @@ const ODCINKI_LODU = {
   zamiec:   { nazwa:'Zamieć',              dlugosc:[18,32,55], wiatr:[2,4.5,8], fala:[0.2,0.7,1.4] },
   skocznia: { nazwa:'Skocznia narciarska', stromizna:[0.35,0.55,0.85], dlugosc:[14,25,42], spadek:[0.8,2,4.2], ladowanie:[18,28,46] },
 };
+// ---------------- PRZEKLĘTY KANION, PIEKIELNA HUTA, CZARNA DZIURA ----------------
+// każda kolejna mapa startuje trudniej i szybciej dochodzi do maksimum
+const KANION = {
+  trudnosc: [[0,0.15],[200,0.75],[600,1.25],[1000,1.6],[2000,1.95],[5000,2]],
+  strefy: [
+    { od:0,    nazwa:'',                       moneta:30 },
+    { od:200,  nazwa:'Strefa trudna!',         moneta:30 },
+    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:45 },
+    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:70 },
+    { od:2000, nazwa:'PRZEKLEŃSTWO KANIONU!',  moneta:100 },
+  ],
+  przerwa:[12,11,5], kombinacje:[0,0.15,0.55], ostrzezenie:[8,11,20],
+  kanistry:[230,230,260], pierwszyKanister:260, spalanie:1.5,
+  podwojnaOd:1000, podwojnaSzansa:0.4,
+  punktCo:250, premiaPunktu:k=>400*k, nagrody:{ 500:'epicka', 1000:'legendarna', 2000:'legendarna' },
+};
+const ODCINKI_KANIONU = {
+  sciana:   { nazwa:'Skalne urwisko',   stromizna:[0.6,0.95,1.3], wysokosc:[6,12,24], rozbieg:[14,14,10] },
+  piaski:   { nazwa:'Ruchome piaski',   dlugosc:[10,20,34], tempo:[0.5,0.8,1.05], opor:[0.25,0.45,0.75], glebokosc:[2.4,2.4,2.2], znak:true },
+  glazy:    { nazwa:'Toczące się głazy', ile:[1,3,7], promien:[0.4,0.6,1.1], stromizna:[0.22,0.33,0.42], masa:[0.35,0.4,0.7], predkosc:[8,9,13], odstep:[7,7,4], znak:true },
+  osuwisko: { nazwa:'Spadające skały',  ile:[2,4,10], odstep:[7,5.5,4], promien:[0.3,0.42,0.65], drzenie:[1.2,1,0.75], znak:true },
+  przepasc: { nazwa:'Rozpadlina',       szerokosc:[4.5,8,13.8], spadek:[0.6,1.1,1.6], rozbieg:[22,18,14], znak:true },
+  most:     { nazwa:'Linowy most',      dlugosc:[11,20,38], ugiecie:[0.4,0.7,1.3], zapas:[2.4,1.5,0.95], tempo:[3,4.8,9], znak:true },
+  gejzery:  { nazwa:'Gejzery',          ile:[1,3,6], odstep:[10,9,7.5], okres:[4.4,3.8,3.2], sila:[15,20,26], znak:true },
+  wawoz:    { nazwa:'Suchy wąwóz',      glebokosc:[4,8,15], zjazd:[0.6,0.9,1.25], podjazd:[0.55,0.85,1.05] },
+  chodnik:  { nazwa:'Zawalony chodnik', dlugosc:[9,20,38], luz:[1.3,0.75,0.42], garb:[0.3,0.8,1.15], srodek:[0.12,0.14,0.28], znak:true },
+  zamiec:   { nazwa:'Burza piaskowa',   dlugosc:[20,36,60], wiatr:[2.2,4.6,7.5], fala:[0.2,0.7,1.4] },
+};
+const HUTA = {
+  trudnosc: [[0,0.2],[200,0.85],[600,1.35],[1000,1.7],[2000,2],[5000,2]],
+  strefy: [
+    { od:0,    nazwa:'',                       moneta:40 },
+    { od:200,  nazwa:'Strefa trudna!',         moneta:40 },
+    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:60 },
+    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:90 },
+    { od:2000, nazwa:'PIEKŁO NA ZIEMI!',       moneta:130 },
+  ],
+  przerwa:[12,10,5], kombinacje:[0,0.2,0.6], ostrzezenie:[9,12,20],
+  kanistry:[225,225,250], pierwszyKanister:250, spalanie:1.55,
+  podwojnaOd:800, podwojnaSzansa:0.45,
+  punktCo:250, premiaPunktu:k=>550*k, nagrody:{ 500:'epicka', 1000:'legendarna', 2000:'legendarna' },
+};
+const ODCINKI_HUTY = {
+  tasma:    { nazwa:'Taśmociąg pod prąd', dlugosc:[14,24,40], predkosc:[2.5,6,10], nachylenie:[0.1,0.26,0.42] },
+  prasy:    { nazwa:'Prasy hydrauliczne', ile:[1,3,6], odstep:[14,13,12], okres:[5,4.4,3.9], znak:true },
+  ogien:    { nazwa:'Strugi surówki',     ile:[1,3,7], odstep:[14,13,12], okres:[4.6,3.9,3.4], czynne:[1,1.25,1.4], szer:[0.7,0.9,1.2], znak:true },
+  wahadlo:  { nazwa:'Kula wyburzeniowa',  ile:[1,1,3], odstep:[19,19,19], okres:[9,8.2,7.6], promien:[0.6,0.85,1.2], znak:true },
+  winda:    { nazwa:'Ruchome platformy',  ile:[1,1,3], wychylenie:[0.8,1.5,2.4], okres:[7.4,6.8,6.2], znak:true },
+  tloki:    { nazwa:'Falujące tłoki',     dlugosc:[14,26,42], garb:[0.15,0.36,0.52], predkosc:[1.2,2.6,4] },
+  przepasc: { nazwa:'Kadź z surówką',     szerokosc:[4.5,8,13.8], spadek:[0.6,1.1,1.6], rozbieg:[22,18,14], znak:true },
+  klody:    { nazwa:'Toczące się rury',   ile:[1,3,7], promien:[0.4,0.55,1.0], stromizna:[0.22,0.33,0.42], masa:[0.3,0.35,0.65], predkosc:[8,9,13], odstep:[7,7,4], znak:true },
+  tunel:    { nazwa:'Ciasna rura',        dlugosc:[9,20,38], luz:[1.3,0.75,0.42], garb:[0.3,0.8,1.15], srodek:[0.12,0.14,0.28], znak:true },
+  schody:   { nazwa:'Stalowe schody',     stopnie:[4,9,15], prog:[0.24,0.44,0.75], stopien:[2.5,2.4,1.5] },
+};
+const ORBITA = {
+  trudnosc: [[0,0.35],[200,1.1],[600,1.6],[1000,1.9],[2000,2],[5000,2]],
+  strefy: [
+    { od:0,    nazwa:'',                       moneta:60 },
+    { od:200,  nazwa:'Strefa trudna!',         moneta:60 },
+    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:85 },
+    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:120 },
+    { od:2000, nazwa:'HORYZONT ZDARZEŃ!',      moneta:180 },
+  ],
+  przerwa:[12,8,4], kombinacje:[0,0.3,0.7], ostrzezenie:[10,13,20],
+  kanistry:[220,220,240], pierwszyKanister:240, spalanie:1.5,
+  podwojnaOd:800, podwojnaSzansa:0.4,
+  punktCo:250, premiaPunktu:k=>800*k, nagrody:{ 500:'legendarna', 1000:'legendarna', 2000:'legendarna' },
+};
+const ODCINKI_ORBITY = {
+  grawitacja:{ nazwa:'Pola grawitacyjne', ile:[1,2,4], dlugosc:[12,15,20], lekka:[0.6,0.45,0.3], ciezka:[1.4,1.8,2.4], fala:[0.35,0.75,1.1], znak:true },
+  meteory:  { nazwa:'Deszcz meteorów',   ile:[3,6,13], odstep:[7,5,3.6], promien:[0.35,0.5,0.8], drzenie:[1.1,0.85,0.65], znak:true },
+  lasery:   { nazwa:'Bramki laserowe',   ile:[1,3,7], odstep:[14,13,12], okres:[4.8,4.2,3.6], czynne:[1.1,1.3,1.35], szer:[0.3,0.3,0.3], znak:true },
+  wyrzutnia:{ nazwa:'Wyrzutnia',         szerokosc:[10,18,34], znak:true },
+  plyty:    { nazwa:'Rozpadające się płyty', dlugosc:[12,22,42], ugiecie:[0.15,0.25,0.4], zapas:[2.2,1.3,0.8], tempo:[3.4,5.2,9.5], znak:true },
+  dziura:   { nazwa:'Mała czarna dziura', sila:[1.7,3.5,5.1], znak:true },
+  wahadlo:  { nazwa:'Dryfująca sonda',   ile:[1,2,3], odstep:[21,21,21], okres:[9.6,9.2,8.6], promien:[0.65,0.85,1.2], znak:true },
+  prasy:    { nazwa:'Śluzy',             ile:[1,3,6], odstep:[14,13,12], okres:[5.2,4.7,4.1], znak:true },
+  winda:    { nazwa:'Platformy dokujące', ile:[1,2,3], wychylenie:[0.9,1.7,2.7], okres:[7.2,6.6,6], znak:true },
+  tloki:    { nazwa:'Falujący pokład',   dlugosc:[14,28,45], garb:[0.16,0.32,0.44], predkosc:[1.4,2.8,4.2] },
+};
 // które ustawienia obowiązują na której mapie
-const TRASY = { puszcza:{ P:PUSZCZA, O:ODCINKI }, przelecz:{ P:PRZELECZ, O:ODCINKI_LODU } };
+const TRASY = { puszcza:{ P:PUSZCZA, O:ODCINKI }, przelecz:{ P:PRZELECZ, O:ODCINKI_LODU },
+  kanion:{ P:KANION, O:ODCINKI_KANIONU }, huta:{ P:HUTA, O:ODCINKI_HUTY }, orbita:{ P:ORBITA, O:ODCINKI_ORBITY } };
 function trudnoscTrasy(P, x){
   const t=P.trudnosc; if (x<=t[0][0]) return t[0][1];
   for (let i=1;i<t.length;i++) if (x<t[i][0]) return t[i-1][1]+(t[i][1]-t[i-1][1])*(x-t[i-1][0])/(t[i][0]-t[i-1][0]);
@@ -586,7 +704,9 @@ class TerenOdcinkow extends Teren{
   constructor(poziom, seed, p){
     super(poziom, seed);
     this.P=TRASY[poziom.id].P; this.O=TRASY[poziom.id].O; this.czas=0;
-    this.lody=[]; this.wiatry=[]; this.wiszace=[];     // lód, wiatr, spadające sople
+    this.lody=[]; this.wiatry=[]; this.wiszace=[]; this.nawisy=[];     // lód, wiatr, spadające sople i skały
+    this.piachy=[]; this.gejz=[]; this.tasmy=[]; this.tlocz=[]; this.ognie=[]; this.wahadla=[]; this.windy=[]; this.falujace=[];   // maszyny
+    this.pola=[]; this.dziury=[]; this.wyrz=[]; this.g=poziom.g;
     this.wysAuta = p.promien - SPOCZYNEK + GLOWA.y + GLOWA.r;   // prześwit tunelu zależy od auta
     this.belki=[];      // pnie i konary: odcinek AB o promieniu r
     this.tocz=[];       // ruchome kłody
@@ -610,7 +730,7 @@ class TerenOdcinkow extends Teren{
     const x0=this.x, y0=this.y, dno=y0-7, y1=y0-spadek, n=Math.round(szer/KROK);
     for (let i=1;i<n;i++) this.h.push(dno);
     this.h.push(y1); this.nach=0;
-    const d={x0, x1:this.x, brzeg:Math.min(y0,y1), dno}; this.doly.push(d); return d;
+    const d={x0, x1:this.x, brzeg:Math.min(y0,y1), dno, rodzaj:this.rodzajDolu}; this.doly.push(d); return d;
   }
   nastepny(){
     const x=this.x, P=this.P, O=this.O, k=trudnoscTrasy(P,x);
@@ -689,6 +809,115 @@ class TerenOdcinkow extends Teren{
     }
     this.zbocze(6,0); this.zbocze(26*t*0.5/0.3,-0.3); this.zbocze(2,0);
   }
+  sciana(w){
+    const t=w('stromizna'), H=w('wysokosc');
+    this.zbocze(w('rozbieg'),0); this.zbocze(H/t,t); this.zbocze(6,0); this.zbocze(H*0.6/0.35,-0.35); this.zbocze(3,0);
+  }
+  schody(w){
+    const n=Math.round(w('stopnie')), p=w('prog'), st=w('stopien');
+    this.zbocze(4,0);
+    for (let i=0;i<n;i++){ this.wstaw(0.5,()=>p); this.wstaw(st,()=>0); }
+    this.zbocze(3,0); this.zbocze(n*p/0.25,-0.25); this.zbocze(2,0);
+  }
+  pnie(w){
+    this.zbocze(5,0);
+    const n=Math.round(w('ile'));
+    for (let i=0;i<n;i++){
+      const r=w('promien')*(0.9+this.r()*0.2);
+      const cy=this.y+r*(w('wystaje')-1);      // częściowo wkopany w ziemię
+      this.belki.push({ax:this.x,ay:cy,bx:this.x,by:cy,r,typ:'pien'});
+      this.zbocze(w('odstep'),0);
+    }
+  }
+  wawoz(w){
+    const H=w('glebokosc'), z=w('zjazd'), p=w('podjazd');
+    this.zbocze(5,0); this.zbocze(H/z,-z); this.zbocze(5,0); this.zbocze(H/p,p); this.zbocze(4,0);
+  }
+  sople(w, typ='sopel', wys=4.9){
+    this.zbocze(6,0);
+    const n=Math.round(w('ile')), x0=this.x;
+    for (let i=0;i<n;i++){
+      const r=w('promien')*(0.85+this.r()*0.3);
+      this.wiszace.push({x:this.x+2, y:this.y+wys, y0:this.y+wys, r, dl:r*4.5, vx:0, vy:0, masa:0.35, styk:0, stan:0, czas:0, typ, drzenie:w('drzenie'), wyprz:10+this.r()*3});
+      this.zbocze(w('odstep'),0);
+    }
+    if (typ!=='meteor') this.nawisy.push({x0:x0-1,x1:this.x+1,y:this.y+wys});
+    this.zbocze(4,0);
+  }
+  zamiec(w){
+    const x0=this.x, a=w('fala'), dl=Math.round(w('dlugosc')/12)*12;
+    this.zbocze(3,0); this.wstaw(dl, x=>a*(1-Math.cos(x/12*Math.PI*2))); this.zbocze(3,0);
+    this.wiatry.push({x0,x1:this.x,sila:w('wiatr')});
+  }
+
+  // --- maszyny i zjawiska z nowszych map ---
+  piaski(w){
+    this.zbocze(5,0);
+    const i0=this.h.length-1, y=this.y, x0=this.x; this.zbocze(w('dlugosc'),0); const i1=this.h.length-1;
+    this.piachy.push({i0,i1,x0,x1:this.x,y,ug:new Float32Array(i1-i0+1),tempo:w('tempo'),limit:w('glebokosc')});
+    this.bagna.push({x0,x1:this.x,y,opor:w('opor'),spalanie:1.3,typ:'piach'});
+    this.zbocze(5,0);
+  }
+  gejzery(w){
+    this.zbocze(6,0);
+    for (let i=0,n=Math.round(w('ile'));i<n;i++){ this.gejz.push({x:this.x+2,y:this.y,okres:w('okres'),czynne:0.7,sila:w('sila'),faza:this.r()*9,bylo:false}); this.zbocze(w('odstep'),0); }
+    this.zbocze(4,0);
+  }
+  tasma(w){
+    const n=w('nachylenie'), dl=w('dlugosc');
+    this.zbocze(6,0); const x0=this.x; this.zbocze(dl,n); this.tasmy.push({x0,x1:this.x,v:-w('predkosc')});
+    this.zbocze(6,0); this.zbocze(dl*n/0.3,-0.3); this.zbocze(3,0);
+  }
+  prasy(w){
+    this.zbocze(8,0);
+    for (let i=0,n=Math.round(w('ile'));i<n;i++){ this.tlocz.push({x:this.x+2,y:this.y,r:1,okres:w('okres'),faza:this.r()*9,bylo:0}); this.zbocze(w('odstep'),0); }
+    this.zbocze(4,0);
+  }
+  ogien(w){
+    this.zbocze(8,0);
+    for (let i=0,n=Math.round(w('ile'));i<n;i++){ this.ognie.push({x:this.x+2,y:this.y,szer:w('szer'),okres:w('okres'),czynne:w('czynne'),faza:this.r()*9,bylo:false}); this.zbocze(w('odstep'),0); }
+    this.zbocze(4,0);
+  }
+  wahadlo(w){
+    this.zbocze(10,0);
+    for (let i=0,n=Math.round(w('ile'));i<n;i++){ const r=w('promien'); this.wahadla.push({px:this.x+2,py:this.y+7+r+0.35,dl:7,r,okres:w('okres'),faza:this.r()*9,x:0,y:99,vx:0,vy:0,masa:1e5,styk:0}); this.zbocze(w('odstep'),0); }
+    this.zbocze(2,0);
+  }
+  winda(w){
+    this.zbocze(8,0);
+    for (let i=0,n=Math.round(w('ile'));i<n;i++){
+      const i0=this.h.length-1, y=this.y; this.zbocze(11,0);
+      this.windy.push({i0,i1:this.h.length-1,y,amp:w('wychylenie'),okres:w('okres'),faza:this.r()*9}); this.zbocze(7,0);
+    }
+  }
+  tloki(w){
+    this.zbocze(5,0); const i0=this.h.length-1, y=this.y; this.zbocze(w('dlugosc'),0);
+    this.falujace.push({i0,i1:this.h.length-1,y,a:w('garb'),fala:4.5,v:w('predkosc')}); this.zbocze(4,0);
+  }
+  grawitacja(w){
+    this.zbocze(5,0); let lekka=this.r()<0.5; const a=w('fala');
+    for (let i=0,n=Math.round(w('ile'));i<n;i++){
+      const x0=this.x, dl=Math.round(w('dlugosc')/10)*10;
+      this.wstaw(dl, x=>a*(1-Math.cos(x/10*Math.PI*2))); this.pola.push({x0,x1:this.x,mn:lekka?w('lekka'):w('ciezka')}); lekka=!lekka; this.zbocze(3,0);
+    }
+    this.zbocze(4,0);
+  }
+  meteory(w){ this.sople(w,'meteor',11); }
+  lasery(w){ this.ogien(w); }
+  plyty(w){ this.most(w); }
+  osuwisko(w){ this.sople(w,'glaz',5.2); }
+  glazy(w){ this.klody(w); }
+  chodnik(w){ this.tunel(w); }
+  dziura(w){
+    this.zbocze(18,0); this.dziury.push({x:this.x,y:this.y+7.5,r:16,sila:w('sila')}); this.zbocze(20,0);
+    for (let i=-2;i<3;i++) this.moneta(this.dziury[this.dziury.length-1].x+i*1.6, this.y+1.6);
+  }
+  wyrzutnia(w){
+    this.zbocze(10,0); const x=this.x, sz=Math.round(w('szerokosc')), y=this.y, R=3+sz+7, v=Math.sqrt(this.g*R/2)*1.02;
+    this.zbocze(3,0); this.dol(sz,0); this.wyrz.push({x,y,v,czeka:0});
+    for (let i=1;i<7;i++){ const q=R*i/7; this.moneta(x+q, y+0.9+q-q*q/R); }
+    this.zbocze(18,0);
+  }
   // --- zapytania ---
   wDole(x, margines=0){ return this.doly.find(d=>x>d.x0-margines && x<d.x1+margines); }
   bagnoW(x){ return this.bagna.find(b=>x>b.x0 && x<b.x1); }
@@ -720,7 +949,67 @@ class TerenOdcinkow extends Teren{
     }
     for (const b of this.tocz) if (b.aktywna && Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
     for (const b of this.wiszace) if (b.stan===2 && Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
+    for (const b of this.tlocz) if (Math.abs(b.x-x)<b.r+zasieg){ const h=this.prasaStan(b,this.czas).h; if (y>b.y+h+b.r) this.kolo(q,x,y,b.x,y,b.r,null); else this.kolo(q,x,y,b.x,b.y+h+b.r,b.r,null); }
+    for (const b of this.wahadla) if (Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
     return q;
+  }
+  // --- stany maszyn w chwili t (sekundy przejazdu) ---
+  ogienStan(q,t){ const f=(t+q.faza)%q.okres; return f>=q.okres-q.czynne?2:f>=q.okres-q.czynne-0.7?1:0; }   // 0 wolne, 1 ostrzeżenie, 2 pali
+  prasaStan(q,t){                              // {h: wysokość spodu nad ziemią, faza}
+    const f=(t+q.faza)%q.okres, k=q.okres-1.9, G0=5.4;
+    if (f<k) return { h:G0, faza:f>k-0.6?1:0 };
+    if (f<k+0.25) return { h:G0*(1-((f-k)/0.25)**2), faza:2 };
+    if (f<k+0.7) return { h:0, faza:3 };
+    return { h:G0*(f-k-0.7)/1.2, faza:4 };
+  }
+  wahadloKat(q,t){                             // elektromagnes trzyma kulę w górze, potem ją puszcza
+    const s=Math.sin((t+q.faza)/q.okres*Math.PI*2)*2.2; return 1.25*Math.sin(Math.max(-1,Math.min(1,s))*Math.PI/2); }
+  windaWys(q,t){ const s=Math.sin((t+q.faza)/q.okres*Math.PI*2); return Math.sign(s)*q.amp*Math.max(0,(Math.abs(s)-0.5)/0.5); }
+  grawitacjaW(x){ for (const q of this.pola) if (x>q.x0 && x<q.x1) return q.mn; return 1; }
+  tasmaW(x){ for (const q of this.tasmy) if (x>q.x0 && x<q.x1) return q.v; return 0; }
+  // dodatkowe przyspieszenie auta: gejzery i czarna dziura
+  sily(A){
+    let ax=0, ay=0, jest=false;
+    for (const q of this.gejz) if (Math.abs(A.x-q.x)<1.9 && this.ogienStan(q,this.czas)===2 && A.y-q.y<6){ ay+=q.sila; ax-=1.5; jest=true; }
+    for (const q of this.dziury){
+      const dx=q.x-A.x, dy=q.y-A.y, d=Math.hypot(dx,dy); if (d>q.r) continue;
+      const f=q.sila*Math.min(1,(1-d/q.r)*2); ax+=dx/d*f; ay+=dy/d*f; jest=true;
+    }
+    return jest?[ax,ay]:null;
+  }
+  // powód wypadku w maszynie albo null
+  zagrozenie(A, p){
+    const pol=p.rozstaw/2;
+    for (const q of this.ognie) if (Math.abs(A.x-q.x)<q.szer/2+pol+0.15 && this.ogienStan(q,this.czas)===2) return this.p.styl==='orbita'?'Laser przeciął auto Kuby Korby!':'Kubę Korbę zalała surówka!';
+    for (const q of this.tlocz) if (Math.abs(A.x-q.x)<q.r+pol-0.1){ const st=this.prasaStan(q,this.czas); if (st.faza===2 && q.y+st.h<A.y+0.9) return this.p.styl==='orbita'?'Śluza zatrzasnęła się na aucie!':'Prasa zgniotła auto Kuby Korby!'; }
+    for (const q of this.piachy) if (A.x>q.x0 && A.x<q.x1 && this.wys(A.x)<q.y-q.limit) return 'Kubę Korbę wciągnęły ruchome piaski!';
+    for (const q of this.dziury) if (Math.hypot(q.x-A.x,q.y-A.y)<2.2) return 'Czarna dziura połknęła Kubę Korbę!';
+    return null;
+  }
+  ruchMaszyn(A){
+    const t=this.czas, blisko=x=>Math.abs(x-A.x)<45, kx=A.kola.filter(k=>k.naZiemi).map(k=>A.x+k.lx*Math.cos(A.a)), odK=Math.min(...kx)-0.9, doK=Math.max(...kx)+0.9;
+    for (const q of this.piachy) if (blisko((q.x0+q.x1)/2)||A.x>q.x0-20&&A.x<q.x1+20){
+      const n=q.i1-q.i0;
+      for (let j=1;j<n;j++){
+        const x=(q.i0+j)*KROK, brzeg=Math.min(1,j/3,(n-j)/3);
+        const nacisk=!(G&&G.p.poduszka) && x>odK && x<doK;
+        q.ug[j]=nacisk?q.ug[j]-q.tempo*brzeg*DT:Math.min(0,q.ug[j]+0.3*DT);
+        this.h[q.i0+j]=q.y+q.ug[j];
+      }
+    }
+    for (const q of this.windy) if (blisko(q.i0*KROK)){ const o=q.y+this.windaWys(q,t); for (let i=q.i0+1;i<q.i1;i++) this.h[i]=o; }
+    for (const q of this.falujace) if (blisko(q.i0*KROK)||blisko(q.i1*KROK)){
+      const n=q.i1-q.i0; for (let j=1;j<n;j++) this.h[q.i0+j]=q.y+q.a*Math.min(1,j/5,(n-j)/5)*(1-Math.cos((j*KROK+q.v*t)/q.fala*Math.PI*2)); }
+    for (const q of this.wahadla) if (blisko(q.px)){
+      const a=this.wahadloKat(q,t), b=this.wahadloKat(q,t+DT);
+      q.x=q.px+Math.sin(a)*q.dl; q.y=q.py-Math.cos(a)*q.dl; q.vx=(Math.sin(b)-Math.sin(a))*q.dl/DT; q.vy=(Math.cos(a)-Math.cos(b))*q.dl/DT;
+    }
+    for (const q of this.tlocz) if (blisko(q.x)){ const f=this.prasaStan(q,t).faza; if (f===3&&q.bylo===2) Dzwiek.prasa(); q.bylo=f; }
+    for (const l of [this.ognie,this.gejz]) for (const q of l) if (blisko(q.x)){ const f=this.ogienStan(q,t)===2; if (f&&!q.bylo&&Math.abs(q.x-A.x)<20) Dzwiek.para(); q.bylo=f; }
+    for (const q of this.wyrz){
+      q.czeka-=DT;
+      if (q.czeka<=0 && A.x>q.x && A.x<q.x+2 && A.vx>0 && A.kola.some(k=>k.naZiemi)){ q.czeka=3; A.vx=q.v; A.vy=q.v; A.a=0.12; A.w=0; Dzwiek.skok(); napis('Wystrzał!','#6fe3ff'); }
+    }
   }
   // mnożnik przyczepności (lód) i siła wiatru od przodu
   sliskosc(x){ for (const l of this.lody) if (x>l.x0 && x<l.x1) return this.P.lod; return 1; }
@@ -735,13 +1024,13 @@ class TerenOdcinkow extends Teren{
   }
   // --- ruch mostów i kłód ---
   krok(A, m, g){
-    this.czas+=DT;
+    this.czas+=DT; this.ruchMaszyn(A);
     for (const q of this.wiszace){
       if (q.stan===3) continue;
       if (q.stan===0){ if (A.x>q.x-q.wyprz){ q.stan=1; Dzwiek.lod(); } continue; }
       q.czas+=DT;
       if (q.stan===1){ if (q.czas>q.drzenie) q.stan=2; continue; }
-      q.vy-=g*DT; q.y+=q.vy*DT;
+      q.vy-=(q.typ==='meteor'?22:g)*DT; q.y+=q.vy*DT;
       if (q.y-q.r<this.wys(q.x) || q.styk>0.1){
         q.stan=3; Dzwiek.lod();
         if (G) for (let i=0;i<9;i++) G.czastki.push({x:q.x,y:q.y,vx:(Math.random()-0.5)*7,vy:Math.random()*4,z:0.7});
@@ -759,7 +1048,7 @@ class TerenOdcinkow extends Teren{
         const x=(b.i0+j)*KROK, ob=Math.sin(j/n*Math.PI);
         if (b.lod){                       // tafla pęka także pod kołami, gdy auto jedzie za wolno
           let nacisk=false; for (const k of A.kola) if (k.naZiemi && Math.abs(x-A.x-k.lx*Math.cos(A.a))<0.8) nacisk=true;
-          if (nacisk && (b.uszk[j]+=DT/b.wytrz)>=1){ b.brak[j]=1; Dzwiek.lod(); }
+          if (nacisk && (b.uszk[j]+=DT/b.wytrz*(G&&G.p.poduszka?0.3:1))>=1){ b.brak[j]=1; Dzwiek.lod(); }
         }
         let cel=0; for (const k of A.kola) if (k.naZiemi){ const kx=A.x+k.lx*Math.cos(A.a); cel-=Math.exp(-(((x-kx)/3)**2)); }
         cel=cel/A.kola.length*1.6*b.ugiecie*ob;
@@ -788,30 +1077,6 @@ class TerenOdcinkow extends Teren{
 
 class TerenPuszczy extends TerenOdcinkow{
   przed(id){ if (this.poprzedni==='bagno' && id==='przepasc') this.zbocze(7,0); }   // zapas na rozpęd po bagnie
-  sciana(w){
-    const t=w('stromizna'), H=w('wysokosc');
-    this.zbocze(w('rozbieg'),0); this.zbocze(H/t,t); this.zbocze(6,0); this.zbocze(H*0.6/0.35,-0.35); this.zbocze(3,0);
-  }
-  schody(w){
-    const n=Math.round(w('stopnie')), p=w('prog'), st=w('stopien');
-    this.zbocze(4,0);
-    for (let i=0;i<n;i++){ this.wstaw(0.5,()=>p); this.wstaw(st,()=>0); }
-    this.zbocze(3,0); this.zbocze(n*p/0.25,-0.25); this.zbocze(2,0);
-  }
-  pnie(w){
-    this.zbocze(5,0);
-    const n=Math.round(w('ile'));
-    for (let i=0;i<n;i++){
-      const r=w('promien')*(0.9+this.r()*0.2);
-      const cy=this.y+r*(w('wystaje')-1);      // częściowo wkopany w ziemię
-      this.belki.push({ax:this.x,ay:cy,bx:this.x,by:cy,r,typ:'pien'});
-      this.zbocze(w('odstep'),0);
-    }
-  }
-  wawoz(w){
-    const H=w('glebokosc'), z=w('zjazd'), p=w('podjazd');
-    this.zbocze(5,0); this.zbocze(H/z,-z); this.zbocze(5,0); this.zbocze(H/p,p); this.zbocze(4,0);
-  }
 }
 
 class TerenPrzeleczy extends TerenOdcinkow{
@@ -825,26 +1090,10 @@ class TerenPrzeleczy extends TerenOdcinkow{
   }
   szczelina(w){ this.przepasc(w); }
   tafla(w){ this.most(w,true); }
-  sople(w){
-    this.zbocze(6,0);
-    const n=Math.round(w('ile')), x0=this.x;
-    for (let i=0;i<n;i++){
-      const r=w('promien')*(0.85+this.r()*0.3);
-      this.wiszace.push({x:this.x+2, y:this.y+4.9, y0:this.y+4.9, r, dl:r*4.5, vx:0, vy:0, masa:0.35, styk:0, stan:0, czas:0, drzenie:w('drzenie'), wyprz:10+this.r()*3});
-      this.zbocze(w('odstep'),0);
-    }
-    this.nawisy=this.nawisy||[]; this.nawisy.push({x0:x0-1,x1:this.x+1,y:this.y+4.9});
-    this.zbocze(4,0);
-  }
   kule(w){ this.klody(w,true); }
   zaspy(w){ this.bagno(w,'zaspa'); }
   muldy(w){ const x0=this.x+3; this.tarka(w,3.5); this.lod(x0,this.x-3); }
   jaskinia(w){ const x0=this.x+15; this.tunel(w,w('sople')); this.lod(x0+2,this.x-6); }
-  zamiec(w){
-    const x0=this.x, a=w('fala'), dl=Math.round(w('dlugosc')/12)*12;
-    this.zbocze(3,0); this.wstaw(dl, x=>a*(1-Math.cos(x/12*Math.PI*2))); this.zbocze(3,0);
-    this.wiatry.push({x0,x1:this.x,sila:w('wiatr')});
-  }
   skocznia(w){
     this.zbocze(5,0); const x0=this.x+2;
     this.zbocze(w('dlugosc'),-w('stromizna')); this.zbocze(5,0.18,0.12); this.lod(x0,this.x);
@@ -854,6 +1103,20 @@ class TerenPrzeleczy extends TerenOdcinkow{
     this.zbocze(w('ladowanie'),-0.45); this.zbocze(12,0,0.05);
   }
 }
+
+// Trzy najtrudniejsze mapy: po klatce bezpieczeństwa auto staje zawsze za całą przeszkodą
+class TerenMaszyn extends TerenOdcinkow{
+  bezpieczneX(x){
+    this.generuj(x+90);
+    const q=this.sekcje.find(q=>x>q.x0+2 && x<q.x1-1); if (q) x=q.x1-1;
+    return super.bezpieczneX(x);
+  }
+  przed(id){ if (id==='przepasc' && ['piaski','zamiec','tloki','tasma'].includes(this.poprzedni)) this.zbocze(9,0); }
+}
+class TerenHuty extends TerenMaszyn{ get rodzajDolu(){ return 'surowka'; } }
+class TerenOrbity extends TerenMaszyn{ get rodzajDolu(){ return 'pustka'; } }
+const KLASY_TRAS = { puszcza:TerenPuszczy, przelecz:TerenPrzeleczy, kanion:TerenMaszyn, huta:TerenHuty, orbita:TerenOrbity };
+const TEKST_DOLU = { surowka:'Kuba Korba wpadł do płynnej surówki!', pustka:'Kuba Korba odleciał w kosmos!' };
 
 // ====================================================================
 //  DŹWIĘK (Web Audio)
@@ -890,6 +1153,8 @@ const Dzwiek = {
   premia(){ this.ton(520,0.12,'square',0.06); setTimeout(()=>this.ton(780,0.2,'square',0.06),110); },
   wypadek(){ this.ton(180,0.6,'sawtooth',0.2,30); },
   strefa(){ this.ton(90,0.9,'sawtooth',0.14,45); setTimeout(()=>this.ton(70,0.9,'square',0.08,35),250); },
+  prasa(){ this.ton(85,0.22,'square',0.12,38); },
+  para(){ this.ton(700,0.45,'sawtooth',0.035,160); },
   lod(){ this.ton(1500+Math.random()*900,0.13,'triangle',0.07,380); },
   paliwo(){ this.ton(660,0.1,'sine',0.05); setTimeout(()=>this.ton(880,0.14,'sine',0.05),120); },
   trzask(){ this.ton(130+Math.random()*50,0.12,'sawtooth',0.09,50); },
@@ -914,6 +1179,8 @@ function noweAuto(p, teren){
     kola:[ {lx:-p.rozstaw/2, obrot:0, sc:0, predk:0, naZiemi:false},
            {lx: p.rozstaw/2, obrot:0, sc:0, predk:0, naZiemi:false} ] };
   if (p.id==='czolg') A.kola.push({lx:0, obrot:0, sc:0, predk:0, naZiemi:false});  // środek gąsienicy
+  for (const lx of p.osie||[]) A.kola.push({lx, obrot:0, sc:0, predk:0, naZiemi:false});
+  if (p.udzialy) p.udzialy.forEach((u,i)=>A.kola[i].udzial=u);           // część napędu na koło (zwykle po równo)
   if (p.ploza!=null){
     A.kola[1].ploza=true; A.kola[1].kat=0;
     A.kola.push({lx:p.gasienica, obrot:0, sc:0, predk:0, naZiemi:false});
@@ -938,7 +1205,7 @@ function start(idPoziomu, seed){
   const poziom = POZIOMY.find(x=>x.id===idPoziomu);
   const p = parametry(zapis.wybraneAuto);
   const ziarno = seed || (Math.random()*1e9|0);
-  const teren = poziom.odcinki ? new (poziom.id==='puszcza'?TerenPuszczy:TerenPrzeleczy)(poziom, ziarno, p) : new Teren(poziom, ziarno);
+  const teren = poziom.odcinki ? new KLASY_TRAS[poziom.id](poziom, ziarno, p) : new Teren(poziom, ziarno);
   teren.generuj(100);
   const cz={}, akcje=[];
   for (const id of zestaw(p.id)){
@@ -947,6 +1214,7 @@ function start(idPoziomu, seed){
   }
   if (p.snieg && zimowy(poziom)){ p.stabilnosc+=p.snieg.stabilnosc; p.spalanie*=p.snieg.spalanie; p.obrot*=p.snieg.obrot; }
   if (p.bezSniegu && !zimowy(poziom)){ p.przyczepnosc*=p.bezSniegu.przyczepnosc; p.spalanie*=p.bezSniegu.spalanie; }
+  if (p.slabaGrawitacja && poziom.g<8){ const q=p.slabaGrawitacja; p.przyczepnosc*=q.przyczepnosc; p.stabilnosc+=q.stabilnosc; p.spalanie*=q.spalanie; }
   if (cz.obciaznik){ p.bezwladnosc*=cz.obciaznik.bezwladnosc; p.stabilnosc+=cz.obciaznik.stab; }
   if (cz.kontrola) p.obrot*=cz.kontrola.mnoznik;
   G = { cz, akcje, bylo:[false,false], uzyciaKlatki: cz.klatka?Math.floor(cz.klatka.uzycia+0.01):0, nietyk:0,
@@ -977,6 +1245,8 @@ function logikaTrasy(){
   }
   const st=strefaTrasy(P,G.dystans);
   if (st>G.strefa){ G.strefa=st; napis('💀 '+P.strefy[st].nazwa,'#ff5a4a'); Dzwiek.strefa(); }
+  const gm=T.grawitacjaW(G.auto.x);
+  if (gm!==(G.pole||1)){ G.pole=gm; if (gm!==1) napis(gm<1?'Lekka grawitacja!':'Ciężka grawitacja!',gm<1?'#8fe8ff':'#ff9a6a'); }
   for (const z of T.znaki) if (!z.pokazany && G.auto.x>z.x-z.zapas){ z.pokazany=true; napis('⚠ '+z.nazwa,'#ff9f6e'); }
 }
 function przedmiotyTrasy(){
@@ -1025,7 +1295,7 @@ function impuls(A, m, rx, ry, nx, ny, j){
 }
 
 function krokFizyki(){
-  const A=G.auto, p=G.p, T=G.teren, g=G.poziom.g, m=p.masa;
+  const A=G.auto, p=G.p, T=G.teren, g=G.poziom.g*(T.grawitacjaW?T.grawitacjaW(A.x):1), m=p.masa;
   const zywy = !G.koniec;
   const oparami = G.paliwo<=0 && G.opary>0;
   const paliwoJest = G.paliwo>0 || oparami;
@@ -1044,7 +1314,8 @@ function krokFizyki(){
   const kolceNa = premia => Math.max(1, Math.min(premia, MAKS_PREMIA_PRZYCZEPNOSCI/opZim));
   if (G.cz.kolce && G.poziom.id==='zima') tarcie *= kolceNa(1+(G.cz.kolce.lod-1)*0.5);
   if (G.cz.opony_zimowe && G.poziom.odcinki && !G.poziom.snieg) tarcie *= 1+(G.cz.opony_zimowe.mnoznik-1)*0.5;
-  if (T.krok){ T.krok(A,m,g); if (zywy) Fx-=m*T.wiatr(A.x); }
+  if (T.krok){ T.krok(A,m,g); if (zywy) Fx-=m*T.wiatr(A.x);
+    const q=zywy&&T.sily(A); if (q){ Fx+=m*q[0]; Fy+=m*q[1]; } }
   const turbo = G.cz.turbo ? 1 + G.cz.turbo.bonus*G.turbo : 1;
   const sila = p.sila*turbo*(oparami?0.75:1), vmax = p.vmax*(1+(turbo-1)*0.6);
 
@@ -1087,18 +1358,18 @@ function krokFizyki(){
       }
       // napęd / hamulec (oba koła napędzane)
       const tx=q.ny, ty=-q.nx;           // styczna w prawo
-      const vt = vpx*tx + vpy*ty;
-      let slisko = T.sliskosc?T.sliskosc(q.px):1;
+      const vt = vpx*tx + vpy*ty - (T.tasmaW&&!p.poduszka?T.tasmaW(q.px):0);      // względem taśmociągu
+      let slisko = T.sliskosc&&!p.poduszka?T.sliskosc(q.px):1;
       if (slisko<1){
         if (p.snieg) slisko = 1-(1-slisko)*(1-p.snieg.lod);
         if (G.cz.kolce) slisko *= kolceNa(G.cz.kolce.lod);
       }
       if (k.ploza) k.kat = Math.atan2(-q.nx,q.ny)-A.a;
-      const limit = (k.ploza?p.ploza:tarcie)*N*slisko;
+      const limit = (k.ploza?p.ploza:p.poduszka?tarcie*p.poduszka.tarcie:tarcie)*N*slisko;
       let F = 0;
       if (gaz && !ham){
-        if (vt < -0.5) F = m*g*0.6;
-        else F = m*sila*(A.kola.length>2&&p.ploza==null?1/3:0.5)*Math.max(0, Math.min(1, (vmax - vt)/(vmax*0.4)));
+        if (vt < -0.5) F = k.udzial===0?0:m*g*0.6;
+        else F = m*sila*(k.udzial!=null?k.udzial:A.kola.length>2&&p.ploza==null?1/3:0.5)*Math.max(0, Math.min(1, (vmax - vt)/(vmax*0.4)));
       } else if (ham && !gaz){
         if (vt > 0.8) F = -m*g*0.55;
         else if (paliwoJest) F = -m*p.sila*0.34*Math.max(0, Math.min(1,(7+vt)/3));
@@ -1121,12 +1392,23 @@ function krokFizyki(){
     k.obrot += k.predk*DT;
   }
 
+  // śmigło poduszkowca pcha wzdłuż osi, także w locie, ale słabiej
+  if (p.poduszka && zywy && (gaz!==ham)){
+    const prz=A.vx*c+A.vy*s, czesc=naZiemi?1:p.poduszka.wLocie;
+    let f=gaz ? sila*Math.max(0,Math.min(1,(vmax-prz)/(vmax*0.4))) : paliwoJest ? -p.poduszka.wsteczny*(p.przyczepnosc)*Math.max(0,Math.min(1,(6+prz)/3)) : 0;
+    Fx+=c*m*f*czesc; Fy+=s*m*f*czesc;
+  }
+  // jeździec motocykla i poduszka powietrzna same bronią się przed wywrotką względem drogi
+  if (p.balans && naZiemi){
+    const d=A.a-Math.atan((T.wys(A.x+1)-T.wys(A.x-1))/2), za=Math.abs(d)-p.balans.od;
+    if (za>0 && Math.abs(d)<2) A.w-=(Math.sign(d)*p.balans.sila*Math.min(1,za*2)+A.w*2)*DT;
+  }
   // obracanie w powietrzu
   if (naZiemi===0 && zywy){
     const cel = p.obrot;
     if (gaz && !ham && A.w < cel*0.85) A.w += p.obrot*1.6*DT;
     if (ham && !gaz && A.w > -cel*0.85) A.w -= p.obrot*1.6*DT;
-    if (!gaz && !ham) A.w *= 1 - (0.25+p.stabilnosc)*DT;
+    if (!gaz && !ham){ A.w *= 1 - (0.25+p.stabilnosc)*DT; if (p.poziomowanie) A.w -= (Math.sin(A.a)*p.poziomowanie+A.w*1.2)*DT; }
   }
   // stabilizacja od zawieszenia: tłumienie bujania
   if (naZiemi>0) A.w *= 1 - (0.6 + p.stabilnosc*4)*DT;
@@ -1206,7 +1488,9 @@ function krokFizyki(){
   if (zywy){
     G.nietyk=Math.max(0,G.nietyk-DT);
     const gl=p.glowa||GLOWA, hx=A.x+gl.x*c2-gl.y*s2, hy=A.y+gl.x*s2+gl.y*c2;
-    if (G.nietyk<=0 && T.kontakt(hx,hy,0.6).d < gl.r*0.9){
+    const u=T.kontakt(hx,hy,0.6);
+    if (p.kopula && u.ob && u.ob.drzenie && u.d<gl.r){ u.ob.stan=3; Dzwiek.lod(); }      // szklana kopuła rozbija spadające skały i sople
+    else if (G.nietyk<=0 && u.d < gl.r*0.9){
       if (G.uzyciaKlatki>0) ratunek();
       else zakoncz('Kuba Korba przydzwonił głową!', true);
     }
@@ -1215,8 +1499,10 @@ function krokFizyki(){
   if (zywy && !G.koniec && G.poziom.odcinki){
     const d=T.wDole(A.x);
     if (d && A.y<d.brzeg-1.3){
-      if (G.uzyciaKlatki>0) ratunek(); else zakoncz(d.woda?'Kuba Korba wpadł do lodowatej wody!':'Kuba Korba wpadł na kolce!', true);
+      if (G.uzyciaKlatki>0) ratunek(); else zakoncz(d.woda?'Kuba Korba wpadł do lodowatej wody!':TEKST_DOLU[d.rodzaj]||'Kuba Korba wpadł na kolce!', true);
     }
+    const powod=!G.koniec && G.nietyk<=0 && T.zagrozenie(A,p);
+    if (powod){ if (G.uzyciaKlatki>0) ratunek(); else zakoncz(powod, true); }
   }
   logika(naZiemi, dotykNadwozia, gaz);
 }
@@ -1247,7 +1533,7 @@ function logika(naZiemi, dotyk, gaz){
   if (G.paliwo<=0 && G.opary>0) G.opary=Math.max(0,G.opary-DT);
   G.paliwo = Math.max(0, G.paliwo - p.spalanie*(G.cz.oszczedzacz?G.cz.oszczedzacz.mnoznik:1)*(gaz?1:0.55)*(bagno?bagno.spalanie:1)*(G.poziom.odcinki?G.teren.P.spalanie:1)*DT);
   if (bagno && naZiemi){
-    const opor=bagno.opor*(bagno.typ==='zaspa' && p.snieg ? p.snieg.zaspy : 1);
+    const opor=bagno.opor*(bagno.typ==='zaspa' && p.snieg ? p.snieg.zaspy : p.poduszka ? p.poduszka.grzaski : 1);
     A.vx*=1-opor*DT; A.vy*=1-opor*DT;
   }
   if (G.poziom.odcinki) logikaTrasy();
@@ -1489,43 +1775,46 @@ function nocPrzeleczy(ax, ay, kat, t){
   const mrok=mrokTrasy(G.kam.x), wi=G.koniec?0:G.teren.wiatr(G.auto.x);
   const w=G.teren.wiatry.find(q=>G.auto.x>q.x0-3&&G.auto.x<q.x1); G.zamiec=(G.zamiec||0)+((w?1:0)-(G.zamiec||0))*0.04;
   swiatloAuta(ax,ay,kat);
-  const z=G.zamiec;
+  const z=G.zamiec, kb=G.poziom.burza||'215,232,248';
   if (z>0.02){
     const g=ctx.createRadialGradient(ax+W*0.1,ay,Math.min(W,H)*0.42,ax+W*0.1,ay,W*0.62);
-    g.addColorStop(0,'rgba(215,232,248,0)'); g.addColorStop(1,`rgba(215,232,248,${z*(0.55+0.25*mrok)})`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    g.addColorStop(0,`rgba(${kb},0)`); g.addColorStop(1,`rgba(${kb},${z*(0.55+0.25*mrok)})`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=1.6; ctx.globalAlpha=z*(0.4+0.6*Math.min(1,wi/4)); ctx.beginPath();
     for (let i=0;i<55;i++){ const x=((i*167.3-t*(520+i%7*70))%(W+160)+W+160)%(W+160)-80, y=(i*83.9+Math.sin(t*2+i)*14)%H; ctx.moveTo(x,y); ctx.lineTo(x+50+i%5*12,y-5); }
     ctx.stroke(); ctx.globalAlpha=1;
   }
-  ctx.fillStyle='rgba(255,255,255,.85)';
-  const n=60+Math.round(120*mrok);
-  for (let i=0;i<n;i++){ const v=35+i%6*14, x=((i*139.1-G.kam.x*S*0.7-t*(18+60*mrok+260*z)+Math.sin(t+i)*14)%W+W)%W, y=(i*71.7+t*v)%H, r=1.2+i%3*0.7; ctx.fillRect(x,y,r,r); }
+  ctx.fillStyle=G.poziom.burza?`rgba(${kb},.7)`:'rgba(255,255,255,.85)';
+  const n=G.poziom.burza?35:60+Math.round(120*mrok);
+  for (let i=0;i<n;i++){ const v=G.poziom.burza?4+i%6*3:35+i%6*14, x=((i*139.1-G.kam.x*S*0.7-t*(18+60*mrok+260*z)+Math.sin(t+i)*14)%W+W)%W, y=(i*71.7+t*v)%H, r=1.2+i%3*0.7; ctx.fillRect(x,y,r,r); }
 }
 // obiekty tras z odcinków (rysowane przed autem)
 function rysujTrase(X, Y, x0, x1, t){
   const T=G.teren, zima=G.poziom.snieg, wid=(a,b)=>b>x0-2&&a<x1+2;
-  if (zima) rysujLody(X,Y,wid,t);
+  const st=G.poziom.styl, ktora={kanion:1,huta:2,orbita:3}[st]||0;      // 0: puszcza i przełęcz
+  if (zima) rysujLody(X,Y,wid,t); if (ktora) rysujMaszyny(X,Y,wid,t,ktora);
   for (const d of T.doly) if (!d.woda && wid(d.x0,d.x1)){     // kolce
-    ctx.fillStyle=zima?'#a5e6ff':'#c9d3d6'; ctx.strokeStyle=zima?'#2f7fae':'#5d2a2a'; ctx.lineWidth=2;
+    if (d.rodzaj){ rysujOtchlan(d,X,Y,t); continue; }
+    ctx.fillStyle=zima?'#a5e6ff':ktora?'#d98a52':'#c9d3d6'; ctx.strokeStyle=zima?'#2f7fae':'#5d2a2a'; ctx.lineWidth=2;
     for (let x=d.x0+0.6;x<d.x1-0.5;x+=0.7){ ctx.beginPath(); ctx.moveTo(X(x-0.3),Y(d.dno)); ctx.lineTo(X(x),Y(d.brzeg-3)); ctx.lineTo(X(x+0.3),Y(d.dno)); ctx.fill(); ctx.stroke(); }
   }
   for (const b of T.mosty) if (wid(b.x0,b.x1)){
     if (b.lod){ rysujTafle(b,X,Y,t); continue; }
-    ctx.strokeStyle='#caa46a'; ctx.lineWidth=2;
+    ctx.strokeStyle=ktora===3?'#6fe3ff':'#caa46a'; ctx.lineWidth=2;
     for (const wy of [1.1]){ ctx.beginPath(); ctx.moveTo(X(b.x0),Y(b.y+wy));
       for (let j=1;j<b.i1-b.i0;j++) ctx.lineTo(X((b.i0+j)*KROK),Y(b.y+b.ug[j]+wy-0.5*Math.sin(j/(b.i1-b.i0)*Math.PI)));
       ctx.lineTo(X(b.x1),Y(b.y+wy)); ctx.stroke(); }
-    ctx.fillStyle='#7a5530'; ctx.fillRect(X(b.x0)-4,Y(b.y+1.3),8,S*1.4); ctx.fillRect(X(b.x1)-4,Y(b.y+1.3),8,S*1.4);
+    ctx.fillStyle=ktora===3?'#8fa3c8':'#7a5530'; ctx.fillRect(X(b.x0)-4,Y(b.y+1.3),8,S*1.4); ctx.fillRect(X(b.x1)-4,Y(b.y+1.3),8,S*1.4);
     for (let j=0;j<b.i1-b.i0;j++){
       if (j<b.pekly) continue;
       const a=b.ug[j], c=b.ug[j+1];
       ctx.save(); ctx.translate(X((b.i0+j+0.5)*KROK),Y(b.y+(a+c)/2)); ctx.rotate(-Math.atan2(c-a,KROK));
-      ctx.fillStyle=j%2?'#a87a48':'#96693a'; ctx.fillRect(-S*0.23,0,S*0.46,S*0.17); ctx.restore();
+      ctx.fillStyle=ktora===3?(b.pekly>=0&&j<b.pekly+4&&t*8%2<1?'#ff5a6a':j%2?'#c3d2ee':'#9fb2d6'):j%2?'#a87a48':'#96693a'; ctx.fillRect(-S*0.23,0,S*0.46,S*0.17); ctx.restore();
     }
   }
   for (const b of T.belki) if (wid(b.ax,b.bx)){
     const r=b.r*S;
     if (b.typ==='pien') rysujKlode(X(b.ax),Y(b.ay),r,b.ax);
+    else if (ktora) rysujStrop(b,X,Y,ktora);
     else if (b.typ==='zab') rysujSopel(X(b.ax),Y(b.by-b.r),r*1.7,(b.ay-b.by+b.r+0.1)*S);
     else if (b.typ==='strop'){                                   // strop lodowej jaskini
       ctx.fillStyle='#274468'; ctx.beginPath(); ctx.moveTo(X(b.ax-0.4),Y(b.ay)); ctx.lineTo(X(b.ax),Y(b.ay-b.r)); ctx.lineTo(X(b.bx),Y(b.by-b.r)); ctx.lineTo(X(b.bx+0.4),Y(b.by));
@@ -1541,17 +1830,17 @@ ctx.fillStyle='rgba(39,68,104,.72)'; ctx.beginPath(); ctx.moveTo(X(b.ax),Y(b.ay+
       for (let x=b.ax+2;x<b.bx;x+=4.5){ ctx.beginPath(); ctx.moveTo(X(x),Y(b.ay+0.2)); ctx.lineTo(X(x+1.3),Y(b.ay+2.6)); ctx.lineTo(X(x+0.9),-20); ctx.stroke(); }
     }
   }
-  for (const k of T.tocz) if (!k.zniszczona && wid(k.x,k.x)) (k.kula?rysujKule:rysujKlode)(X(k.x),Y(k.y),k.r*S,-k.obrot);
+  for (const k of T.tocz) if (!k.zniszczona && wid(k.x,k.x)) (k.kula?rysujKule:ktora===1?rysujGlaz:ktora===2?rysujRure:rysujKlode)(X(k.x),Y(k.y),k.r*S,-k.obrot);
   for (const b of T.bagna) if (wid(b.x0,b.x1)){
-    ctx.fillStyle=zima?'rgba(250,253,255,.93)':'rgba(92,122,48,.8)'; ctx.beginPath(); ctx.moveTo(X(b.x0-1.5),Y(b.y));
+    ctx.fillStyle=zima?'rgba(250,253,255,.93)':ktora?'rgba(238,190,112,.92)':'rgba(92,122,48,.8)'; ctx.beginPath(); ctx.moveTo(X(b.x0-1.5),Y(b.y));
     for (let x=b.x0-1.5;x<=b.x1+1.5;x+=0.5) ctx.lineTo(X(x),Y(b.y+(zima?0.05+b.opor*0.22+Math.abs(Math.sin(x*0.9))*0.3*b.opor:Math.sin(x*2+t*1.5)*0.04)));
     for (let x=b.x1+1.5;x>=b.x0-1.5;x-=0.5) ctx.lineTo(X(x),Y(Math.min(b.y,T.wys(x)))); ctx.fill();
     if (zima){ ctx.strokeStyle='#a9c6e2'; ctx.lineWidth=2; ctx.beginPath(); for (let x=b.x0-1;x<b.x1;x+=3.5){ ctx.moveTo(X(x),Y(b.y+0.1)); ctx.lineTo(X(x+1.6),Y(b.y+0.02)); } ctx.stroke(); continue; }
-    ctx.fillStyle='#a9c95c';
+    ctx.fillStyle=ktora?'#a86a30':'#a9c95c';
     for (let x=b.x0+1;x<b.x1;x+=2.3){ const f=(t*0.7+x)%1; ctx.globalAlpha=1-f; ctx.beginPath(); ctx.arc(X(x),Y(b.y+f*0.25),S*0.1*(0.5+f),0,7); ctx.fill(); }
     ctx.globalAlpha=1;
   }
-  if (!zima) for (let i=Math.floor(x0/5);i<x1/5;i++){            // świecące grzyby
+  if (!zima && !ktora) for (let i=Math.floor(x0/5);i<x1/5;i++){            // świecące grzyby
     const x=i*5+szum(i*2.7,9)*2; if (x<1||T.wDole(x,1)||T.bagnoW(x)) continue;
     const y=T.wys(x), w=0.2+Math.abs(szum(i,14))*0.25, kol=i%2?'95,230,255':'190,130,255';
     const g=ctx.createRadialGradient(X(x),Y(y+w),1,X(x),Y(y+w),S*1.1); g.addColorStop(0,`rgba(${kol},.45)`); g.addColorStop(1,`rgba(${kol},0)`);
@@ -1564,11 +1853,12 @@ ctx.fillStyle='rgba(39,68,104,.72)'; ctx.beginPath(); ctx.moveTo(X(b.ax),Y(b.ay+
     ctx.fillStyle='#8a8f98'; ctx.fillRect(sx-2,sy,4,S*2.2);
     ctx.fillStyle='#ffd21f'; ctx.strokeStyle='#c22'; ctx.lineWidth=S*0.12; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(sx,sy-r); ctx.lineTo(sx+r,sy+r*0.6); ctx.lineTo(sx-r,sy+r*0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle=ctx.fillStyle='#1d2433'; ctx.lineWidth=S*0.09; ctx.beginPath();
-    if (z.id==='klody'||z.id==='kule') { ctx.arc(sx,sy+r*0.15,r*0.24,0,7); }
+    if (ZNAKI_MASZYN[z.id]) ZNAKI_MASZYN[z.id](ctx,sx,sy,r);
+    else if (['klody','kule','glazy'].includes(z.id)) { ctx.arc(sx,sy+r*0.15,r*0.24,0,7); }
     else if (z.id==='sople'){ for (const d of [-0.35,0,0.35]){ ctx.moveTo(sx+r*(d-0.12),sy); ctx.lineTo(sx+r*d,sy+r*0.45); ctx.lineTo(sx+r*(d+0.12),sy); } }
-    else if (z.id==='tunel'||z.id==='jaskinia'){ ctx.moveTo(sx-r*0.4,sy); ctx.lineTo(sx+r*0.4,sy); ctx.moveTo(sx,sy+r*0.4); ctx.lineTo(sx,sy+r*0.12); }
+    else if (z.id==='tunel'||z.id==='jaskinia'||z.id==='chodnik'){ ctx.moveTo(sx-r*0.4,sy); ctx.lineTo(sx+r*0.4,sy); ctx.moveTo(sx,sy+r*0.4); ctx.lineTo(sx,sy+r*0.12); }
     else { ctx.moveTo(sx-r*0.55,sy+r*0.2); ctx.lineTo(sx-r*0.2,sy+r*0.2); ctx.lineTo(sx-r*0.2,sy+r*0.45); ctx.moveTo(sx+r*0.55,sy+r*0.2); ctx.lineTo(sx+r*0.2,sy+r*0.2); ctx.lineTo(sx+r*0.2,sy+r*0.45);
-      if (z.id==='most'||z.id==='tafla'){ ctx.moveTo(sx-r*0.2,sy+r*0.2); ctx.quadraticCurveTo(sx,sy+r*0.4,sx+r*0.2,sy+r*0.2); } }
+      if (z.id==='most'||z.id==='tafla'||z.id==='plyty'){ ctx.moveTo(sx-r*0.2,sy+r*0.2); ctx.quadraticCurveTo(sx,sy+r*0.4,sx+r*0.2,sy+r*0.2); } }
     ctx.stroke();
   }
   const co=T.P.punktCo;                                      // flagi punktów kontrolnych
@@ -1581,6 +1871,202 @@ function rysujKlode(x,y,r,obrot){
   ctx.fillStyle='#d2a56b'; ctx.strokeStyle='#5c3b20'; ctx.lineWidth=r*0.26; ctx.beginPath(); ctx.arc(0,0,r*0.87,0,7); ctx.fill(); ctx.stroke();
   ctx.lineWidth=r*0.07; ctx.strokeStyle='#8f6236'; for (const q of [0.25,0.5]){ ctx.beginPath(); ctx.arc(r*0.06,0,r*q,0,7); ctx.stroke(); }
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(r*0.7,r*0.1); ctx.stroke(); ctx.restore();
+}
+// ---------- kanion, huta, orbita ----------
+const kreski=(...l)=>(c,x,y,r)=>{ for (const q of l) q.forEach(([a,b],i)=>i?c.lineTo(x+a*r,y+b*r):c.moveTo(x+a*r,y+b*r)); };
+const WYKRZYKNIK=kreski([[0,-0.35],[0,0.2]],[[0,0.38],[0,0.42]]), SPADA=kreski([[-0.35,-0.05],[-0.35,0.35]],[[0,-0.3],[0,0.2]],[[0.35,-0.05],[0.35,0.35]],[[-0.1,0.1],[0,0.22],[0.1,0.1]]);
+const ZNAKI_MASZYN = {
+  ogien:WYKRZYKNIK, lasery:WYKRZYKNIK, gejzery:WYKRZYKNIK, osuwisko:SPADA, meteory:SPADA,
+  prasy:kreski([[-0.3,-0.15],[0.3,-0.15],[0.3,0.05],[-0.3,0.05],[-0.3,-0.15]],[[-0.45,0.42],[0.45,0.42]],[[0,0.1],[0,0.3]]),
+  winda:kreski([[-0.2,0.4],[-0.2,-0.15],[-0.34,0.02]],[[-0.2,-0.15],[-0.06,0.02]],[[0.2,-0.2],[0.2,0.38],[0.06,0.2]],[[0.2,0.38],[0.34,0.2]]),
+  grawitacja:kreski([[-0.2,0.4],[-0.2,-0.15],[-0.34,0.02]],[[-0.2,-0.15],[-0.06,0.02]],[[0.2,-0.2],[0.2,0.38],[0.06,0.2]],[[0.2,0.38],[0.34,0.2]]),
+  piaski:kreski([[-0.5,0.1],[-0.25,0],[0,0.1],[0.25,0],[0.5,0.1]],[[-0.5,0.4],[-0.25,0.3],[0,0.4],[0.25,0.3],[0.5,0.4]]),
+  wyrzutnia:kreski([[-0.4,0.4],[0.3,-0.1],[0,-0.1]],[[0.3,-0.1],[0.26,0.2]]),
+  wahadlo:(c,x,y,r)=>{ c.moveTo(x,y-r*0.5); c.lineTo(x+r*0.12,y); c.moveTo(x+r*0.38,y+r*0.2); c.arc(x+r*0.18,y+r*0.2,r*0.2,0,7); },
+  dziura:(c,x,y,r)=>{ c.moveTo(x+r*0.4,y+r*0.12); c.arc(x,y+r*0.12,r*0.4,0,7); c.moveTo(x+r*0.12,y+r*0.12); c.arc(x,y+r*0.12,r*0.12,0,7); },
+};
+const poswiata=(x,y,r,kol,moc)=>{ const g=ctx.createRadialGradient(x,y,1,x,y,r); g.addColorStop(0,`rgba(${kol},${moc})`); g.addColorStop(1,`rgba(${kol},0)`); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2); };
+function rysujOtchlan(d, X, Y, t){                    // surówka w hucie, pustka na orbicie
+  const w=d.brzeg-1.5, dno=Math.max(Y(d.dno),H+20);
+  if (d.rodzaj==='surowka'){
+    const g=ctx.createLinearGradient(0,Y(w),0,Y(w-4)); g.addColorStop(0,'#ffe066'); g.addColorStop(0.25,'#ff8a1f'); g.addColorStop(1,'#a51d08'); ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(X(d.x0),Y(w)); for (let x=d.x0;x<=d.x1;x+=0.5) ctx.lineTo(X(x),Y(w+Math.sin(x*1.6+t*2.4)*0.09)); ctx.lineTo(X(d.x1),Y(w)); ctx.lineTo(X(d.x1),dno); ctx.lineTo(X(d.x0),dno); ctx.fill();
+    ctx.fillStyle='#fff3b0'; for (let x=d.x0+0.8;x<d.x1;x+=1.9){ const f=(t*0.8+x*0.37)%1; ctx.globalAlpha=1-f; ctx.beginPath(); ctx.arc(X(x),Y(w+f*1.2),S*0.12*(1-f*0.5),0,7); ctx.fill(); } ctx.globalAlpha=1;
+    const h=ctx.createLinearGradient(0,Y(w+3),0,Y(w)); h.addColorStop(0,'rgba(255,130,30,0)'); h.addColorStop(1,'rgba(255,130,30,.4)'); ctx.fillStyle=h; ctx.fillRect(X(d.x0),Y(w+3),X(d.x1)-X(d.x0),S*3);
+    return;
+  }
+  const xa=X(d.x0), sz=X(d.x1)-xa, g=ctx.createLinearGradient(0,Y(d.brzeg),0,Y(d.brzeg-7)); g.addColorStop(0,'#1b1140'); g.addColorStop(0.5,'#3c1a78'); g.addColorStop(1,'#080314'); ctx.fillStyle=g; ctx.fillRect(xa,Y(d.brzeg-0.6),sz,dno-Y(d.brzeg-0.6));
+  ctx.fillStyle='#fff'; for (let i=0;i<sz/9;i++){ ctx.globalAlpha=0.35+0.6*Math.abs(Math.sin(t+i)); ctx.fillRect(xa+(i*47.3)%sz,Y(d.brzeg-1-(i*0.73)%6),2,2); }
+  ctx.globalAlpha=1; ctx.strokeStyle='#ff4fa0'; ctx.lineWidth=2; for (const x of [d.x0,d.x1]){ ctx.beginPath(); ctx.moveTo(X(x),Y(d.brzeg-0.2)); ctx.lineTo(X(x),dno); ctx.stroke(); }
+}
+function rysujStrop(b, X, Y, ktora){                  // zawalony chodnik albo ciasna rura
+  const kol=ktora===1?['#5a2a1c','#e8a45c','90,42,28']:['#4a4f5c','#ff9a3c','74,79,92'];
+  ctx.fillStyle=`rgba(${kol[2]},.82)`; ctx.beginPath(); ctx.moveTo(X(b.ax),Y(b.ay+b.r)); ctx.lineTo(X(b.ax+0.8),-20); ctx.lineTo(X(b.bx-0.8),-20); ctx.lineTo(X(b.bx),Y(b.by+b.r)); ctx.fill();
+  ctx.lineCap='round'; ctx.strokeStyle='#17141a'; ctx.lineWidth=b.r*S*2+4; ctx.beginPath(); ctx.moveTo(X(b.ax),Y(b.ay)); ctx.lineTo(X(b.bx),Y(b.by)); ctx.stroke(); ctx.strokeStyle=kol[0]; ctx.lineWidth=b.r*S*2; ctx.stroke();
+  ctx.strokeStyle=kol[1]; ctx.lineWidth=S*0.1; ctx.beginPath(); ctx.moveTo(X(b.ax),Y(b.ay-b.r*0.75)); ctx.lineTo(X(b.bx),Y(b.by-b.r*0.75)); ctx.stroke();
+  for (let x=b.ax+1.5;x<b.bx;x+=4){ const y=b.ay+(b.by-b.ay)*(x-b.ax)/(b.bx-b.ax);
+    if (ktora===1){ ctx.fillStyle='#8a5a2e'; ctx.fillRect(X(x)-S*0.12,-20,S*0.24,Y(y+b.r)+20); } else { ctx.fillStyle='#8b93a3'; for (const q of [0,0.35,0.7]){ ctx.beginPath(); ctx.arc(X(x+q),Y(y),S*0.07,0,7); ctx.fill(); } } }
+}
+function rysujGlaz(x, y, r, obrot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(obrot); ctx.fillStyle='#b5623a'; ctx.strokeStyle='#4f2216'; ctx.lineWidth=Math.max(2,r*0.1); ctx.lineJoin='round'; ctx.beginPath();
+  for (let j=0;j<9;j++){ const a=j/9*6.283, q=r*(0.94+0.06*Math.sin(j*5)); ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q); } ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#8c4427'; for (const [a,b,c] of [[0.35,0.2,0.22],[-0.35,0.35,0.16],[-0.15,-0.4,0.24]]){ ctx.beginPath(); ctx.arc(a*r,b*r,c*r,0,7); ctx.fill(); }
+  ctx.restore();
+}
+function rysujRure(x, y, r, obrot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(obrot); ctx.fillStyle='#1b1d24'; ctx.strokeStyle='#8b93a3'; ctx.lineWidth=r*0.3; ctx.beginPath(); ctx.arc(0,0,r*0.84,0,7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='#ff9a3c'; ctx.lineWidth=r*0.1; ctx.beginPath(); ctx.arc(0,0,r*0.84,0,1.2); ctx.stroke(); ctx.restore();
+}
+function rysujMaszyny(X, Y, wid, t, ktora){
+  const T=G.teren, c=ctx, cz=T.czas; c.lineCap='butt'; c.lineJoin='round';
+  const plyta=(xa,xb,y,kol)=>{ c.fillStyle=kol; c.fillRect(X(xa),Y(y+0.04),X(xb)-X(xa),S*0.34); c.fillStyle='#ffd21f'; for (let x=xa+0.2;x<xb-0.4;x+=1){ c.beginPath(); c.moveTo(X(x),Y(y-0.08)); c.lineTo(X(x+0.35),Y(y-0.08)); c.lineTo(X(x+0.2),Y(y-0.26)); c.lineTo(X(x-0.15),Y(y-0.26)); c.fill(); } };
+  for (const q of T.pola) if (wid(q.x0,q.x1)){                    // pola grawitacyjne
+    const lek=q.mn<1, kol=lek?'80,220,255':'255,110,60', xa=X(q.x0), sz=X(q.x1)-xa;
+    c.fillStyle=`rgba(${kol},.13)`; c.fillRect(xa,0,sz,H); c.strokeStyle=`rgba(${kol},.75)`; c.lineWidth=2; c.setLineDash([8,8]); c.beginPath(); c.moveTo(xa,0); c.lineTo(xa,H); c.moveTo(xa+sz,0); c.lineTo(xa+sz,H); c.stroke(); c.setLineDash([]);
+    c.lineWidth=S*0.12; c.beginPath(); const v=lek?-1:1;
+    for (let x=q.x0+1.4;x<q.x1-0.5;x+=2.6) for (let j=0;j<3;j++){ const y=T.wys(x)+1.6+j*2.2-v*((t*(lek?1.1:2.2)+x*0.3)%2.2); c.moveTo(X(x-0.3),Y(y)-v*S*0.3); c.lineTo(X(x),Y(y)); c.lineTo(X(x+0.3),Y(y)-v*S*0.3); } c.stroke();
+  }
+  for (const q of T.dziury) if (wid(q.x-q.r,q.x+q.r)){            // czarna dziura
+    const x=X(q.x), y=Y(q.y); poswiata(x,y,S*7,'170,90,255',0.55);
+    c.save(); c.translate(x,y); c.rotate(-0.25); c.lineWidth=S*0.16;
+    for (let j=0;j<6;j++){ c.strokeStyle=['#fff3c4','#ffc46b','#ff8a4a','#e0559a','#9a4fe0','#5a3fb0'][j]; c.setLineDash([S*(1+j*0.4),S*0.35]); c.lineDashOffset=-t*S*(5-j*0.6); c.beginPath(); c.ellipse(0,0,S*(2.3+j*0.34),S*(0.7+j*0.13),0,0,7); c.stroke(); }
+    c.setLineDash([]); c.fillStyle='#000'; c.beginPath(); c.arc(0,0,S*1.45,0,7); c.fill(); c.strokeStyle='#fff0c8'; c.lineWidth=S*0.09; c.stroke();
+    c.strokeStyle='#ffc46b'; c.lineWidth=S*0.2; c.beginPath(); c.ellipse(0,0,S*2.3,S*0.7,0,0.1,Math.PI-0.1); c.stroke(); c.restore();
+    c.strokeStyle='rgba(200,150,255,.5)'; c.lineWidth=2; c.beginPath();
+    for (let j=0;j<16;j++){ const a=j*0.393+t*0.25, f=1-(t*0.5+j*0.27)%1, d1=2.6+f*(q.r-4), d2=d1+0.9; c.moveTo(X(q.x+Math.cos(a)*d1),Y(q.y+Math.sin(a)*d1)); c.lineTo(X(q.x+Math.cos(a-0.05)*d2),Y(q.y+Math.sin(a-0.05)*d2)); } c.stroke();
+  }
+  for (const n of T.nawisy) if (wid(n.x0,n.x1)){                  // nawis nad spadającymi skałami
+    c.fillStyle='#5a2a1c'; c.beginPath(); c.moveTo(X(n.x0-1),-10); c.lineTo(X(n.x0),Y(n.y+1.9)); for (let x=n.x0;x<=n.x1;x+=1) c.lineTo(X(x),Y(n.y+1.7+Math.sin(x*2.1)*0.2)); c.lineTo(X(n.x1+1),-10); c.fill();
+    c.strokeStyle='#e8a45c'; c.lineWidth=S*0.14; c.beginPath(); for (let x=n.x0;x<=n.x1;x+=1) c.lineTo(X(x),Y(n.y+1.7+Math.sin(x*2.1)*0.2)); c.stroke();
+  }
+  for (const q of T.wiszace) if (q.stan<3 && wid(q.x-9,q.x+9)){
+    const met=q.typ==='meteor';
+    if (q.stan>0){ const f=q.stan===1?Math.min(1,q.czas/q.drzenie)*0.6:0.9; c.fillStyle=`rgba(255,40,40,${0.3+0.45*f})`; c.beginPath(); c.ellipse(X(q.x),Y(T.wys(q.x)+0.06),S*q.r*(1+f*1.3),S*0.14,0,0,7); c.fill(); }
+    if (met){ if (q.stan<1) continue;                             // meteor nadlatuje skosem, w punkt cienia
+      const h=q.y-T.wys(q.x), x=q.x+h*0.35, r=q.r*S; if (q.stan===1){ poswiata(X(x),Y(q.y),r*(1+q.czas*2),'255,190,90',0.8); continue; }
+      const g=c.createLinearGradient(X(x),Y(q.y),X(x+2.2),Y(q.y+6)); g.addColorStop(0,'rgba(255,170,60,.95)'); g.addColorStop(1,'rgba(255,60,20,0)'); c.strokeStyle=g; c.lineWidth=r*1.7; c.beginPath(); c.moveTo(X(x),Y(q.y)); c.lineTo(X(x+2.2),Y(q.y+6)); c.stroke();
+      rysujGlaz(X(x),Y(q.y),r,t*6);
+    } else rysujGlaz(X(q.x)+(q.stan===1?Math.sin(t*55)*3:0),Y(q.y),q.r*S,q.x);
+  }
+  for (const q of T.piachy) if (wid(q.x0,q.x1)){                  // głęboki, wirujący piach
+    const g=c.createLinearGradient(0,Y(q.y),0,Y(q.y-q.limit-0.6)); g.addColorStop(0,'#eebe70'); g.addColorStop(1,'#8c3f26'); c.fillStyle=g; c.beginPath(); c.moveTo(X(q.x0),Y(q.y-0.1));
+    for (let x=q.x0+0.5;x<q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.1)); c.lineTo(X(q.x1),Y(q.y-0.1)); c.lineTo(X(q.x1-1.2),Y(q.y-q.limit-0.6)); c.lineTo(X(q.x0+1.2),Y(q.y-q.limit-0.6)); c.fill();
+    c.strokeStyle='rgba(140,70,30,.7)'; c.lineWidth=2; for (let x=q.x0+2;x<q.x1-1;x+=3.4) for (let j=0;j<3;j++){ c.beginPath(); c.ellipse(X(x),Y(T.wys(x)-0.65),S*(0.35+j*0.4),S*(0.1+j*0.12),0,t*1.6+j*2,t*1.6+j*2+4); c.stroke(); }
+  }
+  for (const q of T.gejz) if (wid(q.x-2,q.x+2)){
+    const st=T.ogienStan(q,cz), x=X(q.x), y=Y(q.y);
+    c.fillStyle='#5a2a1c'; c.beginPath(); c.ellipse(x,y,S*1.3,S*0.24,0,0,7); c.fill(); c.fillStyle='#ffcf8a'; c.beginPath(); c.ellipse(x,y,S*0.95,S*0.13,0,0,7); c.fill();
+    if (st===1){ c.fillStyle='rgba(255,245,225,.8)'; for (let j=0;j<6;j++){ const f=(t*2+j*0.17)%1; c.globalAlpha=1-f; c.beginPath(); c.arc(x+Math.sin(j*4)*S*0.8,y-f*S*1.2,S*0.2,0,7); c.fill(); } c.globalAlpha=1; }
+    if (st===2){ const g=c.createLinearGradient(0,y,0,y-S*7); g.addColorStop(0,'rgba(255,240,215,.95)'); g.addColorStop(1,'rgba(255,240,215,0)'); c.fillStyle=g; c.beginPath(); c.moveTo(x-S*0.9,y); c.lineTo(x-S*(1.5+0.2*Math.sin(t*30)),y-S*7); c.lineTo(x+S*(1.5+0.2*Math.sin(t*37)),y-S*7); c.lineTo(x+S*0.9,y); c.fill(); }
+  }
+  for (const q of T.tasmy) if (wid(q.x0,q.x1)){                   // taśmociąg
+    for (const [kol,gr,d] of [['#15161b',0.5,null],['#5c616e',0.16,[S*0.5,S*0.5]]]){ c.strokeStyle=kol; c.lineWidth=S*gr; c.setLineDash(d||[]); c.lineDashOffset=q.v*-cz*S; c.beginPath(); c.moveTo(X(q.x0),Y(T.wys(q.x0)-0.05)); c.lineTo(X(q.x1),Y(T.wys(q.x1)-0.05)); c.stroke(); } c.setLineDash([]);
+    c.strokeStyle='#ffb020'; c.lineWidth=S*0.13; c.beginPath(); for (let x=q.x0+1.5;x<q.x1;x+=4){ const u=q.x0+(((x-q.x0)+q.v*cz)%(q.x1-q.x0)+(q.x1-q.x0))%(q.x1-q.x0), y=T.wys(u)-0.75; c.moveTo(X(u+0.3),Y(y+0.3)); c.lineTo(X(u),Y(y)); c.lineTo(X(u+0.3),Y(y-0.3)); } c.stroke();
+    c.fillStyle='#8b93a3'; for (let x=q.x0+0.5;x<q.x1;x+=2){ c.beginPath(); c.arc(X(x),Y(T.wys(x)-0.42),S*0.16,0,7); c.fill(); }
+  }
+  for (const q of T.windy) if (wid(q.i0*KROK,q.i1*KROK)){
+    const a=q.i0*KROK+0.5, b=q.i1*KROK-0.5, y=T.wys((a+b)/2), s=(a+b)/2; c.fillStyle='#15161b'; c.fillRect(X(s-0.9),Y(y-0.3),S*1.8,S*6); c.fillStyle='#aab2c4'; c.fillRect(X(s-0.45),Y(y-0.3),S*0.9,S*6); plyta(a-0.1,b+0.1,y,ktora===3?'#5f79b8':'#6a7080');
+  }
+  for (const q of T.falujace) if (wid(q.i0*KROK,q.i1*KROK)) for (let i=q.i0;i<q.i1;i+=2){
+    const x=i*KROK, a=T.h[i], b=T.h[i+2]||a; c.fillStyle='#15161b'; c.fillRect(X(x+0.38),Y((a+b)/2-0.2),S*0.24,S*2.2); c.strokeStyle=i%4?'#7f8798':(ktora===3?'#6fe3ff':'#ff9a3c'); c.lineWidth=S*0.3; c.beginPath(); c.moveTo(X(x+0.04),Y(a-0.02)); c.lineTo(X(x+0.96),Y(b-0.02)); c.stroke();
+  }
+  for (const q of T.wyrz) if (wid(q.x-2,q.x+3)){
+    c.fillStyle='#2b3260'; c.fillRect(X(q.x-0.3),Y(q.y+0.06),S*2.8,S*0.45); poswiata(X(q.x+1.1),Y(q.y),S*2.4,'111,227,255',0.5+0.2*Math.sin(t*6));
+    c.strokeStyle='#6fe3ff'; c.lineWidth=S*0.16; for (let j=0;j<4;j++){ c.globalAlpha=0.3+0.7*((t*3-j*0.25)%1+1)%1; c.beginPath(); c.moveTo(X(q.x+0.2+j*0.9),Y(q.y+0.5+j*0.9)); c.lineTo(X(q.x+0.8+j*0.9),Y(q.y+1.1+j*0.9)); c.lineTo(X(q.x+0.1+j*0.9),Y(q.y+1.1+j*0.9)); c.moveTo(X(q.x+0.8+j*0.9),Y(q.y+1.1+j*0.9)); c.lineTo(X(q.x+0.8+j*0.9),Y(q.y+0.4+j*0.9)); c.stroke(); } c.globalAlpha=1;
+  }
+  for (const q of T.ognie) if (wid(q.x-2,q.x+2)){                 // surówka z góry albo laser
+    const st=T.ogienStan(q,cz), x=X(q.x), y=Y(q.y), w=q.szer*S, gora=Y(q.y+7.5);
+    if (ktora===2){
+      c.fillStyle='#3a3d49'; c.fillRect(x-w*0.95,-10,w*1.9,gora+10); c.fillStyle='#17181d'; c.fillRect(x-w*0.6,gora-S*0.3,w*1.2,S*0.35);
+      if (st===1){ c.fillStyle='#ff9a2a'; for (let j=0;j<4;j++){ const f=(t*1.8+j*0.25)%1; c.beginPath(); c.arc(x+(j-1.5)*w*0.22,gora+(y-gora)*f*f,S*0.13,0,7); c.fill(); } }
+      if (st===2){ poswiata(x,(y+gora)/2,S*4.5,'255,120,20',0.45); const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#ff5a14'); g.addColorStop(0.5,'#fff0a0'); g.addColorStop(1,'#ff5a14'); c.fillStyle=g; c.fillRect(x-w/2,gora,w,y-gora); c.fillStyle='#ffcf5a'; for (let j=0;j<6;j++){ c.beginPath(); c.arc(x+Math.sin(j*3+t*20)*w,y-Math.abs(Math.sin(t*13+j))*S*0.5,S*0.12,0,7); c.fill(); } }
+      c.fillStyle='rgba(255,90,20,.65)'; c.beginPath(); c.ellipse(x,y,w*0.8,S*0.12,0,0,7); c.fill();
+    } else {
+      const dysza=(yy,z)=>{ c.fillStyle='#8fa3c8'; c.beginPath(); c.moveTo(x-S*0.45,yy); c.lineTo(x+S*0.45,yy); c.lineTo(x+S*0.2,yy+z*S*0.4); c.lineTo(x-S*0.2,yy+z*S*0.4); c.fill(); };
+      c.fillStyle='#39426e'; c.fillRect(x-S*0.2,-10,S*0.4,gora+10); 
+      if (st===1){ c.strokeStyle=`rgba(255,70,90,${0.35+0.35*Math.sin(t*40)})`; c.lineWidth=2; c.beginPath(); c.moveTo(x,gora); c.lineTo(x,y); c.stroke(); }
+      if (st===2){ for (const [k,g] of [['rgba(255,50,80,.35)',0.8],['#ff3355',0.34],['#fff',0.12]]){ c.strokeStyle=k; c.lineWidth=S*g; c.beginPath(); c.moveTo(x,gora); c.lineTo(x,y); c.stroke(); } }
+      dysza(gora,1); c.fillStyle=st===2?'#ff3355':st===1?'#ffd21f':'#5ad15a'; c.beginPath(); c.arc(x,y-S*0.05,S*0.2,Math.PI,0); c.fill();
+    }
+  }
+  for (const q of T.tlocz) if (wid(q.x-2,q.x+2)){                 // prasa albo śluza
+    const s=T.prasaStan(q,cz), x=X(q.x), y=Y(q.y+s.h), r=q.r*S, k=ktora===3?['#5f79b8','#c3d2ee']:['#5b606e','#9aa2b3'];
+    c.fillStyle=k[1]; c.fillRect(x-r*0.4,-10,r*0.8,y-r+10); c.fillStyle='#00000040'; c.fillRect(x+r*0.1,-10,r*0.3,y-r+10);
+    c.fillStyle=k[0]; c.strokeStyle='#15161b'; c.lineWidth=2; c.beginPath(); c.moveTo(x-r,y-r*2.2); c.lineTo(x+r,y-r*2.2); c.lineTo(x+r,y-r*0.7); c.quadraticCurveTo(x+r*0.9,y,x+r*0.35,y); c.lineTo(x-r*0.35,y); c.quadraticCurveTo(x-r*0.9,y,x-r,y-r*0.7); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle='#ffd21f'; for (let j=0;j<4;j++){ c.beginPath(); c.moveTo(x-r+j*r*0.5,y-r*1.1); c.lineTo(x-r+j*r*0.5+r*0.25,y-r*1.1); c.lineTo(x-r+j*r*0.5+r*0.5,y-r*1.45); c.lineTo(x-r+j*r*0.5+r*0.25,y-r*1.45); c.fill(); }
+    c.fillStyle='rgba(255,60,40,.55)'; c.fillRect(x-r,Y(q.y)-3,r*2,5);
+    c.fillStyle='#17181d'; prostokat(c,x-r*1.75,Y(q.y+4.6),r*0.5,r*0.5,4); c.fill(); c.fillStyle=s.faza===0?'#5ad15a':s.faza===1?(t*8%2<1?'#ffd21f':'#7a5a10'):'#ff3b30'; c.beginPath(); c.arc(x-r*1.5,Y(q.y+4.6)+r*0.25,r*0.17,0,7); c.fill();
+  }
+  for (const q of T.wahadla) if (wid(q.px-9,q.px+9) && q.y<90){   // kula wyburzeniowa albo sonda
+    const px=X(q.px), py=Y(q.py), x=X(q.x), y=Y(q.y), r=q.r*S;
+    c.strokeStyle='rgba(255,90,60,.35)'; c.lineWidth=2; c.setLineDash([6,8]); c.beginPath(); c.arc(px,py,(q.dl+q.r)*S,Math.PI/2-1.25,Math.PI/2+1.25); c.stroke(); c.setLineDash([]);
+    c.fillStyle='#4a4f5c'; c.fillRect(px-S*0.25,-10,S*0.5,py+10); c.beginPath(); c.arc(px,py,S*0.4,0,7); c.fill();
+    c.strokeStyle='#c9cfdd'; c.lineWidth=S*0.12; c.setLineDash(ktora===3?[]:[S*0.22,S*0.1]); c.beginPath(); c.moveTo(px,py); c.lineTo(x,y); c.stroke(); c.setLineDash([]);
+    const g=c.createRadialGradient(x-r*0.35,y-r*0.35,r*0.1,x,y,r); g.addColorStop(0,ktora===3?'#eaf2ff':'#8b93a3'); g.addColorStop(1,ktora===3?'#5b6fa8':'#22242c'); c.fillStyle=g; c.strokeStyle='#0d0e12'; c.lineWidth=2; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.stroke();
+    if (ktora===3){ c.fillStyle='#ffb84a'; c.fillRect(x-r*0.9,y-r*0.16,r*1.8,r*0.32); c.fillStyle=t*3%2<1?'#ff3355':'#5a1020'; c.beginPath(); c.arc(x,y,r*0.2,0,7); c.fill(); }
+  }
+  for (let i=Math.floor(G.kam.x/7)-4;i<G.kam.x/7+7;i++){          // ozdoby przy drodze
+    const x=i*7+szum(i*2.7,9)*3, h=0.5+Math.abs(szum(i*1.9,14))*0.7; if (x<1||T.wDole(x,1.2)||T.bagnoW(x)||T.sekcje.some(q=>x>q.x0-1&&x<q.x1+1)) continue; const y=T.wys(x);
+    if (ktora===1){ if (i%3){ c.strokeStyle='#4f7a44'; c.lineCap='round'; c.lineWidth=S*0.17; c.beginPath(); c.moveTo(X(x),Y(y)); c.lineTo(X(x),Y(y+h*1.5)); c.moveTo(X(x),Y(y+h*0.6)); c.lineTo(X(x+0.35),Y(y+h*0.6)); c.lineTo(X(x+0.35),Y(y+h)); c.stroke(); c.lineCap='butt'; }
+      else { c.fillStyle='#efe2c8'; c.beginPath(); c.arc(X(x),Y(y+0.22),S*0.22,0,7); c.fill(); c.fillRect(X(x-0.12),Y(y+0.1),S*0.3,S*0.12); c.fillStyle='#4f2216'; c.beginPath(); c.arc(X(x+0.08),Y(y+0.24),S*0.06,0,7); c.fill(); } }
+    else if (ktora===2){ c.fillStyle='#4a4f5c'; c.fillRect(X(x)-S*0.05,Y(y+h+0.5),S*0.1,S*(h+0.5)); poswiata(X(x),Y(y+h+0.5),S*0.9,'255,150,50',0.6); c.fillStyle='#ffd9a0'; c.beginPath(); c.arc(X(x),Y(y+h+0.5),S*0.13,0,7); c.fill(); }
+    else { for (const [d,q] of [[-0.18,0.5],[0,1],[0.2,0.4]]){ c.fillStyle=i%2?'rgba(190,110,255,.85)':'rgba(111,227,255,.85)'; c.beginPath(); c.moveTo(X(x+d-0.11),Y(y)); c.lineTo(X(x+d*1.7),Y(y+q*h)); c.lineTo(X(x+d+0.11),Y(y)); c.fill(); } }
+  }
+}
+function tloKanionu(kx, ky){
+  const sx=W*0.72, sy=H*0.4; poswiata(sx,sy,H*0.55,'255,214,120',0.7); ctx.fillStyle='#ffe9b0'; ctx.beginPath(); ctx.arc(sx,sy,H*0.1,0,7); ctx.fill();
+  [[0.05,0.52,'#a8492f','#c4633f',330,0.3],[0.13,0.66,'#7a2f26','#9a4430',260,0.24],[0.28,0.82,'#4f1d1d','#6b2c25',210,0.18]].forEach(([par,baza,kol,jasny,od,wys],n)=>{
+    const prz=kx*S*par, dy=Math.max(-H*0.05,Math.min(H*0.05,ky*S*par*0.15)), y0=H*baza+dy; ctx.fillStyle=kol; ctx.fillRect(0,y0,W,H-y0);
+    for (let i=Math.floor(prz/od)-2;i<(prz+W)/od+2;i++){            // stoły skalne z warstwami
+      const r=Math.abs(szum(i*2.7,31+n)), x=i*od+r*od*0.5-prz, h=H*wys*(0.55+r), a=od*(0.22+0.14*r);
+      ctx.fillStyle=kol; ctx.beginPath(); ctx.moveTo(x-a*1.5,y0+2); ctx.lineTo(x-a*1.08,y0-h*0.45); ctx.lineTo(x-a,y0-h); ctx.lineTo(x+a*0.92,y0-h); ctx.lineTo(x+a*1.06,y0-h*0.4); ctx.lineTo(x+a*1.55,y0+2); ctx.fill();
+      ctx.fillStyle=jasny; for (const [w,g] of [[0.98,0.07],[0.7,0.05],[0.46,0.06]]) ctx.fillRect(x-a*(w>0.9?1:1.04),y0-h*w,a*(w>0.9?1.92:2.05),h*g);
+    }
+    const m=ctx.createLinearGradient(0,y0-H*0.1,0,y0+H*0.2); m.addColorStop(0,'rgba(255,170,100,0)'); m.addColorStop(1,'rgba(255,170,100,.16)'); ctx.fillStyle=m; ctx.fillRect(0,y0-H*0.1,W,H);
+  });
+  ctx.strokeStyle='rgba(60,20,24,.8)'; ctx.lineWidth=2; const t=performance.now()/1000;               // sępy
+  for (let i=0;i<4;i++){ const x=W*(0.2+i*0.16)+Math.cos(t*0.4+i*2)*40, y=H*(0.16+i%2*0.08)+Math.sin(t*0.4+i*2)*14, w=9+Math.sin(t*2+i)*3; ctx.beginPath(); ctx.moveTo(x-12,y-w*0.4); ctx.quadraticCurveTo(x-5,y-w*0.6,x,y); ctx.quadraticCurveTo(x+5,y-w*0.6,x+12,y-w*0.4); ctx.stroke(); }
+}
+function tloHuty(kx, ky){
+  const t=performance.now()/1000; poswiata(W*0.5,H*0.72,W*0.6,'255,90,20',0.35+0.08*Math.sin(t*1.7));
+  [[0.05,0.56,'#33262c',240,0.3],[0.14,0.7,'#241a20',200,0.25],[0.3,0.84,'#15111a',170,0.18]].forEach(([par,baza,kol,od,wys],n)=>{
+    const prz=kx*S*par, y0=H*baza+Math.max(-H*0.05,Math.min(H*0.05,ky*S*par*0.15)); ctx.fillStyle=kol; ctx.fillRect(0,y0,W,H-y0);
+    for (let i=Math.floor(prz/od)-2;i<(prz+W)/od+2;i++){
+      const r=Math.abs(szum(i*2.7,41+n)), x=i*od+r*od*0.4-prz, h=H*wys*(0.5+r), rodz=((i%3)+3)%3; ctx.fillStyle=kol;
+      if (rodz===0){                                               // komin z dymem i płomieniem
+        ctx.beginPath(); ctx.moveTo(x-16,y0+2); ctx.lineTo(x-9,y0-h*1.5); ctx.lineTo(x+9,y0-h*1.5); ctx.lineTo(x+16,y0+2); ctx.fill(); ctx.fillStyle='#b8402a'; ctx.fillRect(x-10,y0-h*1.4,20,6);
+        if (n<2) for (let j=0;j<5;j++){ const f=(t*0.12+j*0.2+i*0.13)%1; ctx.fillStyle=`rgba(${n?'90,70,72':'120,90,86'},${0.5*(1-f)})`; ctx.beginPath(); ctx.arc(x+f*70,y0-h*1.5-f*H*0.2,8+f*26,0,7); ctx.fill(); }
+        else { ctx.fillStyle='#ff9a2a'; ctx.beginPath(); ctx.moveTo(x-8,y0-h*1.5); ctx.quadraticCurveTo(x+Math.sin(t*9+i)*8,y0-h*1.5-34-6*Math.sin(t*13+i),x+8,y0-h*1.5); ctx.fill(); }
+      } else if (rodz===1){                                        // hala z zębatym dachem i oknami
+        ctx.beginPath(); ctx.moveTo(x-od*0.45,y0+2); for (let j=0;j<3;j++){ ctx.lineTo(x-od*0.45+j*od*0.3,y0-h*0.6); ctx.lineTo(x-od*0.45+j*od*0.3,y0-h*0.95); } ctx.lineTo(x+od*0.45,y0-h*0.6); ctx.lineTo(x+od*0.45,y0+2); ctx.fill();
+        ctx.fillStyle='rgba(255,170,60,.75)'; for (let j=0;j<6;j++) if ((i+j)%4) ctx.fillRect(x-od*0.38+j*od*0.13,y0-h*0.42,od*0.07,h*0.16);
+      } else { ctx.beginPath(); ctx.moveTo(x-34,y0+2); ctx.lineTo(x-24,y0-h); ctx.quadraticCurveTo(x,y0-h*1.35,x+24,y0-h); ctx.lineTo(x+34,y0+2); ctx.fill(); ctx.fillStyle='#ff6a1a'; ctx.fillRect(x-12,y0-h*0.55,24,7); ctx.strokeStyle=kol; ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(x+20,y0-h*0.9); ctx.lineTo(x+od*0.5,y0-h*0.5); ctx.stroke(); }
+    }
+    const m=ctx.createLinearGradient(0,y0-H*0.12,0,H); m.addColorStop(0,'rgba(255,100,30,0)'); m.addColorStop(1,'rgba(255,100,30,.22)'); ctx.fillStyle=m; ctx.fillRect(0,y0-H*0.12,W,H);
+  });
+}
+function tloOrbity(kx, ky){
+  const t=performance.now()/1000; poswiata(W*0.25,H*0.35,H*0.7,'120,50,190',0.4); poswiata(W*0.85,H*0.6,H*0.6,'30,110,190',0.35);
+  for (let i=0;i<130;i++){ const x=((i*197.3-kx*(0.4+i%3*0.5))%W+W)%W, y=(i*89.7)%(H*0.92); ctx.globalAlpha=0.35+0.55*Math.abs(Math.sin(t*0.8+i)); ctx.fillStyle=i%7?'#fff':'#ffc9f0'; ctx.fillRect(x,y,i%9?1.6:2.6,i%9?1.6:2.6); } ctx.globalAlpha=1;
+  const x=W*0.7, y=H*0.3, r=H*0.105;                              // wielka czarna dziura w tle
+  poswiata(x,y,r*4,'255,150,70',0.5); ctx.save(); ctx.translate(x,y); ctx.rotate(-0.3);
+  for (let j=0;j<7;j++){ ctx.strokeStyle=['#fff3c4','#ffd98a','#ffb05a','#ff7f4a','#d9508a','#8a45c8','#4b3596'][j]; ctx.lineWidth=r*0.12; ctx.globalAlpha=0.9-j*0.09; ctx.beginPath(); ctx.ellipse(0,0,r*(1.5+j*0.2),r*(0.3+j*0.05),0,0,7); ctx.stroke(); }
+  ctx.globalAlpha=1; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); ctx.strokeStyle='#fff0c8'; ctx.lineWidth=r*0.07; ctx.stroke(); ctx.strokeStyle='#ffd98a'; ctx.lineWidth=r*0.16; ctx.beginPath(); ctx.ellipse(0,0,r*1.55,r*0.3,0,0.05,Math.PI-0.05); ctx.stroke(); ctx.restore();
+  const px=W*0.14-kx*0.25%60, py=H*0.24; ctx.fillStyle='#3f6fc4'; ctx.beginPath(); ctx.arc(px,py,H*0.06,0,7); ctx.fill(); ctx.strokeStyle='rgba(220,200,255,.7)'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(px,py,H*0.11,H*0.025,0.35,0,7); ctx.stroke();
+  [[0.08,0.68,'#2c2358',300],[0.2,0.84,'#1a1538',220]].forEach(([par,baza,kol,od],n)=>{           // konstrukcje stacji
+    const prz=kx*S*par, y0=H*baza+Math.max(-H*0.05,Math.min(H*0.05,ky*S*par*0.15)); ctx.fillStyle=kol; ctx.fillRect(0,y0,W,H-y0); ctx.strokeStyle=kol; ctx.lineWidth=5;
+    for (let i=Math.floor(prz/od)-2;i<(prz+W)/od+2;i++){
+      const r=Math.abs(szum(i*2.7,51+n)), xx=i*od+r*od*0.4-prz, h=H*0.2*(0.6+r); ctx.fillStyle=kol; ctx.fillRect(xx-10,y0-h,20,h+4);
+      if (i%2){ ctx.fillRect(xx-62,y0-h*0.9,124,9); ctx.fillStyle=n?'#33427e':'#45408a'; for (const q of [-58,-36,18,40]) ctx.fillRect(xx+q,y0-h*0.9-24,18,56); }
+      else { ctx.beginPath(); ctx.arc(xx,y0-h,34,Math.PI,0); ctx.fill(); ctx.beginPath(); ctx.moveTo(xx,y0-h-30); ctx.lineTo(xx,y0-h-70); ctx.stroke(); }
+      ctx.fillStyle=(t+i)%2<1?'#ff4f6a':'#6fe3ff'; ctx.fillRect(xx-2,y0-h*0.6,4,4); ctx.fillStyle='rgba(255,220,140,.7)'; for (let j=0;j<3;j++) ctx.fillRect(xx-5,y0-h*0.45+j*13,10,4);
+    }
+  });
+}
+function nocHuty(ax, ay, kat, t){                     // iskry nad hutą, pył na orbicie
+  swiatloAuta(ax,ay,kat); const orb=G.poziom.styl==='orbita';
+  for (let i=0;i<46;i++){ const x=((i*173.3-G.kam.x*S*0.6+Math.sin(t+i)*(orb?10:26))%W+W)%W, y=((i*97.1-t*(orb?4:26+i%6*12))%H+H)%H; ctx.globalAlpha=0.4+0.5*Math.sin(t*4+i)**2; ctx.fillStyle=orb?(i%3?'#cfe0ff':'#d6a0ff'):(i%3?'#ff9a3c':'#ffe08a'); ctx.fillRect(x,y,i%3+1,i%3+1); }
+  ctx.globalAlpha=1;
 }
 // ciemność na brzegach i snop reflektorów
 function swiatloAuta(ax, ay, kat){
@@ -1600,6 +2086,7 @@ function nocPuszczy(ax, ay, kat, t){
   ctx.globalAlpha=1;
 }
 
+const TLA={ kanion:tloKanionu, huta:tloHuty, orbita:tloOrbity };
 function tlo(poz, kx, ky){
   const gr=ctx.createLinearGradient(0,0,0,H);
   gr.addColorStop(0,poz.niebo[0]); gr.addColorStop(1,poz.niebo[1]);
@@ -1617,6 +2104,8 @@ function tlo(poz, kx, ky){
     tloPuszczy(kx, ky); return;
   } else if (poz.styl==='przelecz'){
     tloPrzeleczy(kx, ky); return;
+  } else if (TLA[poz.styl]){
+    TLA[poz.styl](kx, ky); return;
   } else if (poz.styl==='wulkan'){
     const t=performance.now()/1000;
     const sz=W*0.7;
@@ -1709,12 +2198,12 @@ function rysujIkone(c, id){
 
 // Kuba Korba na skuterze; przod=false: tułów i głowa, przod=true: ręka i noga na kadłubie
 function rysujJezdzcaSkutera(c, p, pochyl, przod){
-  const g=p.glowa, cos=Math.cos(pochyl), sin=Math.sin(pochyl), bx=-0.45, by=-0.5;       // obrót wokół bioder
+  const g=p.glowa, q=p.jezdziec||{uchwyt:[0.26,-0.86],kolano:[0.02,-0.36],stopa:[-0.08,0.02]}, cos=Math.cos(pochyl), sin=Math.sin(pochyl), bx=-0.45, by=-0.5;       // obrót wokół bioder
   const P=(x,y)=>[bx+(x-bx)*cos-(y-by)*sin, by+(x-bx)*sin+(y-by)*cos];
   const linia=(kolor,gr,...pkt)=>{ c.strokeStyle=kolor; c.lineWidth=gr; c.lineCap=c.lineJoin='round'; c.beginPath(); pkt.forEach(q=>c.lineTo(q[0],q[1])); c.stroke(); };
   if (przod){
-    linia('#24344f',0.2,[-0.45,-0.48],[0.02,-0.36],[-0.08,0.02]); linia('#1d2433',0.15,[-0.1,0.07],[0.08,0.07]);      // noga i but
-    linia('#23625f',0.14,P(-0.3,-0.93),P(-0.05,-0.72),[0.26,-0.86]); c.fillStyle='#1d2433'; c.beginPath(); c.arc(0.27,-0.86,0.08,0,7); c.fill();
+    linia('#24344f',0.2,[-0.45,-0.48],q.kolano,q.stopa); linia('#1d2433',0.15,[q.stopa[0]-0.02,q.stopa[1]+0.05],[q.stopa[0]+0.16,q.stopa[1]+0.05]);      // noga i but
+    linia('#23625f',0.14,P(-0.3,-0.93),P(-0.05,-0.72),q.uchwyt); c.fillStyle='#1d2433'; c.beginPath(); c.arc(q.uchwyt[0],q.uchwyt[1],0.08,0,7); c.fill();
     return;
   }
   linia('#2b7a78',0.36,[-0.45,-0.58],P(-0.32,-0.9));
@@ -1751,9 +2240,14 @@ function rysujPodwozieSkutera(c, p, tyl, srodek, przod, obrot, kat, ma){
 }
 // Rysuje auto w układzie: metry, oś y w dół, środek w (0,0)
 function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
-  const d=p.rozstaw/2, skuter=p.ploza!=null, gl=p.glowa||GLOWA;
+  const d=p.rozstaw/2, skuter=p.ploza!=null, gl=p.glowa||GLOWA, moto=p.id==='motocykl', podus=!!p.poduszka, kosm=p.id==='kosmiczny';
   const ko = i => ({x:(i?d:-d), y:-SPOCZYNEK - (ugiecia[i]||0)});
   c.strokeStyle='#222'; c.lineWidth=0.12; c.lineCap='round';
+  if (moto){                                             // wahacz i widelec
+    const a=ko(0), b=ko(1); c.lineWidth=0.13; c.beginPath(); c.moveTo(-0.1,0.1); c.lineTo(a.x,a.y); c.stroke(); c.strokeStyle='#cfd3dc'; c.lineWidth=0.1; c.beginPath(); c.moveTo(0.52,-0.72); c.lineTo(b.x,b.y); c.stroke();
+  } else if (kosm){                                      // wahacze łączące koła
+    const a=ko(0), b=ko(1), s={x:p.osie[0],y:-SPOCZYNEK-(ugiecia[2]||0)}; c.strokeStyle='#8f98ab'; c.lineWidth=0.14; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(-0.75,-0.02); c.lineTo(s.x,s.y); c.moveTo(-0.75,-0.02); c.lineTo(0.55,-0.1); c.lineTo(b.x,b.y); c.stroke();
+  } else if (!podus)
   for (let i=0;i<2;i++){ const k=ko(i); c.beginPath(); c.moveTo(k.x*0.8,-MOCOWANIE); c.lineTo(k.x,k.y); c.stroke(); }
 
   const ciemny='#1d2433';
@@ -1771,11 +2265,17 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
   }
   if (ma('turbo') && fx.turbo>0.5) plomien(-d-0.5,0.05,0.3+fx.turbo*0.5,0.1);
   if (fx.boost) plomien(-d-0.5,-0.1,0.9,0.15);
-  if (ma('obciaznik') && !skuter){
+  if (podus){                                            // śmigło w osłonie
+    const k=(obroty[0]||0)*2+performance.now()/60, x=-d-0.05;
+    c.strokeStyle='#3a4152'; c.lineWidth=0.1; c.beginPath(); c.moveTo(x+0.2,-0.1); c.lineTo(x,-0.75); c.stroke(); c.fillStyle='rgba(200,225,245,.35)'; c.beginPath(); c.ellipse(x,-0.78,0.2,0.68,0,0,7); c.fill();
+    c.fillStyle='#cfd3dc'; c.beginPath(); c.ellipse(x,-0.78,0.06,0.1+0.52*Math.abs(Math.sin(k)),0,0,7); c.fill(); c.strokeStyle='#c96f10'; c.lineWidth=0.09; c.beginPath(); c.ellipse(x,-0.78,0.22,0.7,0,0,7); c.stroke();
+    c.fillStyle='#c96f10'; c.beginPath(); c.moveTo(x-0.25,-1.2); c.lineTo(x-0.55,-1.2); c.lineTo(x-0.5,-0.4); c.lineTo(x-0.25,-0.4); c.fill();
+  }
+  if (ma('obciaznik') && !skuter && !moto && !podus && !kosm){
     c.fillStyle='#454a58'; prostokat(c,-0.5,0.12,1.0,0.3,0.06); c.fill();
     c.fillStyle='#cfd3dc'; c.fillRect(-0.3,0.23,0.6,0.07);
   }
-  if (skuter) rysujJezdzcaSkutera(c, p, fx.pochyl||0, false);
+  if (skuter||moto) rysujJezdzcaSkutera(c, p, fx.pochyl||0, false);
   else {
   // kierowca: tułów, głowa, kask
   c.fillStyle='#2b7a78'; prostokat(c,-0.45,-0.95,0.45,0.75,0.15); c.fill();
@@ -1798,6 +2298,12 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
   } else if (p.id==='monster'){
     c.moveTo(-L,0.1); c.lineTo(-L,-0.6); c.lineTo(-0.7,-0.6); c.lineTo(-0.6,-0.25);
     c.lineTo(0.3,-0.25); c.lineTo(0.55,-0.75); c.lineTo(L-0.5,-0.75); c.lineTo(L,-0.35); c.lineTo(L,0.1);
+  } else if (moto){
+    c.moveTo(-1.02,-0.62); c.lineTo(-0.55,-0.5); c.lineTo(-0.1,-0.5); c.lineTo(0.1,-0.74); c.lineTo(0.5,-0.7); c.lineTo(0.62,-0.42); c.lineTo(0.3,-0.12); c.lineTo(-0.35,-0.16); c.lineTo(-0.6,-0.34);
+  } else if (kosm){
+    c.moveTo(-L+0.25,-0.02); c.lineTo(-L+0.2,-0.42); c.lineTo(-0.75,-0.5); c.lineTo(-0.62,-0.2); c.lineTo(0.3,-0.2); c.lineTo(0.5,-0.55); c.lineTo(1.35,-0.5); c.lineTo(L-0.2,-0.12); c.lineTo(L-0.3,0.12); c.lineTo(-L+0.4,0.14);
+  } else if (podus){
+    c.moveTo(-L+0.1,0.12); c.lineTo(-L+0.15,-0.2); c.lineTo(-0.8,-0.32); c.lineTo(0.35,-0.28); c.lineTo(0.7,-0.5); c.quadraticCurveTo(1.45,-0.45,L,0.0); c.lineTo(L-0.05,0.14);
   } else if (skuter){
     c.moveTo(-1.45,-0.3); c.lineTo(-0.2,-0.32); c.lineTo(0.12,-0.62); c.lineTo(0.7,-0.52); c.quadraticCurveTo(1.35,-0.38,L,-0.02); c.lineTo(1.35,0.14); c.lineTo(0.45,0.22); c.lineTo(-1.2,0.12);
   } else {
@@ -1816,6 +2322,29 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.fillStyle='#4d6828'; c.fillRect(0.6,-0.72,L-0.1,0.18); c.strokeRect(0.6,-0.72,L-0.1,0.18);
     c.fillStyle='#fff'; c.beginPath(); c.arc(0.1,-0.55,0.14,0,7); c.fill();
   }
+  if (moto){
+    c.fillStyle='#fff'; c.beginPath(); c.moveTo(-0.88,-0.55); c.lineTo(-0.5,-0.42); c.lineTo(0.15,-0.42); c.lineTo(0.05,-0.3); c.lineTo(-0.5,-0.32); c.fill();
+    c.fillStyle='#8d93a5'; prostokat(c,-0.28,-0.18,0.56,0.4,0.1); c.fill(); c.strokeStyle='#3a4152'; c.lineWidth=0.05; for (let j=0;j<4;j++){ c.beginPath(); c.moveTo(-0.24,-0.1+j*0.08); c.lineTo(0.24,-0.1+j*0.08); c.stroke(); }
+    c.strokeStyle='#cfd3dc'; c.lineWidth=0.1; c.beginPath(); c.moveTo(0.2,0.1); c.lineTo(-0.2,0.24); c.lineTo(-0.95,-0.12); c.stroke();                 // wydech
+    c.fillStyle=ciemny; prostokat(c,-0.85,-0.72,0.85,0.17,0.08); c.fill(); c.strokeStyle=ciemny; c.lineWidth=0.08; c.beginPath(); c.moveTo(0.5,-0.68); c.lineTo(0.47,-0.86); c.lineTo(0.6,-0.84); c.stroke();
+    c.fillStyle='#17181d'; c.beginPath(); c.ellipse(d-0.1,-SPOCZYNEK-p.promien-0.14,0.42,0.06,-0.1,0,7); c.fill();                                       // błotnik
+    rysujJezdzcaSkutera(c, p, fx.pochyl||0, true);
+  }
+  if (kosm){
+    c.fillStyle='#ff8a2a'; c.fillRect(-0.6,-0.14,1.7,0.1); c.fillStyle='#d9a520'; c.fillRect(0.62,-0.42,0.55,0.2);
+    c.fillStyle='rgba(150,220,255,.28)'; c.strokeStyle='#dff6ff'; c.lineWidth=0.05; c.beginPath(); c.arc(-0.2,-0.92,0.66,Math.PI*0.86,Math.PI*0.14); c.fill(); c.stroke();                   // szklana kopuła
+    c.strokeStyle='#8f98ab'; c.lineWidth=0.06; c.beginPath(); c.moveTo(-1.3,-0.4); c.lineTo(-1.3,-1.15); c.stroke(); c.fillStyle='#22408a'; c.save(); c.translate(-1.3,-1.15); c.rotate(-0.35); c.fillRect(-0.5,-0.06,1,0.12); c.strokeStyle='#8fc4ff'; c.lineWidth=0.03; for (let j=-2;j<3;j++){ c.beginPath(); c.moveTo(j*0.2,-0.06); c.lineTo(j*0.2,0.06); c.stroke(); } c.restore();
+    c.strokeStyle='#8f98ab'; c.lineWidth=0.05; c.beginPath(); c.moveTo(1.0,-0.5); c.lineTo(1.05,-1.05); c.stroke(); c.fillStyle='#e9edf5'; c.beginPath(); c.arc(1.1,-1.15,0.22,0.4,3.4); c.fill();
+  }
+  if (podus){
+    c.fillStyle='#fff'; c.fillRect(-L+0.2,-0.06,p.rozstaw+0.7,0.09);
+    c.fillStyle='rgba(190,240,255,.6)'; c.strokeStyle='#e9fbff'; c.lineWidth=0.04; c.beginPath(); c.moveTo(0.42,-0.36); c.lineTo(0.3,-1.0); c.quadraticCurveTo(0.7,-0.85,0.85,-0.46); c.closePath(); c.fill(); c.stroke();
+    const a=ko(0), b=ko(1), r=p.promien, y0=a.y+r-0.06, y1=b.y+r-0.06;                                                                                  // gumowy fartuch
+    c.fillStyle='#23252d'; c.strokeStyle='#0e0f13'; c.lineWidth=0.05; c.beginPath(); c.moveTo(-L+0.05,0.08); c.lineTo(L,0.08); c.quadraticCurveTo(L+0.32,(y1+0.08)/2,L-0.1,y1); c.lineTo(-L+0.1,y0); c.quadraticCurveTo(-L-0.32,(y0+0.08)/2,-L+0.05,0.08); c.fill(); c.stroke();
+    c.strokeStyle=ma('opony_zimowe')?'#dff3ff':'#454a58'; c.lineWidth=0.05; for (let j=1;j<9;j++){ const f=j/9, x=-L+f*2*L, y=y0+(y1-y0)*f; c.beginPath(); c.moveTo(x,0.14); c.quadraticCurveTo(x+0.08,(y+0.1)/2,x,y-0.03); c.stroke(); }
+    if (ma('kolce')) kolceNaTasmie(c,{x:-L+0.3,y:y0},{x:L-0.3,y:y1},0.01);
+    c.fillStyle='rgba(235,245,255,.5)'; for (let j=0;j<6;j++){ const f=(performance.now()/500+j*0.17)%1; c.beginPath(); c.arc((j%2?1:-1)*(L+f*0.5),(j%2?y1:y0)-0.02-f*0.12,0.06+0.09*f,0,7); c.fill(); }
+  }
   if (skuter){
     c.fillStyle='#fff'; c.beginPath(); c.moveTo(-1.38,-0.12); c.lineTo(0.3,-0.12); c.lineTo(0.75,-0.36); c.lineTo(1.0,-0.33); c.lineTo(0.45,0.0); c.lineTo(-1.32,0.0); c.fill();
     c.fillStyle=ciemny; c.beginPath(); c.moveTo(-1.3,0.03); c.lineTo(0.48,0.03); c.lineTo(1.08,-0.32); c.lineTo(1.2,-0.28); c.lineTo(0.55,0.11); c.lineTo(-1.25,0.09); c.fill();
@@ -1824,8 +2353,9 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.fillStyle='rgba(190,240,255,.6)'; c.strokeStyle='#e9fbff'; c.lineWidth=0.04; c.beginPath(); c.moveTo(0.4,-0.6); c.lineTo(0.42,-1.02); c.quadraticCurveTo(0.7,-0.85,0.82,-0.5); c.closePath(); c.fill(); c.stroke();
     rysujJezdzcaSkutera(c, p, fx.pochyl||0, true);
   }
-  c.fillStyle='#fff6a8'; if (skuter){ c.beginPath(); c.ellipse(1.36,-0.2,0.15,0.08,0.45,0,7); c.fill(); } else c.fillRect(L-0.2,-0.18,0.16,0.14);
+  c.fillStyle='#fff6a8'; if (skuter){ c.beginPath(); c.ellipse(1.36,-0.2,0.15,0.08,0.45,0,7); c.fill(); } else if (moto){ c.beginPath(); c.arc(0.66,-0.6,0.11,0,7); c.fill(); } else c.fillRect(L-(kosm?0.5:podus?0.35:0.2),-0.18,0.16,0.14);
   // części na nadwoziu
+  if (ma('obciaznik') && (moto||podus||kosm)){ c.save(); c.translate(moto?-0.42:kosm?-1.35:1.0,moto?0.02:kosm?-0.18:-0.3); c.fillStyle='#454a58'; prostokat(c,-0.25,-0.14,0.5,0.28,0.06); c.fill(); c.fillStyle='#cfd3dc'; c.fillRect(-0.17,-0.03,0.34,0.07); c.restore(); }
   if (ma('obciaznik') && skuter){ c.fillStyle='#454a58'; prostokat(c,0.62,-0.24,0.5,0.32,0.06); c.fill(); c.fillStyle='#cfd3dc'; c.fillRect(0.7,-0.12,0.34,0.07); }
   if (ma('klatka')){
     c.strokeStyle='#e8ecf5'; c.lineWidth=0.08; c.beginPath();
@@ -1842,19 +2372,20 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.beginPath(); c.moveTo(L-0.3,-0.3); c.lineTo(L+0.25,-0.55); c.lineTo(L,-0.15); c.fill();
   }
   if (ma('turbo')){ c.fillStyle='#cfd3dc'; prostokat(c,0.65,-0.62,0.45,0.28,0.12); c.fill(); c.fillStyle=ciemny; c.fillRect(1.0,-0.56,0.1,0.16); }
-  if (ma('dopalacz')){ c.fillStyle='#e74c3c'; prostokat(c,skuter?-1.4:-d-0.35,skuter?-0.7:-0.75,0.55,0.22,0.11); c.fill(); }
+  if (ma('dopalacz')){ c.fillStyle='#e74c3c'; prostokat(c,skuter?-1.4:moto?-1.3:podus?-0.95:kosm?-1.75:-d-0.35,skuter?-0.7:podus?-0.5:kosm?-0.62:moto?-0.74:-0.75,0.55,0.22,0.11); c.fill(); }
   if (ma('oszczedzacz')){ c.fillStyle='#35c46a'; c.beginPath(); c.ellipse(0.55,0.0,0.2,0.11,-0.6,0,7); c.fill(); }
   if (ma('opary')){ c.fillStyle='#b23a3a'; prostokat(c,-d+0.0,-0.72,0.3,0.36,0.05); c.fill(); }
   if (ma('salto')){ c.strokeStyle='#c065ff'; c.lineWidth=0.08; c.beginPath(); c.arc(-0.65,0.0,0.14,0,5); c.stroke(); }
   if (ma('ladowanie')){ c.fillStyle='#ffd166'; c.beginPath(); c.moveTo(0.05,-0.07); c.lineTo(0.4,-0.07); c.lineTo(0.22,0.13); c.fill(); }
   if (ma('kolko')){ c.strokeStyle='#fff'; c.lineWidth=0.06; c.beginPath(); c.arc(-0.2,0.02,0.11,0,7); c.stroke(); }
   if (ma('magnes')){
-    c.save(); if (skuter) c.translate(-0.62,0.16);
+    c.save(); if (skuter) c.translate(-0.62,0.16); if (moto) c.translate(-0.75,0.05); if (kosm) c.translate(-0.5,0.18); if (podus) c.translate(-0.55,0.2);
     c.strokeStyle='#e63946'; c.lineWidth=0.14; c.lineCap='butt'; c.beginPath(); c.arc(L-0.1,-0.65,0.19,Math.PI,0); c.stroke();
     c.strokeStyle='#eee'; c.beginPath(); c.moveTo(L-0.29,-0.65); c.lineTo(L-0.29,-0.53); c.moveTo(L+0.09,-0.65); c.lineTo(L+0.09,-0.53); c.stroke();
     c.lineCap='round'; c.restore();
   }
-  if (ma('skok')){
+  if (ma('skok') && podus){ c.strokeStyle='#c065ff'; c.lineWidth=0.08; for (const x of [-1.25,1.2]){ c.beginPath(); for (let j=0;j<=6;j++) c.lineTo(x+(j%2?0.14:-0.14),0.08+j*0.1); c.stroke(); } }
+  if (ma('skok') && !podus){
     c.strokeStyle='#c065ff'; c.lineWidth=0.07;
     for (let i=0;i<2;i++){ const k=ko(i); c.beginPath();
       for (let j=0;j<=6;j++) c.lineTo(k.x*0.8+(j%2?0.14:-0.14)+(k.x*0.2)*j/6, -MOCOWANIE+(k.y+MOCOWANIE)*j/6);
@@ -1877,8 +2408,9 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
   if (p.id==='czolg' && ma('kolce')) kolceNaTasmie(c, ko(0), ko(1), p.promien+0.09);
   if (skuter) rysujPodwozieSkutera(c, p, ko(0), {x:p.gasienica, y:-SPOCZYNEK-(ugiecia[2]||0)}, ko(1), obroty[0]||0, fx.kat||0, ma);
   // koła
-  for (let i=0;i<(p.id==='czolg'||skuter?0:2);i++){
-    const k=ko(i), r=p.promien;
+  const ile=p.id==='czolg'||skuter||podus?0:2+(p.osie||[]).length;
+  for (let i=0;i<ile;i++){
+    const k=i<2?ko(i):{x:p.osie[i-2],y:-SPOCZYNEK-(ugiecia[i]||0)}, r=p.promien;
     c.save(); c.translate(k.x,k.y); c.rotate(obroty[i]||0);
     c.fillStyle='#202127'; c.beginPath(); c.arc(0,0,r,0,7); c.fill();
     if (ma('kolce')){ c.fillStyle='#e8f6ff'; for (let j=0;j<12;j++){ const a=j*Math.PI/6; c.beginPath(); c.moveTo(Math.cos(a-0.1)*r*0.97,Math.sin(a-0.1)*r*0.97); c.lineTo(Math.cos(a)*(r+0.1),Math.sin(a)*(r+0.1)); c.lineTo(Math.cos(a+0.1)*r*0.97,Math.sin(a+0.1)*r*0.97); c.fill(); } }
@@ -1954,7 +2486,7 @@ function rysuj(dt){
   rysujAuto(ctx, G.p, A.kola.map(q=>q.sc), A.kola.map(q=>q.obrot), Object.keys(G.cz),
     {kat:A.kola[1].kat, pochyl:G.pochyl, odrzut:G.odrzutDziala, turbo:G.turbo, boost:G.boost.czas>0, lot:!A.kola.some(q=>q.naZiemi)});
   ctx.restore(); ctx.globalAlpha=1;
-  if (poz.odcinki) (poz.snieg?nocPrzeleczy:nocPuszczy)(X(A.x),Y(A.y),A.a,t);
+  if (poz.odcinki) ({puszcza:nocPuszczy,przelecz:nocPrzeleczy,kanion:nocPrzeleczy}[poz.styl]||nocHuty)(X(A.x),Y(A.y),A.a,t);
   if (G.cz.magnes){
     ctx.strokeStyle='rgba(230,57,70,.35)'; ctx.lineWidth=2; ctx.setLineDash([6,10]); ctx.lineDashOffset=t*30;
     ctx.beginPath(); ctx.arc(X(A.x),Y(A.y),G.cz.magnes.zasieg*S,0,7); ctx.stroke(); ctx.setLineDash([]);
@@ -2107,16 +2639,25 @@ function listaPoziomow(){
       if (p.snieg){
         for (const [k,y] of [['rgba(90,255,170,.4)',22],['rgba(190,110,255,.35)',42]]){ c.strokeStyle=k; c.lineWidth=16; c.beginPath(); for (let x=0;x<=336;x+=12) c.lineTo(x,y+Math.sin(x/38+y)*11); c.stroke(); }
         for (const x of [45,285]){ c.fillStyle='#22395a'; c.beginPath(); c.moveTo(x-55,112); c.lineTo(x,30); c.lineTo(x+55,112); c.fill(); c.fillStyle='#eef7ff'; c.beginPath(); c.moveTo(x-18,57); c.lineTo(x,30); c.lineTo(x+18,57); c.lineTo(x,50); c.fill(); }
+      } else if (p.styl==='kanion'){
+        c.fillStyle='#ffe9b0'; c.beginPath(); c.arc(262,42,20,0,7); c.fill();
+        for (const [x,h] of [[40,78],[104,46],[292,60]]){ c.fillStyle='#6b2c25'; c.beginPath(); c.moveTo(x-46,122); c.lineTo(x-28,122-h); c.lineTo(x+26,122-h); c.lineTo(x+46,122); c.fill(); c.fillStyle='#e8a45c'; c.fillRect(x-28,122-h,54,6); }
+      } else if (p.styl==='huta'){
+        c.fillStyle='#120d14'; for (const [x,h] of [[34,92],[74,70],[258,80],[300,98]]){ c.fillRect(x-11,120-h,22,h); c.fillStyle='#ff9a2a'; c.beginPath(); c.moveTo(x-9,120-h); c.quadraticCurveTo(x+5,90-h,x+9,120-h); c.fill(); c.fillStyle='#120d14'; }
+      } else if (p.styl==='orbita'){
+        c.fillStyle='#fff'; for (let j=0;j<50;j++) c.fillRect(j*61.7%336,j*37.3%110,2,2);
+        c.save(); c.translate(168,58); c.rotate(-0.25); for (const [k,a] of [['#8a45c8',92],['#ff7f4a',78],['#ffe0a0',64]]){ c.strokeStyle=k; c.lineWidth=10; c.beginPath(); c.ellipse(0,0,a,a*0.28,0,0,7); c.stroke(); } c.restore();
+        c.fillStyle='#000'; c.beginPath(); c.arc(168,62,44,0,7); c.fill();
       } else { c.fillStyle='#0b1c24'; for (const x of [18,70,238,300]) c.fillRect(x,0,16,118); }
       c.fillStyle='#e6f0e4'; c.beginPath(); c.arc(168,58,30,0,7); c.fill(); c.fillRect(151,76,34,20);     // czaszka
       c.fillStyle='#14222a'; c.beginPath(); c.arc(156,58,8,0,7); c.arc(180,58,8,0,7); c.fill();
       c.beginPath(); c.moveTo(168,66); c.lineTo(173,75); c.lineTo(163,75); c.fill(); for (const x of [159,167,175]) c.fillRect(x,84,3,12);
-      c.fillStyle='#b8202a'; c.fillRect(0,130,336,38); c.fillStyle='#fff'; c.font='bold 26px system-ui'; c.textAlign='center'; c.fillText('EKSTREMALNY',168,158);
+      c.fillStyle='#b8202a'; c.fillRect(0,130,336,38); c.fillStyle='#fff'; c.font='bold 26px system-ui'; c.textAlign='center'; c.fillText('EKSTREMALNY'+(['','',' II',' III',' IV'][+p.ekstremalny]),168,158);
     }
   }
 }
 function garaz(){
-  const L=$('listaAut'); L.innerHTML='';
+  const L=$('listaAut'), przew=L.scrollLeft; L.innerHTML='';
   for (const a of AUTA){
     const ma=zapis.auta.includes(a.id), wybrane=zapis.wybraneAuto===a.id;
     const d=element('div','karta'+(wybrane?' wybrana':''),`<b>${a.nazwa}</b><canvas width="336" height="168"></canvas><div class="mala">${a.opis}</div>`);
@@ -2129,9 +2670,12 @@ function garaz(){
     L.appendChild(d);
     const c=d.querySelector('canvas').getContext('2d');
     c.fillStyle='#8ecae6'; c.fillRect(0,0,336,168); c.fillStyle='#4caf50'; c.fillRect(0,150,336,18);
-    c.translate(168,150-(-SPOCZYNEK+a.promien)*62); c.scale(62,62);
+    const sk=a.osie||a.udzialy?52:62;                       // wyższe pojazdy trochę mniejsze, żeby zmieściła się głowa
+    c.translate(168,150-(-SPOCZYNEK+a.promien)*sk); c.scale(sk,sk);
     rysujAuto(c,a,[0,0],[0,0],zestaw(a.id));
   }
+  L.scrollLeft=przew; const w=L.querySelector('.wybrana');               // wybrane auto zawsze widoczne
+  if (w && (w.offsetLeft<L.offsetLeft+L.scrollLeft || w.offsetLeft+w.offsetWidth>L.offsetLeft+L.scrollLeft+L.clientWidth)) L.scrollLeft=w.offsetLeft-L.offsetLeft-L.clientWidth/2+w.offsetWidth/2;
   $('zakUlepszenia').classList.toggle('aktywna', zakladka==='ulepszenia');
   $('zakCzesci').classList.toggle('aktywna', zakladka==='czesci');
   $('listaUlepszen').style.display = zakladka==='ulepszenia'?'':'none';
