@@ -6,3 +6,5 @@ Gra 2D o jeździe po pagórkach. Otwórz `index.html` w przeglądarce (nie wymag
 Sterowanie: → / D gaz, ← / A hamulec i wsteczny, Esc / P pauza. Na telefonie przyciski na ekranie, w poziomie.
 
 Balans (ceny, parametry aut i poziomów) jest na początku skryptu w `index.html`.
+
+Skrzynki i części: ceny oraz szanse są w `SKRZYNKI`, siła części w `CZESCI` (pole `par`: wartość na 1. i 10. poziomie), koszty ulepszeń w `KARTY_NA_ULEPSZENIE` i `MONETY_NA_ULEPSZENIE`.

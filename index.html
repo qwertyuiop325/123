@@ -48,6 +48,28 @@
     .karta canvas{width:120px;height:60px}
     .ulep{padding:4px 8px}
   }
+  .akcja{bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(80px,20vmin,120px) + 10px);height:clamp(56px,14vmin,84px);border-color:#c065ff}
+  #btnAkcja1{right:max(14px,env(safe-area-inset-right))}
+  #btnAkcja2{left:max(14px,env(safe-area-inset-left))}
+  .zakladki button{background:#1f2f55}
+  .zakladki button.aktywna{background:#d98a00}
+  .sloty{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .slot{background:#1f2f55;border:3px dashed #46557c;border-radius:12px;width:150px;min-height:58px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;text-align:center;box-shadow:none}
+  .slot.pelny{border-style:solid}
+  .czesci{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;width:min(920px,100%)}
+  .czesc{background:#1f2f55;border-left:6px solid var(--kolor);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+  .czesc.zamknieta{opacity:.55}
+  .czesc .gora{display:flex;gap:8px;align-items:center}
+  canvas.ikona{width:42px;height:42px;background:#0f1a33;border-radius:9px;flex:none}
+  .szanse{font-size:12px;width:100%;text-align:left;line-height:1.55}
+  #animacja{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:12px;overflow:auto;background:rgba(6,10,22,.95);z-index:5;touch-action:pan-y}
+  #animacja.widoczny{display:flex}
+  #skrzyniaDuza{width:220px;height:170px;flex:none}
+  #skrzyniaDuza.trzesie{animation:trzes .25s linear infinite}
+  @keyframes trzes{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) translateX(-5px)}75%{transform:rotate(7deg) translateX(5px)}}
+  .odkryte{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:860px}
+  .wynikKarta{width:118px;border:3px solid var(--kolor);border-radius:12px;background:#1f2f55;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:12px;animation:wyskok .3s ease-out}
+  @keyframes wyskok{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
   #obroc{position:fixed;inset:0;background:#14213d;display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;padding:30px;z-index:10}
   @media (orientation:portrait) and (pointer:coarse){#obroc{display:flex}}
 </style>
@@ -60,12 +82,15 @@
   <div class="mala">Kuba Korba kontra pagórki. Jak daleko dojedziesz?</div>
   <div class="monety">🪙 <span class="stanMonet">0</span></div>
   <button class="glowny" data-ekran="poziomy">▶ Graj</button>
-  <button class="zloty" data-ekran="garaz">🔧 Garaż</button>
+  <div class="rzad">
+    <button class="zloty" data-ekran="garaz">🔧 Garaż</button>
+    <button class="zloty" data-ekran="skrzynki">🎁 Skrzynki</button>
+  </div>
   <div class="rzad">
     <button id="btnDzwiek"></button>
     <button id="btnReset" class="czerwony">Reset postępu</button>
   </div>
-  <div class="mala">Gaz: → / D &nbsp;•&nbsp; Hamulec i wsteczny: ← / A &nbsp;•&nbsp; Pauza: Esc / P<br>W powietrzu gaz unosi przód, hamulec go opuszcza.</div>
+  <div class="mala">Gaz: → / D &nbsp;•&nbsp; Hamulec i wsteczny: ← / A &nbsp;•&nbsp; Pauza: Esc / P<br>W powietrzu gaz unosi przód, hamulec go opuszcza.<br>Części na przycisk: spacja, a druga Shift.</div>
 </div>
 
 <div id="ekranPoziomy" class="ekran">
@@ -79,8 +104,29 @@
   <h2>Garaż</h2>
   <div class="monety">🪙 <span class="stanMonet">0</span></div>
   <div class="karty" id="listaAut"></div>
+  <div class="rzad zakladki"><button id="zakUlepszenia">Ulepszenia</button><button id="zakCzesci">Części</button></div>
   <div class="ulepszenia" id="listaUlepszen"></div>
-  <div class="rzad"><button data-ekran="menu">← Menu</button><button class="glowny" data-ekran="poziomy">▶ Graj</button></div>
+  <div id="panelCzesci" style="display:contents">
+    <div class="sloty" id="sloty"></div>
+    <div class="rzad zakladki" id="filtr"></div>
+    <div class="czesci" id="listaCzesci"></div>
+  </div>
+  <div class="rzad"><button data-ekran="menu">← Menu</button><button class="zloty" data-ekran="skrzynki">🎁 Skrzynki</button><button class="glowny" data-ekran="poziomy">▶ Graj</button></div>
+</div>
+
+<div id="ekranSkrzynki" class="ekran">
+  <h2>Skrzynki z częściami</h2>
+  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="karty" id="listaSkrzynek"></div>
+  <div class="mala">Tylko za monety zdobyte w grze.</div>
+  <div class="rzad"><button data-ekran="menu">← Menu</button><button class="zloty" data-ekran="garaz">🔧 Garaż</button></div>
+</div>
+
+<div id="animacja">
+  <h2 id="tytulSkrzyni"></h2>
+  <canvas id="skrzyniaDuza" width="440" height="340"></canvas>
+  <div class="odkryte" id="odkryte"></div>
+  <div class="rzad"><button id="btnPomin">Pomiń</button><button id="btnGotowe" class="glowny">Gotowe</button></div>
 </div>
 
 <div id="ekranPauza" class="ekran">
@@ -103,6 +149,8 @@
 <button id="btnPauza">❚❚</button>
 <div id="btnHamulec" class="sterowanie">HAMULEC</div>
 <div id="btnGaz" class="sterowanie">GAZ</div>
+<div id="btnAkcja1" class="sterowanie akcja"></div>
+<div id="btnAkcja2" class="sterowanie akcja"></div>
 <div id="obroc">📱↻<br>Obróć telefon poziomo</div>
 
 <script>
@@ -127,6 +175,10 @@ const AUTA = [
     masa:0.95, sila:6.3, vmax:29, przyczepnosc:0.98, sztywnosc:120, tlumienie:13,
     rozstaw:2.7, promien:0.44, paliwo:100, spalanie:3.55, obrot:4.6, podnoszenie:0.4, bezwladnosc:1.3,
     kolor:'#d62268' },
+  { id:'czolg', nazwa:'Czołg', opis:'Gąsienice: wszędzie wjedzie, ale powoli', cena:15000,
+    masa:2.8, sila:9.0, vmax:11.5, przyczepnosc:1.35, sztywnosc:100, tlumienie:14,
+    rozstaw:3.2, promien:0.5, paliwo:130, spalanie:4.4, obrot:3.0, podnoszenie:0.2, bezwladnosc:2.0,
+    kolor:'#6b8e3a' },
 ];
 const ULEPSZENIA = [
   { id:'silnik',     nazwa:'Silnik',      opis:'Moc i prędkość maksymalna', cena:300 },
@@ -155,6 +207,71 @@ const POZIOMY = [
   { id:'ksiezyc', nazwa:'Księżyc', cena:14000, g:3.6, tarcie:0.9, nachylenie:0.55,
     fale:[[55,2.4],[21,0.9],[6,0.15]], kratery:1,
     niebo:['#05060f','#1b1f3a'], tlo:['#3b3f57','#2b2e42'], grunt:'#5c5f6e', wierzch:'#b9bccb', styl:'gwiazdy' },
+  { id:'wulkan', nazwa:'Wulkan', cena:25000, g:9.8, tarcie:0.82, nachylenie:0.6,
+    fale:[[36,3.2],[14,1.3],[7,0.2]], kratery:0, skocznie:1,
+    niebo:['#1a0b12','#7a2a18'], tlo:['#4a2226','#2c171b'], grunt:'#2a2226', wierzch:'#55474a', styl:'wulkan' },
+];
+
+// ---------------- CZĘŚCI I SKRZYNKI ----------------
+const RZADKOSCI = {
+  pospolita:  { nazwa:'Pospolita',  kolor:'#9fb3c8', ton:420 },
+  rzadka:     { nazwa:'Rzadka',     kolor:'#3fa7ff', ton:560 },
+  epicka:     { nazwa:'Epicka',     kolor:'#c065ff', ton:740 },
+  legendarna: { nazwa:'Legendarna', kolor:'#ffb020', ton:990 },
+};
+// par: [wartość na 1. poziomie, wartość na 10. poziomie]
+const CZESCI = [
+  { id:'magnes', nazwa:'Magnes', r:'pospolita', opis:'Przyciąga monety i kanistry.',
+    par:{zasieg:[2.6,6]}, efekt:v=>`zasięg ${v.zasieg.toFixed(1)} m` },
+  { id:'opony_zimowe', nazwa:'Opony zimowe', r:'pospolita', opis:'Lepsza przyczepność na śniegu i lodzie (poziom Zima).',
+    par:{mnoznik:[1.12,1.45]}, efekt:v=>`przyczepność +${proc(v.mnoznik-1)}` },
+  { id:'klatka', nazwa:'Klatka bezpieczeństwa', r:'pospolita', opis:'Ratuje kierowcę po uderzeniu głową i stawia auto na koła.',
+    par:{uzycia:[1,3]}, efekt:v=>`${Math.floor(v.uzycia+0.01)}× na przejazd` },
+  { id:'obciaznik', nazwa:'Obciążnik', r:'pospolita', opis:'Większa masa i bezwładność: auto trudniej przewrócić.',
+    par:{bezwladnosc:[1.25,1.7],stab:[0.12,0.35]}, efekt:v=>`stabilność +${proc(v.bezwladnosc-1)}` },
+  { id:'skrzydla', nazwa:'Skrzydła', r:'rzadka', opis:'Siła nośna w locie: skaczesz dalej i lądujesz łagodniej.',
+    par:{nosnosc:[0.18,0.45]}, efekt:v=>`nośność ${proc(v.nosnosc)} ciężaru` },
+  { id:'kontrola', nazwa:'Kontrola w powietrzu', r:'rzadka', opis:'Szybszy obrót auta w locie.',
+    par:{mnoznik:[1.2,1.75]}, efekt:v=>`obrót +${proc(v.mnoznik-1)}` },
+  { id:'ladowanie', nazwa:'Premia za lądowanie', r:'rzadka', opis:'Przyspieszenie po równym lądowaniu na oba koła.',
+    par:{moc:[5,11]}, efekt:v=>`przyspieszenie ${v.moc.toFixed(1)} przez 1,2 s` },
+  { id:'kolko', nazwa:'Jazda na tylnym kole', r:'rzadka', opis:'Przyspieszenie, gdy jedziesz na jednym, tylnym kole.',
+    par:{moc:[3,7]}, efekt:v=>`przyspieszenie ${v.moc.toFixed(1)}` },
+  { id:'skok', nazwa:'Amortyzatory skoczne', r:'epicka', opis:'Skok na przycisk.', przycisk:'SKOK',
+    par:{sila:[5,8],odnowienie:[6,3]}, efekt:v=>`siła ${v.sila.toFixed(1)}, odnowienie ${v.odnowienie.toFixed(1)} s` },
+  { id:'salto', nazwa:'Premia za salto', r:'epicka', opis:'Przyspieszenie po wylądowanym salcie.',
+    par:{moc:[7,13]}, efekt:v=>`przyspieszenie ${v.moc.toFixed(1)} przez 1,5 s` },
+  { id:'dopalacz', nazwa:'Dopalacz startowy', r:'epicka', opis:'Mocne przyspieszenie na początku przejazdu.',
+    par:{moc:[6,11],czas:[2.5,5]}, efekt:v=>`przez ${v.czas.toFixed(1)} s, moc ${v.moc.toFixed(1)}` },
+  { id:'oszczedzacz', nazwa:'Oszczędzacz paliwa', r:'epicka', opis:'Mniejsze spalanie.',
+    par:{mnoznik:[0.85,0.65]}, efekt:v=>`spalanie −${proc(1-v.mnoznik)}` },
+  { id:'odrzut', nazwa:'Silniki odrzutowe', r:'legendarna', opis:'Ciąg w stronę przodu auta. Energię uzupełniają kanistry.', przycisk:'ODRZUT',
+    par:{moc:[9,15],czas:[2,4.5]}, efekt:v=>`moc ${v.moc.toFixed(1)}, zapas ${v.czas.toFixed(1)} s` },
+  { id:'turbo', nazwa:'Turbo', r:'legendarna', opis:'Moc i prędkość rosną, gdy długo trzymasz gaz.',
+    par:{bonus:[0.25,0.6]}, efekt:v=>`do +${proc(v.bonus)} mocy` },
+  { id:'opary', nazwa:'Jazda na oparach', r:'legendarna', opis:'Po skończeniu paliwa silnik działa jeszcze przez chwilę.',
+    par:{czas:[3,9]}, efekt:v=>`dodatkowe ${v.czas.toFixed(1)} s` },
+];
+function proc(x){ return Math.round(x*100)+'%'; }
+const MIEJSCA_NA_CZESCI = 3;
+const MAKS_CZESC = 10;
+// karty i monety potrzebne na przejście z poziomu 1→2, 2→3, ... 9→10
+const KARTY_NA_ULEPSZENIE = {
+  pospolita:[2,3,4,6,8,10,12,15,20], rzadka:[1,2,3,4,5,6,8,10,12],
+  epicka:[1,1,2,3,4,5,6,7,8], legendarna:[1,1,1,2,2,3,3,4,5],
+};
+const MONETY_NA_ULEPSZENIE = { pospolita:100, rzadka:200, epicka:400, legendarna:800 };  // rośnie o 35% na poziom
+const MONETY_ZA_NADMIAR = { pospolita:30, rzadka:90, epicka:250, legendarna:700 };     // za kartę maks. części
+// szanse dotyczą każdej karty; „gwarancja”: jedna karta ma co najmniej taką rzadkość
+const SKRZYNKI = [
+  { id:'zwykla', nazwa:'Zwykła', cena:500, karty:3, gwarancja:null, kolor:'#a9743f',
+    szanse:{pospolita:80, rzadka:17, epicka:2.8, legendarna:0.2} },
+  { id:'rzadka', nazwa:'Rzadka', cena:1500, karty:5, gwarancja:'rzadka', kolor:'#2f7fd0',
+    szanse:{pospolita:62, rzadka:31, epicka:6.4, legendarna:0.6} },
+  { id:'epicka', nazwa:'Epicka', cena:4000, karty:8, gwarancja:'epicka', kolor:'#8a3fc4',
+    szanse:{pospolita:45, rzadka:37, epicka:16.5, legendarna:1.5} },
+  { id:'legendarna', nazwa:'Legendarna', cena:10000, karty:12, gwarancja:'legendarna', kolor:'#d99000',
+    szanse:{pospolita:30, rzadka:38, epicka:26, legendarna:6} },
 ];
 
 // ====================================================================
@@ -163,7 +280,8 @@ const POZIOMY = [
 const KLUCZ = 'gorski-zryw-v1';
 function nowyZapis(){
   return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
-           ulepszenia:{}, rekordy:{}, wyciszone:false, ostatniPoziom:'wzgorza' };
+           ulepszenia:{}, rekordy:{}, wyciszone:false, ostatniPoziom:'wzgorza',
+           czesci:{}, zestawy:{} };
 }
 let zapis = wczytaj();
 function wczytaj(){
@@ -176,6 +294,69 @@ function wczytaj(){
 function zapisz(){ try{ localStorage.setItem(KLUCZ, JSON.stringify(zapis)); }catch(e){} }
 function ulep(auto, co){ return (zapis.ulepszenia[auto] && zapis.ulepszenia[auto][co]) || 0; }
 function cenaUlepszenia(u, lvl){ return Math.round(u.cena * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
+
+// ---------- części ----------
+const czescDef = id => CZESCI.find(c=>c.id===id);
+function stanCzesci(id){ return zapis.czesci[id] || null; }             // {lvl, karty}
+function wartosci(id, lvl){
+  const t=(lvl-1)/(MAKS_CZESC-1), v={};
+  for (const k in czescDef(id).par){ const [a,b]=czescDef(id).par[k]; v[k]=a+(b-a)*t; }
+  return v;
+}
+function zestaw(auto){
+  return (zapis.zestawy[auto]||[]).filter((id,i,l)=>czescDef(id) && zapis.czesci[id] && l.indexOf(id)===i).slice(0,MIEJSCA_NA_CZESCI);
+}
+function zaloz(auto, id){
+  const z=zestaw(auto);
+  if (!zapis.czesci[id] || z.includes(id) || z.length>=MIEJSCA_NA_CZESCI) return false;
+  zapis.zestawy[auto]=[...z,id]; zapisz(); return true;
+}
+function zdejmij(auto, id){ zapis.zestawy[auto]=zestaw(auto).filter(x=>x!==id); zapisz(); }
+function kosztCzesci(id){
+  const c=czescDef(id), st=stanCzesci(id);
+  if (!st || st.lvl>=MAKS_CZESC) return null;
+  return { karty:KARTY_NA_ULEPSZENIE[c.r][st.lvl-1],
+           monety:Math.round(MONETY_NA_ULEPSZENIE[c.r]*Math.pow(1.35,st.lvl-1)/10)*10 };
+}
+function ulepszCzesc(id){
+  const k=kosztCzesci(id), st=stanCzesci(id);
+  if (!k || st.karty<k.karty || zapis.monety<k.monety) return false;
+  zapis.monety-=k.monety; st.karty-=k.karty; st.lvl++;
+  if (st.lvl>=MAKS_CZESC){ zapis.monety+=st.karty*MONETY_ZA_NADMIAR[czescDef(id).r]; st.karty=0; }
+  zapisz(); return true;
+}
+function losujRzadkosc(szanse, odRzadkosci, los){
+  const kolejnosc=Object.keys(RZADKOSCI);
+  const dozwolone=kolejnosc.slice(odRzadkosci?kolejnosc.indexOf(odRzadkosci):0);
+  let x=los()*dozwolone.reduce((a,r)=>a+szanse[r],0);
+  for (const r of dozwolone){ x-=szanse[r]; if (x<0) return r; }
+  return dozwolone[dozwolone.length-1];
+}
+function losujSkrzynke(sk, los=Math.random){
+  const karty=[];
+  for (let i=0;i<sk.karty;i++){
+    const gwar = sk.gwarancja && i===sk.karty-1;      // ostatnia karta jest gwarantowana
+    const r=losujRzadkosc(sk.szanse, gwar?sk.gwarancja:null, los);
+    const pula=CZESCI.filter(c=>c.r===r);
+    karty.push({ id:pula[Math.floor(los()*pula.length)].id, r });
+  }
+  return karty;
+}
+// pobiera monety, przyznaje karty i zapisuje — przed animacją
+function otworzSkrzynke(idSkrzynki){
+  const sk=SKRZYNKI.find(x=>x.id===idSkrzynki);
+  if (zapis.monety<sk.cena) return null;
+  zapis.monety-=sk.cena;
+  const karty=losujSkrzynke(sk);
+  for (const k of karty){
+    const st=zapis.czesci[k.id];
+    if (!st){ zapis.czesci[k.id]={lvl:1,karty:0}; k.nowa=true; }
+    else if (st.lvl>=MAKS_CZESC){ k.monety=MONETY_ZA_NADMIAR[k.r]; zapis.monety+=k.monety; }
+    else st.karty++;
+  }
+  zapisz();
+  return karty;
+}
 
 // Parametry auta po uwzględnieniu ulepszeń
 function parametry(id){
@@ -236,6 +417,17 @@ class Teren{
             if (Math.abs(d)<1) y -= k.g*(1-d*d);
             y += k.g*0.25*Math.exp(-Math.pow((Math.abs(d)-1)*5,2));
           }
+        }
+      }
+      if (this.p.skocznie){
+        if (x >= this.nastepnyKrater){
+          this.kratery.push({x:x+8, r:5+this.r()*2, g:1.1+this.r()*0.7});
+          this.nastepnyKrater = x + 55 + this.r()*45;
+        }
+        for (const k of this.kratery){           // rampa: długi najazd, krótki zjazd
+          const d=x-k.x;
+          if (d>-k.r && d<=0) y += k.g*(1+d/k.r);
+          else if (d>0 && d<2) y += k.g*(1-d/2);
         }
       }
       // ograniczenie stromizny
@@ -304,6 +496,11 @@ const Dzwiek = {
   kanister(){ this.ton(300,0.3,'triangle',0.15,900); },
   premia(){ this.ton(520,0.12,'square',0.06); setTimeout(()=>this.ton(780,0.2,'square',0.06),110); },
   wypadek(){ this.ton(180,0.6,'sawtooth',0.2,30); },
+  skok(){ this.ton(220,0.2,'sine',0.18,700); },
+  ratunek(){ this.ton(150,0.15,'square',0.12); setTimeout(()=>this.ton(600,0.25,'triangle',0.12),120); },
+  grzechot(){ this.ton(110+Math.random()*60,0.07,'square',0.07); },
+  karta(r){ const f=RZADKOSCI[r].ton, n=Object.keys(RZADKOSCI).indexOf(r)+1;
+    for (let i=0;i<n;i++) setTimeout(()=>this.ton(f*(1+i*0.25),0.14,'triangle',0.1),i*70); },
 };
 
 // ====================================================================
@@ -311,14 +508,16 @@ const Dzwiek = {
 // ====================================================================
 const DT = 1/120;
 let G = null;                       // stan bieżącego przejazdu
-const wejscie = { gaz:false, hamulec:false };
+const wejscie = { gaz:false, hamulec:false, a1:false, a2:false };
 
 function noweAuto(p, teren){
   const x=4;
-  return { x, y:teren.wys(x)+p.promien+0.75, a:0, vx:0, vy:0, w:0,
+  const A = { x, y:teren.wys(x)+p.promien+0.75, a:0, vx:0, vy:0, w:0,
     I: p.masa*p.bezwladnosc,
     kola:[ {lx:-p.rozstaw/2, obrot:0, sc:0, predk:0, naZiemi:false},
            {lx: p.rozstaw/2, obrot:0, sc:0, predk:0, naZiemi:false} ] };
+  if (p.id==='czolg') A.kola.push({lx:0, obrot:0, sc:0, predk:0, naZiemi:false});  // środek gąsienicy
+  return A;
 }
 const SKOK = 0.45;     // skok zawieszenia
 const MOCOWANIE = -0.1;
@@ -336,7 +535,17 @@ function start(idPoziomu, seed){
   const p = parametry(zapis.wybraneAuto);
   const teren = new Teren(poziom, seed || (Math.random()*1e9|0));
   teren.generuj(100);
-  G = { poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
+  const cz={}, akcje=[];
+  for (const id of zestaw(p.id)){
+    cz[id]=wartosci(id, stanCzesci(id).lvl);
+    if (czescDef(id).przycisk) akcje.push(id);
+  }
+  if (cz.obciaznik){ p.bezwladnosc*=cz.obciaznik.bezwladnosc; p.stabilnosc+=cz.obciaznik.stab; }
+  if (cz.kontrola) p.obrot*=cz.kontrola.mnoznik;
+  G = { cz, akcje, bylo:[false,false], uzyciaKlatki: cz.klatka?Math.floor(cz.klatka.uzycia+0.01):0, nietyk:0,
+    odnowienie:0, energia: cz.odrzut?cz.odrzut.czas:0, odrzutDziala:false, turbo:0,
+    opary: cz.opary?cz.opary.czas:0, boost:{czas:0, moc:0, nazwa:''}, dopalony:false, jedno:0, lotKol:0,
+    poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
     paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0}, dystans:0,
     przedmioty:[], nastMoneta:25, nastKanister:110, prog:100,
     czasLotu:0, obrotLot:0, saltaLot:0, stoi:0, bezPaliwa:0, koniec:null, poKoncu:0,
@@ -371,7 +580,8 @@ function impuls(A, m, rx, ry, nx, ny, j){
 function krokFizyki(){
   const A=G.auto, p=G.p, T=G.teren, g=G.poziom.g, m=p.masa;
   const zywy = !G.koniec;
-  const paliwoJest = G.paliwo>0;
+  const oparami = G.paliwo<=0 && G.opary>0;
+  const paliwoJest = G.paliwo>0 || oparami;
   const gaz = zywy && paliwoJest && wejscie.gaz;
   const ham = zywy && wejscie.hamulec;
   const c=Math.cos(A.a), s=Math.sin(A.a);
@@ -379,7 +589,10 @@ function krokFizyki(){
   let Fx=0, Fy=-m*g, M=0;
   let naZiemi=0, korX=0, korY=0;
   const sg = g/9.8;                                   // skala grawitacji
-  const tarcie = G.poziom.tarcie * p.przyczepnosc;
+  let tarcie = G.poziom.tarcie * p.przyczepnosc;
+  if (G.cz.opony_zimowe && G.poziom.id==='zima') tarcie *= G.cz.opony_zimowe.mnoznik;
+  const turbo = G.cz.turbo ? 1 + G.cz.turbo.bonus*G.turbo : 1;
+  const sila = p.sila*turbo*(oparami?0.75:1), vmax = p.vmax*(1+(turbo-1)*0.6);
 
   for (const k of A.kola){
     // oś koła przy wyprostowanym zawieszeniu
@@ -418,7 +631,7 @@ function krokFizyki(){
       let F = 0;
       if (gaz && !ham){
         if (vt < -0.5) F = m*g*0.6;
-        else F = m*p.sila*0.5*Math.max(0, Math.min(1, (p.vmax - vt)/(p.vmax*0.4)));
+        else F = m*sila*(A.kola.length>2?1/3:0.5)*Math.max(0, Math.min(1, (vmax - vt)/(vmax*0.4)));
       } else if (ham && !gaz){
         if (vt > 0.8) F = -m*g*0.55;
         else if (paliwoJest) F = -m*p.sila*0.34*Math.max(0, Math.min(1,(7+vt)/3));
@@ -450,6 +663,41 @@ function krokFizyki(){
   }
   // stabilizacja od zawieszenia: tłumienie bujania
   if (naZiemi>0) A.w *= 1 - (0.6 + p.stabilnosc*4)*DT;
+
+  // ----- części -----
+  if (zywy){
+    const prz = A.vx*c + A.vy*s;               // prędkość wzdłuż auta
+    if (G.cz.skrzydla && naZiemi===0)
+      Fy += m*g*G.cz.skrzydla.nosnosc*Math.min(1,Math.abs(A.vx)/12);
+    if (G.boost.czas>0){
+      if (naZiemi>0 && prz<vmax*1.45){ Fx+=c*m*G.boost.moc*sg; Fy+=s*m*G.boost.moc*sg; }
+      G.boost.czas-=DT;
+    }
+    if (G.cz.kolko){
+      const tylne = A.kola[0].naZiemi && !A.kola[1].naZiemi && (!A.kola[2] || A.a>0.2);
+      G.jedno = tylne && gaz && prz>3 ? G.jedno+DT : 0;
+      if (G.jedno>0.2 && prz<vmax*1.45){ Fx+=c*m*G.cz.kolko.moc*sg; Fy+=s*m*G.cz.kolko.moc*sg; }
+    }
+    G.odrzutDziala=false;
+    G.akcje.forEach((id,i)=>{
+      const wcisniety = i ? wejscie.a2 : wejscie.a1, nowy = wcisniety && !G.bylo[i];
+      G.bylo[i]=wcisniety;
+      if (id==='skok' && nowy && G.odnowienie<=0 && (naZiemi>0 || G.dotykal)){
+        const ux = gora.y>0.3?gora.x:0, uy = gora.y>0.3?gora.y:1, v=G.cz.skok.sila*Math.sqrt(sg);
+        A.vx+=ux*v; A.vy+=uy*v; G.odnowienie=G.cz.skok.odnowienie; Dzwiek.skok();
+      }
+      if (id==='odrzut' && wcisniety && G.energia>0){
+        G.energia=Math.max(0,G.energia-DT); G.odrzutDziala=true;
+        if (prz<vmax*1.7){ Fx+=c*m*G.cz.odrzut.moc*sg; Fy+=s*m*G.cz.odrzut.moc*sg; }
+        if (Math.random()<0.08) Dzwiek.grzechot();
+      }
+    });
+    G.odnowienie=Math.max(0,G.odnowienie-DT);
+    if (G.cz.turbo) G.turbo = Math.max(0, Math.min(1, G.turbo + (gaz&&!ham ? DT/3 : -DT/0.6)));
+    if (G.cz.dopalacz && gaz && !G.dopalony){
+      G.dopalony=true; dodajBoost(G.cz.dopalacz.czas, G.cz.dopalacz.moc, 'Dopalacz');
+    }
+  }
 
   A.vx += Fx/m*DT; A.vy += Fy/m*DT; A.w += M/A.I*DT;
   A.vx *= 1-0.015*DT;
@@ -487,10 +735,30 @@ function krokFizyki(){
 
   // głowa kierowcy
   if (zywy){
+    G.nietyk=Math.max(0,G.nietyk-DT);
     const hx=A.x+GLOWA.x*c2-GLOWA.y*s2, hy=A.y+GLOWA.x*s2+GLOWA.y*c2;
-    if (T.kontakt(hx,hy,0.6).d < GLOWA.r*0.9) zakoncz('Kuba Korba przydzwonił głową!', true);
+    if (G.nietyk<=0 && T.kontakt(hx,hy,0.6).d < GLOWA.r*0.9){
+      if (G.uzyciaKlatki>0) ratunek();
+      else zakoncz('Kuba Korba przydzwonił głową!', true);
+    }
   }
+  G.dotykal = dotykNadwozia;
   logika(naZiemi, dotykNadwozia, gaz);
+}
+
+function dodajBoost(czas, moc, nazwa){
+  G.boost={czas, moc, nazwa}; napis(nazwa+'!','#7dffcf');
+}
+// klatka bezpieczeństwa: stawia auto z powrotem na koła
+function ratunek(){
+  const A=G.auto, T=G.teren;
+  G.uzyciaKlatki--; G.nietyk=1.5;
+  A.a=Math.atan((T.wys(A.x+1.5)-T.wys(A.x-1.5))/3);
+  let dno=-1e9; for (let x=A.x-2.2; x<=A.x+2.2; x+=0.5) dno=Math.max(dno,T.wys(x));
+  A.y=Math.max(A.y, dno+G.p.promien+0.75);
+  A.w=0; A.vx=Math.max(0,A.vx*0.3); A.vy=1.5;
+  G.czasLotu=0; G.obrotLot=0; G.saltaLot=0;
+  Dzwiek.ratunek(); napis('Klatka uratowała kierowcę!','#9fe0ff');
 }
 
 function napis(t, kolor){ G.teksty.push({t, kolor:kolor||'#ffd166', czas:1.8}); if (G.teksty.length>4) G.teksty.shift(); }
@@ -498,19 +766,29 @@ function napis(t, kolor){ G.teksty.push({t, kolor:kolor||'#ffd166', czas:1.8}); 
 function logika(naZiemi, dotyk, gaz){
   const A=G.auto, p=G.p;
   if (G.koniec){ G.poKoncu += DT; return; }
-  // paliwo
-  G.paliwo = Math.max(0, G.paliwo - p.spalanie*(gaz?1:0.55)*DT);
+  // paliwo (po wyczerpaniu ewentualnie jazda na oparach)
+  if (G.paliwo<=0 && G.opary>0) G.opary=Math.max(0,G.opary-DT);
+  G.paliwo = Math.max(0, G.paliwo - p.spalanie*(G.cz.oszczedzacz?G.cz.oszczedzacz.mnoznik:1)*(gaz?1:0.55)*DT);
   przedmioty();
   // zbieranie — nadwozie lub koła
   const c=Math.cos(A.a), s=Math.sin(A.a);
   const strefy=[[0,0.4,1.25],[-p.rozstaw/2,SPOCZYNEK,p.promien+0.35],[p.rozstaw/2,SPOCZYNEK,p.promien+0.35]]
     .map(([x,y,r])=>[A.x+x*c-y*s, A.y+x*s+y*c, r]);
   for (const q of G.przedmioty){
-    if (q.zebrany || Math.abs(q.x-A.x)>6) continue;
+    if (q.zebrany || Math.abs(q.x-A.x)>9) continue;
+    if (G.cz.magnes){
+      const dx=A.x-q.x, dy=A.y-q.y, d=Math.hypot(dx,dy);
+      if (d < G.cz.magnes.zasieg) q.ciagnie=true;
+      if (q.ciagnie && d>0.05){ const k=Math.min(d, (18+Math.hypot(A.vx,A.vy))*DT); q.x+=dx/d*k; q.y+=dy/d*k; }
+    }
     if (!strefy.some(([x,y,r])=>(q.x-x)**2+(q.y-y)**2 < r*r)) continue;
     q.zebrany=true;
     if (q.typ==='m'){ G.monety+=WARTOSC_MONETY; Dzwiek.moneta(); }
-    else { G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis('Zatankowano!','#8ef08e'); }
+    else {
+      G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis('Zatankowano!','#8ef08e');
+      if (G.cz.opary) G.opary=G.cz.opary.czas;
+      if (G.cz.odrzut) G.energia=G.cz.odrzut.czas;
+    }
   }
   // dystans
   G.dystans = Math.max(G.dystans, A.x-4);
@@ -520,6 +798,7 @@ function logika(naZiemi, dotyk, gaz){
   }
   // lot i salta
   if (naZiemi===0 && !dotyk){
+    G.lotKol=0;
     G.czasLotu += DT; G.obrotLot += A.w*DT;
     const ile = Math.floor((Math.abs(G.obrotLot)+0.9)/(Math.PI*2));
     if (ile > G.saltaLot){
@@ -527,6 +806,19 @@ function logika(naZiemi, dotyk, gaz){
       napis((G.obrotLot>0?'Salto w tył':'Salto w przód')+'! +'+PREMIA_SALTO,'#ff9f6e'); Dzwiek.premia();
     }
   } else {
+    // premie za udane lądowanie: kierowca cały i koła na ziemi
+    const oba = A.kola[0].naZiemi && A.kola[1].naZiemi;
+    if (G.czasLotu>0.45 && !dotyk){
+      G.ladowanie={lot:G.czasLotu, salta:G.saltaLot, czas:0.2};
+    }
+    if (G.ladowanie){
+      const l=G.ladowanie; l.czas-=DT;
+      const nachylenie=Math.atan((G.teren.wys(A.x+1.2)-G.teren.wys(A.x-1.2))/2.4);
+      const roznica=Math.atan2(Math.sin(A.a-nachylenie), Math.cos(A.a-nachylenie));
+      if (G.cz.ladowanie && oba && Math.abs(roznica)<0.28){ dodajBoost(1.2, G.cz.ladowanie.moc, 'Równe lądowanie'); G.ladowanie=null; }
+      else if (l.czas<=0 || dotyk){ G.ladowanie=null; }
+      if (l.salta>0 && G.cz.salto && !dotyk){ dodajBoost(1.5, G.cz.salto.moc, 'Turbo po salcie'); l.salta=0; }
+    }
     if (G.czasLotu > 1.3){
       const n = Math.round(G.czasLotu*20/5)*5;
       G.premie.lot += n; napis('Długi lot '+G.czasLotu.toFixed(1).replace('.',',')+' s! +'+n,'#9fe0ff');
@@ -542,7 +834,7 @@ function logika(naZiemi, dotyk, gaz){
     }
   }
   // koniec paliwa
-  if (G.paliwo<=0){
+  if (G.paliwo<=0 && G.opary<=0){
     G.bezPaliwa += DT;
     if (Math.hypot(A.vx,A.vy)<0.5) G.stoi += DT; else G.stoi=0;
     if (G.stoi>1.5 || G.bezPaliwa>15) zakoncz('Skończyło się paliwo!', false);
@@ -601,6 +893,24 @@ function tlo(poz, kx, ky){
     ctx.globalAlpha=1;
     ctx.fillStyle='#2f6fd6'; ctx.beginPath(); ctx.arc(W*0.78,H*0.2,H*0.075,0,7); ctx.fill();
     ctx.fillStyle='#58a85a'; ctx.beginPath(); ctx.ellipse(W*0.77,H*0.19,H*0.035,H*0.022,0.5,0,7); ctx.fill();
+  } else if (poz.styl==='wulkan'){
+    const t=performance.now()/1000;
+    const sz=W*0.7;
+    for (let i=-1;i<3;i++){
+      const x=i*sz + sz*0.5 - ((kx*S*0.05)%sz), y=H*0.3;
+      const blask=ctx.createRadialGradient(x,y,4,x,y,H*0.22);
+      blask.addColorStop(0,'rgba(255,140,30,.75)'); blask.addColorStop(1,'rgba(255,80,0,0)');
+      ctx.fillStyle=blask; ctx.fillRect(x-H*0.25,y-H*0.25,H*0.5,H*0.5);
+      ctx.fillStyle='#231217'; ctx.beginPath(); ctx.moveTo(x-H*0.45,H*0.8); ctx.lineTo(x-H*0.07,y); ctx.lineTo(x+H*0.07,y); ctx.lineTo(x+H*0.45,H*0.8); ctx.fill();
+      ctx.strokeStyle='#ff6a1a'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath();
+      ctx.moveTo(x-H*0.04,y); ctx.lineTo(x-H*0.08,y+H*0.12); ctx.lineTo(x-H*0.06,y+H*0.2);
+      ctx.moveTo(x+H*0.03,y); ctx.lineTo(x+H*0.12,y+H*0.22); ctx.stroke();
+    }
+    ctx.fillStyle='rgba(30,20,25,.55)';
+    for (let i=0;i<6;i++){
+      const x=((i*311 - kx*2 + t*12)%(W+260)+W+260)%(W+260)-130, y=H*(0.07+(i%3)*0.07);
+      ctx.beginPath(); ctx.ellipse(x,y,70,20,0,0,7); ctx.ellipse(x+30,y-12,40,22,0,0,7); ctx.fill();
+    }
   } else {
     ctx.fillStyle=poz.styl==='kaktusy'?'#fff3c4':'#fff6d5';
     ctx.beginPath(); ctx.arc(W*0.8,H*0.18,H*0.07,0,7); ctx.fill();
@@ -629,6 +939,10 @@ function tlo(poz, kx, ky){
           ctx.moveTo(sx,y); ctx.lineTo(sx,y-h);
           ctx.moveTo(sx,y-h*0.45); ctx.lineTo(sx-h*0.25,y-h*0.45); ctx.lineTo(sx-h*0.25,y-h*0.75);
           ctx.moveTo(sx,y-h*0.6); ctx.lineTo(sx+h*0.22,y-h*0.6); ctx.lineTo(sx+h*0.22,y-h*0.85); ctx.stroke();
+        } else if (poz.styl==='wulkan'){
+          ctx.fillStyle='#1c1114'; ctx.beginPath();
+          ctx.moveTo(sx-h*0.5,y); ctx.lineTo(sx-h*0.15,y-h*0.8); ctx.lineTo(sx+h*0.1,y-h*0.4); ctx.lineTo(sx+h*0.25,y-h*0.7); ctx.lineTo(sx+h*0.5,y); ctx.fill();
+          ctx.fillStyle='rgba(255,120,30,.8)'; ctx.beginPath(); ctx.ellipse(sx+h*0.9,y+4,h*0.5,4,0,0,7); ctx.fill();
         } else {
           ctx.fillStyle='#3f6677'; ctx.beginPath();
           ctx.moveTo(sx-h*0.4,y); ctx.lineTo(sx,y-h*1.2); ctx.lineTo(sx+h*0.4,y); ctx.fill();
@@ -640,14 +954,60 @@ function tlo(poz, kx, ky){
   });
 }
 
+// Ikona części w kwadracie od -0.5 do 0.5
+function rysujIkone(c, id){
+  const linia=(kolor,g,...pkt)=>{ c.strokeStyle=kolor; c.lineWidth=g; c.lineCap='round'; c.lineJoin='round'; c.beginPath();
+    pkt.forEach(([x,y],i)=> i?c.lineTo(x,y):c.moveTo(x,y)); c.stroke(); };
+  const pole=(kolor,...pkt)=>{ c.fillStyle=kolor; c.beginPath(); pkt.forEach(([x,y],i)=> i?c.lineTo(x,y):c.moveTo(x,y)); c.fill(); };
+  const kolo=(kolor,x,y,r)=>{ c.fillStyle=kolor; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); };
+  const luk=(kolor,g,x,y,r,a,b)=>{ c.strokeStyle=kolor; c.lineWidth=g; c.lineCap='butt'; c.beginPath(); c.arc(x,y,r,a,b); c.stroke(); };
+  const opona=(x,y,r)=>{ kolo('#202127',x,y,r); kolo('#cfd3dc',x,y,r*0.45); };
+  switch(id){
+    case 'magnes': luk('#e63946',0.18,0,-0.02,0.24,0,Math.PI); linia('#e63946',0.18,[-0.24,-0.02],[-0.24,-0.18]); linia('#e63946',0.18,[0.24,-0.02],[0.24,-0.18]);
+      linia('#eee',0.18,[-0.24,-0.26],[-0.24,-0.3]); linia('#eee',0.18,[0.24,-0.26],[0.24,-0.3]); break;
+    case 'opony_zimowe': opona(0,0,0.34); for (let i=0;i<6;i++){ const a=i*Math.PI/3; kolo('#dff3ff',Math.cos(a)*0.38,Math.sin(a)*0.38,0.07); } break;
+    case 'klatka': linia('#e8ecf5',0.08,[-0.38,0.35],[-0.28,-0.32],[0.28,-0.32],[0.38,0.35]); linia('#e8ecf5',0.06,[-0.33,0.02],[0.33,0.02]); linia('#e8ecf5',0.06,[-0.28,-0.32],[0.33,0.02]); break;
+    case 'obciaznik': pole('#4a5060',[-0.38,0.34],[-0.25,-0.1],[0.25,-0.1],[0.38,0.34]); luk('#4a5060',0.09,0,-0.18,0.13,0,7); linia('#cfd3dc',0.07,[-0.16,0.14],[0.16,0.14]); break;
+    case 'skrzydla': pole('#f0f6ff',[0.35,0.2],[-0.42,-0.34],[-0.2,-0.05],[-0.36,0.02],[-0.12,0.14],[-0.24,0.26]); break;
+    case 'kontrola': luk('#3fa7ff',0.11,0,0,0.28,0.4,5.3); pole('#3fa7ff',[0.34,-0.36],[0.34,-0.04],[0.04,-0.14]); break;
+    case 'ladowanie': linia('#ffd166',0.1,[-0.2,-0.3],[0,-0.1],[0.2,-0.3]); linia('#ffd166',0.1,[-0.2,-0.05],[0,0.15],[0.2,-0.05]); linia('#fff',0.09,[-0.38,0.33],[0.38,0.33]); break;
+    case 'kolko': opona(-0.18,0.2,0.19); opona(0.24,-0.18,0.17); linia('#ff9f6e',0.09,[-0.2,0.15],[0.2,-0.18]); linia('#fff',0.06,[-0.42,0.42],[0.42,0.42]); break;
+    case 'skok': linia('#d9a3ff',0.09,[-0.22,0.38],[0.22,0.26],[-0.22,0.12],[0.22,-0.02]); pole('#d9a3ff',[0,-0.45],[0.24,-0.14],[-0.24,-0.14]); break;
+    case 'salto': luk('#c065ff',0.11,0,0,0.29,1.2,6); pole('#c065ff',[0.14,0.02],[0.45,0.02],[0.3,0.26]); kolo('#fff',0,0,0.08); break;
+    case 'dopalacz': pole('#ffb020',[0.1,-0.45],[-0.26,0.06],[-0.02,0.06],[-0.1,0.45],[0.28,-0.1],[0.04,-0.1]); break;
+    case 'oszczedzacz': pole('#35c46a',[0,-0.42],[0.27,0.05],[0.2,0.3],[0,0.38],[-0.2,0.3],[-0.27,0.05]); linia('#0d5a2a',0.07,[0,0.28],[0,-0.1]); break;
+    case 'odrzut': pole('#8d93a5',[-0.05,-0.18],[0.42,-0.18],[0.42,0.18],[-0.05,0.18]); pole('#ff7b00',[-0.05,-0.16],[-0.46,0],[-0.05,0.16]); pole('#fff2a0',[-0.05,-0.08],[-0.28,0],[-0.05,0.08]); break;
+    case 'turbo': kolo('#cfd3dc',0,0,0.34); for (let i=0;i<5;i++){ const a=i*Math.PI*0.4; linia('#4a5060',0.07,[0,0],[Math.cos(a+0.5)*0.27,Math.sin(a+0.5)*0.27]); } kolo('#ffb020',0,0,0.1); break;
+    case 'opary': pole('#d62828',[-0.28,-0.2],[0.28,-0.2],[0.28,0.4],[-0.28,0.4]); linia('#d62828',0.12,[-0.18,-0.28],[-0.04,-0.28]); linia('#fff',0.06,[-0.12,0.02],[0.12,0.22]); luk('#dfe6f0',0.05,0.22,-0.34,0.1,1,5.5); break;
+  }
+}
+
 // Rysuje auto w układzie: metry, oś y w dół, środek w (0,0)
-function rysujAuto(c, p, ugiecia, obroty){
+function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
   const d=p.rozstaw/2;
   const ko = i => ({x:(i?d:-d), y:-SPOCZYNEK - (ugiecia[i]||0)});
   c.strokeStyle='#222'; c.lineWidth=0.12; c.lineCap='round';
   for (let i=0;i<2;i++){ const k=ko(i); c.beginPath(); c.moveTo(k.x*0.8,-MOCOWANIE); c.lineTo(k.x,k.y); c.stroke(); }
 
   const ciemny='#1d2433';
+  const ma = id => czesci.includes(id);
+  // części rysowane za autem
+  const plomien=(x,y,dl,gr)=>{
+    const d2=dl*(0.8+Math.random()*0.4);
+    c.fillStyle='#ff7b00'; c.beginPath(); c.moveTo(x,y-gr); c.lineTo(x-d2,y); c.lineTo(x,y+gr); c.fill();
+    c.fillStyle='#fff2a0'; c.beginPath(); c.moveTo(x,y-gr*0.5); c.lineTo(x-d2*0.55,y); c.lineTo(x,y+gr*0.5); c.fill();
+  };
+  if (ma('odrzut')){
+    c.fillStyle='#8d93a5'; prostokat(c,-d-0.75,-0.55,0.6,0.34,0.1); c.fill();
+    c.fillStyle='#c0392b'; c.fillRect(-d-0.3,-0.55,0.1,0.34);
+    if (fx.odrzut) plomien(-d-0.75,-0.38,1.3,0.2);
+  }
+  if (ma('turbo') && fx.turbo>0.5) plomien(-d-0.5,0.05,0.3+fx.turbo*0.5,0.1);
+  if (fx.boost) plomien(-d-0.5,-0.1,0.9,0.15);
+  if (ma('obciaznik')){
+    c.fillStyle='#454a58'; prostokat(c,-0.5,0.12,1.0,0.3,0.06); c.fill();
+    c.fillStyle='#cfd3dc'; c.fillRect(-0.3,0.23,0.6,0.07);
+  }
   // kierowca: tułów, głowa, kask
   c.fillStyle='#2b7a78'; prostokat(c,-0.45,-0.95,0.45,0.75,0.15); c.fill();
   c.fillStyle='#f1c27d'; c.beginPath(); c.arc(GLOWA.x,-GLOWA.y,GLOWA.r,0,7); c.fill();
@@ -658,7 +1018,9 @@ function rysujAuto(c, p, ugiecia, obroty){
   c.fillStyle=p.kolor; c.strokeStyle=ciemny; c.lineWidth=0.07; c.lineJoin='round';
   const L=d+0.5;
   c.beginPath();
-  if (p.id==='lazik'){
+  if (p.id==='czolg'){
+    c.moveTo(-L,0.15); c.lineTo(-L+0.1,-0.35); c.lineTo(-0.9,-0.4); c.lineTo(-0.75,-0.82); c.lineTo(0.55,-0.82); c.lineTo(0.75,-0.4); c.lineTo(L-0.1,-0.3); c.lineTo(L,0.15);
+  } else if (p.id==='lazik'){
     c.moveTo(-L,0.2); c.lineTo(-L,-0.45); c.lineTo(-0.75,-0.45); c.lineTo(-0.65,-0.15);
     c.lineTo(0.3,-0.15); c.lineTo(0.55,-0.5); c.lineTo(L-0.15,-0.4); c.lineTo(L,0.2);
   } else if (p.id==='buggy'){
@@ -678,13 +1040,65 @@ function rysujAuto(c, p, ugiecia, obroty){
   if (p.id==='monster'){ c.beginPath(); c.moveTo(-0.8,-0.6); c.lineTo(-0.7,-1.1); c.lineTo(0.35,-1.1); c.lineTo(0.55,-0.75); c.stroke(); }
   if (p.id==='sport'){ c.fillStyle=ciemny; c.fillRect(-L-0.1,-0.65,0.55,0.12); c.fillRect(-L+0.1,-0.6,0.1,0.35);
     c.fillStyle='#fff'; c.fillRect(-L+0.2,0.0,p.rozstaw+0.55,0.09); }
+  if (p.id==='czolg'){
+    c.fillStyle='#4d6828'; c.fillRect(0.6,-0.72,L-0.1,0.18); c.strokeRect(0.6,-0.72,L-0.1,0.18);
+    c.fillStyle='#fff'; c.beginPath(); c.arc(0.1,-0.55,0.14,0,7); c.fill();
+  }
   c.fillStyle='#fff6a8'; c.fillRect(L-0.2,-0.18,0.16,0.14);
+  // części na nadwoziu
+  if (ma('klatka')){
+    c.strokeStyle='#e8ecf5'; c.lineWidth=0.08; c.beginPath();
+    c.moveTo(-0.75,-0.2); c.lineTo(-0.62,-1.5); c.lineTo(0.3,-1.5); c.lineTo(0.62,-0.2);
+    c.moveTo(-0.66,-1.1); c.lineTo(0.42,-1.1); c.stroke();
+  }
+  if (ma('skrzydla')){
+    c.fillStyle='rgba(240,246,255,.92)'; c.strokeStyle=ciemny; c.lineWidth=0.05; c.beginPath();
+    const u = fx.lot ? -0.35 : 0;
+    c.moveTo(-0.35,-0.3); c.lineTo(-1.5,-1.05+u); c.lineTo(-0.95,-0.82+u*0.6); c.lineTo(-1.15,-0.6+u*0.5); c.lineTo(-0.65,-0.55+u*0.3); c.lineTo(-0.8,-0.32); c.lineTo(0.15,-0.18); c.closePath(); c.fill(); c.stroke();
+  }
+  if (ma('kontrola')){
+    c.fillStyle='#3fa7ff'; c.beginPath(); c.moveTo(-L,-0.3); c.lineTo(-L-0.3,-0.6); c.lineTo(-L+0.3,-0.35); c.fill();
+    c.beginPath(); c.moveTo(L-0.3,-0.3); c.lineTo(L+0.25,-0.55); c.lineTo(L,-0.15); c.fill();
+  }
+  if (ma('turbo')){ c.fillStyle='#cfd3dc'; prostokat(c,0.65,-0.62,0.45,0.28,0.12); c.fill(); c.fillStyle=ciemny; c.fillRect(1.0,-0.56,0.1,0.16); }
+  if (ma('dopalacz')){ c.fillStyle='#e74c3c'; prostokat(c,-d-0.35,-0.75,0.55,0.22,0.11); c.fill(); }
+  if (ma('oszczedzacz')){ c.fillStyle='#35c46a'; c.beginPath(); c.ellipse(0.55,0.0,0.2,0.11,-0.6,0,7); c.fill(); }
+  if (ma('opary')){ c.fillStyle='#b23a3a'; prostokat(c,-d+0.0,-0.72,0.3,0.36,0.05); c.fill(); }
+  if (ma('salto')){ c.strokeStyle='#c065ff'; c.lineWidth=0.08; c.beginPath(); c.arc(-0.65,0.0,0.14,0,5); c.stroke(); }
+  if (ma('ladowanie')){ c.fillStyle='#ffd166'; c.beginPath(); c.moveTo(0.05,-0.07); c.lineTo(0.4,-0.07); c.lineTo(0.22,0.13); c.fill(); }
+  if (ma('kolko')){ c.strokeStyle='#fff'; c.lineWidth=0.06; c.beginPath(); c.arc(-0.2,0.02,0.11,0,7); c.stroke(); }
+  if (ma('magnes')){
+    c.strokeStyle='#e63946'; c.lineWidth=0.14; c.lineCap='butt'; c.beginPath(); c.arc(L-0.1,-0.65,0.19,Math.PI,0); c.stroke();
+    c.strokeStyle='#eee'; c.beginPath(); c.moveTo(L-0.29,-0.65); c.lineTo(L-0.29,-0.53); c.moveTo(L+0.09,-0.65); c.lineTo(L+0.09,-0.53); c.stroke();
+    c.lineCap='round';
+  }
+  if (ma('skok')){
+    c.strokeStyle='#c065ff'; c.lineWidth=0.07;
+    for (let i=0;i<2;i++){ const k=ko(i); c.beginPath();
+      for (let j=0;j<=6;j++) c.lineTo(k.x*0.8+(j%2?0.14:-0.14)+(k.x*0.2)*j/6, -MOCOWANIE+(k.y+MOCOWANIE)*j/6);
+      c.stroke(); }
+  }
+  // gąsienica czołgu
+  if (p.id==='czolg'){
+    const k0=ko(0), k1=ko(1), r=p.promien;
+    c.strokeStyle='#202127'; c.lineWidth=0.22; c.lineCap='round'; c.beginPath();
+    c.arc(k0.x,k0.y,r,Math.PI/2,Math.PI*1.5); c.lineTo(k1.x,k1.y-r); c.arc(k1.x,k1.y,r,-Math.PI/2,Math.PI/2); c.closePath();
+    c.fillStyle='#34362f'; c.fill(); c.stroke();
+    c.strokeStyle='#5a5d68'; c.lineWidth=0.08; c.setLineDash([0.12,0.2]); c.lineDashOffset=-(obroty[0]||0)*r; c.stroke(); c.setLineDash([]);
+    for (let i=0;i<4;i++){
+      const x=k0.x+(k1.x-k0.x)*i/3, y=k0.y+(k1.y-k0.y)*i/3;
+      c.save(); c.translate(x,y); c.rotate(obroty[0]||0);
+      c.fillStyle='#8a8f7d'; c.beginPath(); c.arc(0,0,r*0.55,0,7); c.fill();
+      c.fillStyle='#34362f'; c.fillRect(-r*0.45,-0.04,r*0.9,0.08); c.restore();
+    }
+  }
   // koła
-  for (let i=0;i<2;i++){
+  for (let i=0;i<(p.id==='czolg'?0:2);i++){
     const k=ko(i), r=p.promien;
     c.save(); c.translate(k.x,k.y); c.rotate(obroty[i]||0);
     c.fillStyle='#202127'; c.beginPath(); c.arc(0,0,r,0,7); c.fill();
     c.strokeStyle='#4a4c57'; c.lineWidth=r*0.14;
+    if (ma('opony_zimowe')){ c.fillStyle='#dff3ff'; for (let j=0;j<8;j++){ const a=j*Math.PI/4+0.3; c.beginPath(); c.arc(Math.cos(a)*r*0.98,Math.sin(a)*r*0.98,r*0.09,0,7); c.fill(); } }
     for (let j=0;j<10;j++){ const a=j*Math.PI/5; c.beginPath(); c.moveTo(Math.cos(a)*r*0.82,Math.sin(a)*r*0.82); c.lineTo(Math.cos(a)*r*0.98,Math.sin(a)*r*0.98); c.stroke(); }
     c.fillStyle='#cfd3dc'; c.beginPath(); c.arc(0,0,r*0.5,0,7); c.fill();
     c.strokeStyle='#666b78'; c.lineWidth=r*0.1;
@@ -748,8 +1162,21 @@ function rysuj(dt){
   ctx.globalAlpha=1; G.czastki=G.czastki.filter(z=>z.z>0);
   // auto
   ctx.save(); ctx.translate(X(A.x),Y(A.y)); ctx.scale(S,S); ctx.rotate(-A.a);
-  rysujAuto(ctx, G.p, A.kola.map(q=>q.sc), A.kola.map(q=>q.obrot));
-  ctx.restore();
+  if (G.nietyk>0) ctx.globalAlpha=0.55+0.4*Math.sin(t*30);
+  rysujAuto(ctx, G.p, A.kola.map(q=>q.sc), A.kola.map(q=>q.obrot), Object.keys(G.cz),
+    {odrzut:G.odrzutDziala, turbo:G.turbo, boost:G.boost.czas>0, lot:!A.kola.some(q=>q.naZiemi)});
+  ctx.restore(); ctx.globalAlpha=1;
+  if (G.cz.magnes){
+    ctx.strokeStyle='rgba(230,57,70,.35)'; ctx.lineWidth=2; ctx.setLineDash([6,10]); ctx.lineDashOffset=t*30;
+    ctx.beginPath(); ctx.arc(X(A.x),Y(A.y),G.cz.magnes.zasieg*S,0,7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (poz.styl==='wulkan'){          // unoszący się popiół i iskry
+    for (let i=0;i<60;i++){
+      const x=((i*173.3 - G.kam.x*S*0.5 + Math.sin(t+i)*20)%W+W)%W;
+      const y=((i*97.1 - t*(12+i%7*5))%H+H)%H;
+      ctx.fillStyle=i%6?'rgba(190,180,180,.5)':'rgba(255,150,50,.9)'; ctx.fillRect(x,y,i%3+1,i%3+1);
+    }
+  }
   hud(dt);
 }
 
@@ -774,7 +1201,27 @@ function hud(dt){
     const y=H*0.22+i*u*1.8; ctx.strokeText(t.t,W/2,y); ctx.fillStyle=t.kolor; ctx.fillText(t.t,W/2,y);
   });
   ctx.globalAlpha=1; G.teksty=G.teksty.filter(t=>t.czas>0);
-  if (ulamek<=0 && !G.koniec){ ctx.fillStyle='#ff6b6b'; ctx.fillText('Brak paliwa!',W/2,H*0.16); }
+  // założone części i ich stan
+  const lista=Object.keys(G.cz);
+  lista.forEach((id,i)=>{
+    const y=16+u*5.3+i*u*1.9, nr=G.akcje.indexOf(id), klaw=czyDotyk?'':nr===0?' [spacja]':nr===1?' [Shift]':'';
+    let tekst=czescDef(id).nazwa, aktywna=false;
+    if (id==='klatka') tekst='Klatka ×'+G.uzyciaKlatki;
+    if (id==='skok') { tekst=(G.odnowienie>0?'Skok za '+Math.ceil(G.odnowienie)+' s':'Skok gotowy')+klaw; aktywna=G.odnowienie<=0; }
+    if (id==='odrzut'){ tekst='Odrzut '+Math.round(G.energia/G.cz.odrzut.czas*100)+'%'+klaw; aktywna=G.odrzutDziala; }
+    if (id==='turbo'){ tekst='Turbo '+Math.round(G.turbo*100)+'%'; aktywna=G.turbo>0.99; }
+    if (id==='opary'){ const on=G.paliwo<=0&&G.opary>0; tekst='Opary '+Math.ceil(G.opary)+' s'; aktywna=on; }
+    const nazwy={dopalacz:'Dopalacz',ladowanie:'Równe lądowanie',salto:'Turbo po salcie'};
+    if (nazwy[id]) aktywna = G.boost.czas>0 && G.boost.nazwa===nazwy[id];
+    if (id==='kolko') aktywna=G.jedno>0.2;
+    ctx.textAlign='left'; ctx.font=`bold ${u*0.8}px system-ui`;
+    ctx.fillStyle=aktywna?'rgba(255,190,40,.75)':'rgba(0,0,0,.4)';
+    prostokat(ctx,8,y,u*2+ctx.measureText(tekst).width,u*1.6,7); ctx.fill();
+    ctx.save(); ctx.translate(8+u*0.85,y+u*0.8); ctx.scale(u*1.3,u*1.3); rysujIkone(ctx,id); ctx.restore();
+    ctx.fillStyle='#fff'; ctx.fillText(tekst,8+u*1.7,y+u*1.08);
+  });
+  ctx.textAlign='center'; ctx.font=`bold ${u*1.4}px system-ui`;
+  if (ulamek<=0 && !G.koniec){ ctx.fillStyle='#ff6b6b'; ctx.fillText(G.opary>0?'Jazda na oparach!':'Brak paliwa!',W/2,H*0.16); }
 }
 
 // ====================================================================
@@ -782,7 +1229,7 @@ function hud(dt){
 // ====================================================================
 function $(id){ return document.getElementById(id); }
 let stan='menu';
-const EKRANY={menu:'ekranMenu',poziomy:'ekranPoziomy',garaz:'ekranGaraz',pauza:'ekranPauza',wynik:'ekranWynik'};
+const EKRANY={menu:'ekranMenu',poziomy:'ekranPoziomy',garaz:'ekranGaraz',pauza:'ekranPauza',wynik:'ekranWynik',skrzynki:'ekranSkrzynki'};
 
 function pokaz(nazwa){
   stan=nazwa;
@@ -790,7 +1237,7 @@ function pokaz(nazwa){
   document.body.classList.toggle('wgrze', nazwa==='gra');
   zwolnijSterowanie();
   if (nazwa!=='gra') Dzwiek.motor(false,0,false);
-  if (nazwa==='menu'||nazwa==='poziomy'||nazwa==='garaz'){ G=null; odswiez(); }
+  if (['menu','poziomy','garaz','skrzynki'].includes(nazwa)){ G=null; odswiez(); }
 }
 function odswiez(){
   document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=zapis.monety);
@@ -798,6 +1245,7 @@ function odswiez(){
   $('btnDzwiek').textContent=t; $('btnDzwiek2').textContent=t;
   if (stan==='poziomy') listaPoziomow();
   if (stan==='garaz') garaz();
+  if (stan==='skrzynki') listaSkrzynek();
 }
 function element(tag, klasa, html){ const e=document.createElement(tag); if(klasa) e.className=klasa; if(html!==undefined) e.innerHTML=html; return e; }
 function przycisk(tekst, klasa, akcja, wylaczony){
@@ -842,8 +1290,13 @@ function garaz(){
     const c=d.querySelector('canvas').getContext('2d');
     c.fillStyle='#8ecae6'; c.fillRect(0,0,336,168); c.fillStyle='#4caf50'; c.fillRect(0,150,336,18);
     c.translate(168,150-(-SPOCZYNEK+a.promien)*62); c.scale(62,62);
-    rysujAuto(c,a,[0,0],[0,0]);
+    rysujAuto(c,a,[0,0],[0,0],zestaw(a.id));
   }
+  $('zakUlepszenia').classList.toggle('aktywna', zakladka==='ulepszenia');
+  $('zakCzesci').classList.toggle('aktywna', zakladka==='czesci');
+  $('listaUlepszen').style.display = zakladka==='ulepszenia'?'':'none';
+  $('panelCzesci').style.display = zakladka==='czesci'?'contents':'none';
+  if (zakladka==='czesci') panelCzesci();
   const U=$('listaUlepszen'); U.innerHTML='';
   const id=zapis.wybraneAuto;
   for (const u of ULEPSZENIA){
@@ -861,7 +1314,142 @@ function garaz(){
   }
 }
 
-function rozpocznij(id){ Dzwiek.start(); start(id); akumulator=0; pokaz('gra'); }
+// ---------- części w garażu ----------
+let zakladka='ulepszenia', filtr='wszystkie';
+function ikona(id){
+  const k=document.createElement('canvas'); k.className='ikona'; k.width=k.height=84;
+  const c=k.getContext('2d'); c.translate(42,42); c.scale(72,72); rysujIkone(c,id); return k;
+}
+function panelCzesci(){
+  const auto=zapis.wybraneAuto, z=zestaw(auto);
+  const S0=$('sloty'); S0.innerHTML='';
+  for (let i=0;i<MIEJSCA_NA_CZESCI;i++){
+    const id=z[i];
+    const b=przycisk('', 'slot'+(id?' pelny':''), ()=>{ if(id){ zdejmij(auto,id); odswiez(); } });
+    if (id){ const c=czescDef(id); b.style.borderColor=RZADKOSCI[c.r].kolor; b.appendChild(ikona(id));
+      b.appendChild(element('span','',c.nazwa+' ✕')); }
+    else b.textContent='Puste miejsce '+(i+1);
+    S0.appendChild(b);
+  }
+  const F=$('filtr'); F.innerHTML='';
+  for (const [k,n] of [['wszystkie','Wszystkie'],...Object.entries(RZADKOSCI).map(([k,v])=>[k,v.nazwa])]){
+    const b=przycisk(n, filtr===k?'aktywna':'', ()=>{ filtr=k; odswiez(); }); b.dataset.filtr=k; F.appendChild(b);
+  }
+  const L=$('listaCzesci'); L.innerHTML='';
+  for (const c of CZESCI){
+    if (filtr!=='wszystkie' && c.r!==filtr) continue;
+    const st=stanCzesci(c.id), lvl=st?st.lvl:1, maks=st&&st.lvl>=MAKS_CZESC, koszt=kosztCzesci(c.id);
+    const d=element('div','czesc'+(st?'':' zamknieta')); d.dataset.id=c.id;
+    d.style.setProperty('--kolor',RZADKOSCI[c.r].kolor);
+    const gora=element('div','gora'); gora.appendChild(ikona(c.id));
+    gora.appendChild(element('div','',`<b>${c.nazwa}</b><div class="mala" style="color:${RZADKOSCI[c.r].kolor}">${RZADKOSCI[c.r].nazwa} • ${st?'poziom '+st.lvl+'/'+MAKS_CZESC:'🔒 ze skrzynek'}</div>`));
+    d.appendChild(gora);
+    d.appendChild(element('div','mala',c.opis));
+    d.appendChild(element('div','mala',`Teraz: <b>${c.efekt(wartosci(c.id,lvl))}</b>`+(maks?'<br>Poziom maksymalny':`<br>Następny: ${c.efekt(wartosci(c.id,lvl+1))}`)));
+    if (st){
+      if (!maks) d.appendChild(element('div','mala',`Karty: ${st.karty}/${koszt.karty}`));
+      const r=element('div','rzad');
+      const zal=z.includes(c.id);
+      const b1=przycisk(zal?'Zdejmij':z.length>=MIEJSCA_NA_CZESCI?'Brak miejsca':'Załóż', zal?'czerwony':'glowny',
+        ()=>{ zal?zdejmij(auto,c.id):zaloz(auto,c.id); odswiez(); }, !zal && z.length>=MIEJSCA_NA_CZESCI);
+      b1.dataset.akcja='zaloz'; r.appendChild(b1);
+      if (!maks){
+        const b2=przycisk('Ulepsz 🪙 '+koszt.monety,'zloty',()=>{ if(ulepszCzesc(c.id)){ Dzwiek.premia(); odswiez(); } },
+          st.karty<koszt.karty || zapis.monety<koszt.monety);
+        b2.dataset.akcja='ulepsz'; r.appendChild(b2);
+      }
+      d.appendChild(r);
+    }
+    L.appendChild(d);
+  }
+}
+$('zakUlepszenia').onclick=()=>{ zakladka='ulepszenia'; odswiez(); };
+$('zakCzesci').onclick=()=>{ zakladka='czesci'; odswiez(); };
+
+// ---------- skrzynki ----------
+function rysujSkrzynie(c, kolor, otwarta){          // płótno 440×340
+  c.clearRect(0,0,440,340);
+  if (otwarta){
+    const g=c.createRadialGradient(220,160,10,220,160,190);
+    g.addColorStop(0,'rgba(255,245,180,.95)'); g.addColorStop(1,'rgba(255,245,180,0)');
+    c.fillStyle=g; c.fillRect(0,0,440,340);
+  }
+  c.strokeStyle='#1d2433'; c.lineWidth=8; c.lineJoin='round';
+  c.fillStyle=kolor; prostokat(c,70,170,300,140,16); c.fill(); c.stroke();
+  c.save(); if (otwarta){ c.translate(0,-95); c.translate(70,170); c.rotate(-0.22); c.translate(-70,-170); }
+  prostokat(c,60,100,320,76,34); c.fillStyle=kolor; c.fill(); c.stroke();
+  c.fillStyle='rgba(255,255,255,.2)'; c.fillRect(90,112,260,14);
+  c.restore();
+  c.fillStyle='#d8dde8'; for (const x of [110,310]){ c.fillRect(x,176,22,130); }
+  c.fillStyle='#ffd166'; prostokat(c,192,160,56,58,10); c.fill(); c.stroke();
+  c.fillStyle='#1d2433'; c.beginPath(); c.arc(220,182,9,0,7); c.fill(); c.fillRect(215,185,10,18);
+}
+function opisSzans(sk){
+  const linie=(sz,od)=>{
+    const k=Object.keys(RZADKOSCI), dozw=k.slice(od?k.indexOf(od):0), suma=dozw.reduce((a,r)=>a+sz[r],0);
+    return dozw.map(r=>`<span style="color:${RZADKOSCI[r].kolor}">${RZADKOSCI[r].nazwa}: ${(+(sz[r]/suma*100).toFixed(1)).toString().replace('.',',')}%</span>`).join('<br>');
+  };
+  const n = sk.gwarancja ? sk.karty-1 : sk.karty;
+  return `<b>Szanse dla ${sk.gwarancja?'każdej z '+n+' kart':'każdej karty'}:</b><br>`+linie(sk.szanse)+
+    (sk.gwarancja?`<br><b>Ostatnia, gwarantowana karta:</b><br>`+linie(sk.szanse,sk.gwarancja):'');
+}
+function listaSkrzynek(){
+  const L=$('listaSkrzynek'); L.innerHTML='';
+  for (const sk of SKRZYNKI){
+    const d=element('div','karta',`<b>${sk.nazwa}</b><canvas width="440" height="340" style="width:120px;height:93px"></canvas><div>Karty: ${sk.karty}</div><div class="szanse">${opisSzans(sk)}</div>`);
+    d.dataset.id=sk.id;
+    d.appendChild(przycisk('Otwórz 🪙 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), zapis.monety<sk.cena));
+    L.appendChild(d);
+    rysujSkrzynie(d.querySelector('canvas').getContext('2d'), sk.kolor, false);
+  }
+}
+let animacja=null;
+function pokazOtwieranie(sk){
+  if (animacja) return;
+  const karty=otworzSkrzynke(sk.id); if (!karty) return;   // wynik już zapisany
+  animacja={sk, karty, i:0, timer:0};
+  odswiez();
+  $('tytulSkrzyni').textContent=sk.nazwa+' skrzynka';
+  $('odkryte').innerHTML='';
+  const k=$('skrzyniaDuza'); rysujSkrzynie(k.getContext('2d'),sk.kolor,false); k.classList.add('trzesie');
+  $('btnPomin').style.display=''; $('btnGotowe').style.display='none';
+  $('animacja').classList.add('widoczny');
+  let n=0;
+  const trzesienie=()=>{
+    if (++n<8){ Dzwiek.grzechot(); animacja.timer=setTimeout(trzesienie,170); }
+    else { otworzWieko(); animacja.timer=setTimeout(odkryj,350); }
+  };
+  trzesienie();
+}
+function otworzWieko(){
+  const k=$('skrzyniaDuza'); k.classList.remove('trzesie'); rysujSkrzynie(k.getContext('2d'),animacja.sk.kolor,true);
+}
+function odkryjKarte(k){
+  const c=czescDef(k.id);
+  const d=element('div','wynikKarta'); d.style.setProperty('--kolor',RZADKOSCI[k.r].kolor);
+  d.appendChild(ikona(k.id));
+  d.appendChild(element('b','',c.nazwa));
+  d.appendChild(element('span','',`<span style="color:${RZADKOSCI[k.r].kolor}">${RZADKOSCI[k.r].nazwa}</span>`));
+  d.appendChild(element('span','',k.nowa?'✨ NOWA!':k.monety?'🪙 +'+k.monety:'+1 karta'));
+  $('odkryte').appendChild(d);
+}
+function odkryj(){
+  if (animacja.i<animacja.karty.length){
+    const k=animacja.karty[animacja.i++]; odkryjKarte(k); Dzwiek.karta(k.r);
+    $('odkryte').lastChild.scrollIntoView({block:'nearest'});
+    animacja.timer=setTimeout(odkryj,420);
+  } else koniecAnimacji();
+}
+function koniecAnimacji(){ $('btnPomin').style.display='none'; $('btnGotowe').style.display=''; }
+$('btnPomin').onclick=()=>{
+  if (!animacja) return;
+  clearTimeout(animacja.timer); otworzWieko();
+  while (animacja.i<animacja.karty.length) odkryjKarte(animacja.karty[animacja.i++]);
+  koniecAnimacji();
+};
+$('btnGotowe').onclick=()=>{ animacja=null; $('animacja').classList.remove('widoczny'); odswiez(); };
+
+function rozpocznij(id){ Dzwiek.start(); start(id); akumulator=0; if(document.activeElement) document.activeElement.blur(); pokaz('gra'); przyciskiAkcji(); }
 
 document.querySelectorAll('[data-ekran]').forEach(b=>b.onclick=()=>{ Dzwiek.start(); pokaz(b.dataset.ekran); });
 function przelaczDzwiek(){ Dzwiek.start(); zapis.wyciszone=!zapis.wyciszone; zapisz(); odswiez(); }
@@ -871,36 +1459,48 @@ $('btnReset').onclick=()=>{
   const wyc=zapis.wyciszone; zapis=nowyZapis(); zapis.wyciszone=wyc; zapisz(); odswiez();
 };
 function pauza(){ if (stan==='gra' && G && !G.koniec) pokaz('pauza'); }
-function wznow(){ if (stan==='pauza'){ akumulator=0; pokaz('gra'); } }
+function wznow(){ if (stan==='pauza'){ akumulator=0; if(document.activeElement) document.activeElement.blur(); pokaz('gra'); } }
 $('btnPauza').onclick=pauza;
 $('btnWznow').onclick=wznow;
 $('btnZakoncz').onclick=()=>{ zakoncz('Przejazd zakończony',false); pokazWynik(); };
 $('btnJeszcze').onclick=()=>rozpocznij(zapis.ostatniPoziom);
 
 // sterowanie: klawiatura i dotyk
-const klawisze=new Set(), dotyki={gaz:new Set(), hamulec:new Set()};
+const klawisze=new Set(), dotyki={gaz:new Set(), hamulec:new Set(), a1:new Set(), a2:new Set()};
+const PRZYCISKI=[['btnGaz','gaz'],['btnHamulec','hamulec'],['btnAkcja1','a1'],['btnAkcja2','a2']];
+let czyDotyk=false;
 function aktualizujWejscie(){
   wejscie.gaz = klawisze.has('ArrowRight')||klawisze.has('KeyD')||dotyki.gaz.size>0;
   wejscie.hamulec = klawisze.has('ArrowLeft')||klawisze.has('KeyA')||dotyki.hamulec.size>0;
-  $('btnGaz').classList.toggle('wcisniety',wejscie.gaz);
-  $('btnHamulec').classList.toggle('wcisniety',wejscie.hamulec);
+  wejscie.a1 = klawisze.has('Space')||dotyki.a1.size>0;
+  wejscie.a2 = klawisze.has('ShiftLeft')||klawisze.has('ShiftRight')||dotyki.a2.size>0;
+  for (const [id,co] of PRZYCISKI) $(id).classList.toggle('wcisniety',wejscie[co]);
 }
-function zwolnijSterowanie(){ klawisze.clear(); dotyki.gaz.clear(); dotyki.hamulec.clear(); aktualizujWejscie(); }
+function zwolnijSterowanie(){ klawisze.clear(); for (const k in dotyki) dotyki[k].clear(); aktualizujWejscie(); }
+// przyciski części widoczne tylko, gdy taka część jest założona
+function przyciskiAkcji(){
+  ['btnAkcja1','btnAkcja2'].forEach((id,i)=>{
+    const c = G && G.akcje[i];
+    $(id).classList.toggle('dotyk', czyDotyk && !!c);
+    $(id).textContent = c ? czescDef(c).przycisk : '';
+  });
+}
 window.addEventListener('keydown',e=>{
   if (e.code==='Escape'||e.code==='KeyP'){ if (stan==='gra') pauza(); else wznow(); return; }
-  if (['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code)){ e.preventDefault(); Dzwiek.start(); klawisze.add(e.code); aktualizujWejscie(); }
+  if (['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code) || (stan==='gra' && ['Space','ShiftLeft','ShiftRight'].includes(e.code))){
+    e.preventDefault(); Dzwiek.start(); klawisze.add(e.code); aktualizujWejscie(); }
 });
 window.addEventListener('keyup',e=>{ klawisze.delete(e.code); aktualizujWejscie(); });
 window.addEventListener('blur',()=>{ zwolnijSterowanie(); pauza(); });
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) pauza(); });
-for (const [id,co] of [['btnGaz','gaz'],['btnHamulec','hamulec']]){
+for (const [id,co] of PRZYCISKI){
   const b=$(id);
   b.addEventListener('pointerdown',e=>{ e.preventDefault(); Dzwiek.start(); try{b.setPointerCapture(e.pointerId);}catch(_){} dotyki[co].add(e.pointerId); aktualizujWejscie(); });
   for (const ev of ['pointerup','pointercancel','lostpointercapture'])
     b.addEventListener(ev,e=>{ dotyki[co].delete(e.pointerId); aktualizujWejscie(); });
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function wlaczDotyk(){ $('btnGaz').classList.add('dotyk'); $('btnHamulec').classList.add('dotyk'); }
+function wlaczDotyk(){ czyDotyk=true; $('btnGaz').classList.add('dotyk'); $('btnHamulec').classList.add('dotyk'); przyciskiAkcji(); }
 if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) wlaczDotyk();
 window.addEventListener('touchstart',wlaczDotyk,{once:true,passive:true});
 
