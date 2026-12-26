@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Górski Zryw</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#14213d;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas#gra{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .ekran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:12px;overflow:auto;background:rgba(12,20,38,.82);touch-action:pan-y}
+  .ekran.widoczny{display:flex}
+  h1{font-size:clamp(30px,8vmin,64px);color:#ffd166;text-shadow:0 4px 0 #a4490a;letter-spacing:1px;text-align:center}
+  h2{font-size:clamp(20px,5vmin,34px);color:#ffd166}
+  button{font:inherit;font-weight:700;font-size:clamp(14px,2.6vmin,18px);border:0;border-radius:12px;padding:10px 20px;background:#3d5a98;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  button.glowny{background:#2a9d4b}
+  button.zloty{background:#d98a00}
+  button.czerwony{background:#b23a3a}
+  button:disabled{opacity:.45;cursor:default}
+  .rzad{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+  .monety{font-weight:800;color:#ffd166;font-size:20px}
+  .karty{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px}
+  .karta{background:#1f2f55;border:3px solid transparent;border-radius:14px;padding:10px;width:190px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+  .karta.wybrana{border-color:#ffd166}
+  .karta canvas{width:168px;height:84px;border-radius:8px}
+  .mala{font-size:13px;opacity:.8}
+  .ulepszenia{display:grid;grid-template-columns:repeat(2,minmax(250px,1fr));gap:8px;width:min(900px,100%)}
+  @media(max-width:560px){.ulepszenia{grid-template-columns:1fr}}
+  .ulep{background:#1f2f55;border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .ulep .opis{flex:1;min-width:0}
+  .pasek{display:flex;gap:2px;margin-top:4px}
+  .pasek i{flex:1;height:8px;border-radius:2px;background:#46557c}
+  .pasek i.pelny{background:#ffd166}
+  .panel{background:#1f2f55;border-radius:18px;padding:16px 26px;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:280px}
+  .linia{display:flex;justify-content:space-between;gap:30px;width:100%}
+  .sterowanie{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(100px,26vmin,170px);height:clamp(80px,20vmin,120px);border-radius:22px;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.55);display:none;align-items:center;justify-content:center;font-weight:900;font-size:clamp(16px,4vmin,24px);touch-action:none}
+  .sterowanie.wcisniety{background:rgba(255,209,102,.65)}
+  #btnHamulec{left:max(14px,env(safe-area-inset-left))}
+  #btnGaz{right:max(14px,env(safe-area-inset-right))}
+  #btnPauza{position:fixed;top:10px;right:10px;display:none;padding:8px 14px}
+  body.wgrze .sterowanie.dotyk{display:flex}
+  body.wgrze #btnPauza{display:block}
+  @media(max-height:500px){
+    .ekran{gap:7px;padding:8px}
+    .karta{width:160px;padding:6px;gap:3px}
+    .karta canvas{width:120px;height:60px}
+    .ulep{padding:4px 8px}
+  }
+  #obroc{position:fixed;inset:0;background:#14213d;display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;padding:30px;z-index:10}
+  @media (orientation:portrait) and (pointer:coarse){#obroc{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="gra"></canvas>
+
+<div id="ekranMenu" class="ekran">
+  <h1>GÓRSKI ZRYW</h1>
+  <div class="mala">Kuba Korba kontra pagórki. Jak daleko dojedziesz?</div>
+  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <button class="glowny" data-ekran="poziomy">▶ Graj</button>
+  <button class="zloty" data-ekran="garaz">🔧 Garaż</button>
+  <div class="rzad">
+    <button id="btnDzwiek"></button>
+    <button id="btnReset" class="czerwony">Reset postępu</button>
+  </div>
+  <div class="mala">Gaz: → / D &nbsp;•&nbsp; Hamulec i wsteczny: ← / A &nbsp;•&nbsp; Pauza: Esc / P<br>W powietrzu gaz unosi przód, hamulec go opuszcza.</div>
+</div>
+
+<div id="ekranPoziomy" class="ekran">
+  <h2>Wybierz poziom</h2>
+  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="karty" id="listaPoziomow"></div>
+  <div class="rzad"><button data-ekran="menu">← Menu</button><button class="zloty" data-ekran="garaz">🔧 Garaż</button></div>
+</div>
+
+<div id="ekranGaraz" class="ekran">
+  <h2>Garaż</h2>
+  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="karty" id="listaAut"></div>
+  <div class="ulepszenia" id="listaUlepszen"></div>
+  <div class="rzad"><button data-ekran="menu">← Menu</button><button class="glowny" data-ekran="poziomy">▶ Graj</button></div>
+</div>
+
+<div id="ekranPauza" class="ekran">
+  <h2>Pauza</h2>
+  <button id="btnWznow" class="glowny">▶ Wznów</button>
+  <button id="btnDzwiek2"></button>
+  <button id="btnZakoncz" class="czerwony">Zakończ przejazd</button>
+</div>
+
+<div id="ekranWynik" class="ekran">
+  <h2 id="powodKonca"></h2>
+  <div class="panel" id="wynik"></div>
+  <div class="rzad">
+    <button id="btnJeszcze" class="glowny">Jeszcze raz</button>
+    <button class="zloty" data-ekran="garaz">Garaż</button>
+    <button data-ekran="menu">Menu</button>
+  </div>
+</div>
+
+<button id="btnPauza">❚❚</button>
+<div id="btnHamulec" class="sterowanie">HAMULEC</div>
+<div id="btnGaz" class="sterowanie">GAZ</div>
+<div id="obroc">📱↻<br>Obróć telefon poziomo</div>
+
+<script>
+'use strict';
+// ====================================================================
+//  CENY I PARAMETRY — tutaj zmieniasz balans
+// ====================================================================
+const AUTA = [
+  { id:'lazik', nazwa:'Łazik', opis:'Zrównoważony, na dobry start', cena:0,
+    masa:1.0, sila:7.6, vmax:17, przyczepnosc:1.0, sztywnosc:95, tlumienie:11,
+    rozstaw:2.5, promien:0.52, paliwo:100, spalanie:3.45, obrot:4.2, podnoszenie:0.5, bezwladnosc:1.25,
+    kolor:'#e4572e' },
+  { id:'buggy', nazwa:'Buggy', opis:'Lekkie i szybkie, łatwo się przewraca', cena:4000,
+    masa:0.7, sila:9.0, vmax:22, przyczepnosc:1.02, sztywnosc:85, tlumienie:8.5,
+    rozstaw:2.2, promien:0.48, paliwo:100, spalanie:3.7, obrot:6.0, podnoszenie:0.85, bezwladnosc:0.9,
+    kolor:'#ffb703' },
+  { id:'monster', nazwa:'Monster truck', opis:'Stabilny kolos, dużo pali', cena:11000,
+    masa:1.8, sila:8.8, vmax:16, przyczepnosc:1.18, sztywnosc:80, tlumienie:12,
+    rozstaw:3.1, promien:0.86, paliwo:100, spalanie:4.9, obrot:4.2, podnoszenie:0.35, bezwladnosc:1.7,
+    kolor:'#3a86ff' },
+  { id:'sport', nazwa:'Sportowe', opis:'Najszybsze, słabe na stromych podjazdach', cena:20000,
+    masa:0.95, sila:6.3, vmax:29, przyczepnosc:0.98, sztywnosc:120, tlumienie:13,
+    rozstaw:2.7, promien:0.44, paliwo:100, spalanie:3.55, obrot:4.6, podnoszenie:0.4, bezwladnosc:1.3,
+    kolor:'#d62268' },
+];
+const ULEPSZENIA = [
+  { id:'silnik',     nazwa:'Silnik',      opis:'Moc i prędkość maksymalna', cena:300 },
+  { id:'zawieszenie',nazwa:'Zawieszenie', opis:'Stabilność i amortyzacja',  cena:250 },
+  { id:'opony',      nazwa:'Opony',       opis:'Przyczepność',              cena:250 },
+  { id:'zbiornik',   nazwa:'Zbiornik',    opis:'Ilość paliwa',              cena:250 },
+];
+const MAKS_POZIOM = 10;
+const WZROST_CENY = 1.42;          // każdy kolejny poziom ulepszenia droższy o 42%
+const WARTOSC_MONETY = 5;
+const PREMIA_SALTO = 150;
+const PREMIA_DYSTANS = k => 20 + 10*k;   // za k-te 100 metrów
+const ODSTEP_KANISTROW = x => Math.min(520, 170 + x*0.2);
+
+// nachylenie = maks. stromizna (tangens kąta) — ogranicza teren, żeby zawsze dało się przejechać
+const POZIOMY = [
+  { id:'wzgorza', nazwa:'Wzgórza', cena:0, g:9.8, tarcie:1.0, nachylenie:0.55,
+    fale:[[38,2.6],[17,1.1],[7,0.22]], kratery:0,
+    niebo:['#8ecae6','#e0f4ff'], tlo:['#9ccf8a','#6faf6a'], grunt:'#8a5a32', wierzch:'#4caf50', styl:'drzewa' },
+  { id:'pustynia', nazwa:'Pustynia', cena:2000, g:9.8, tarcie:0.78, nachylenie:0.52,
+    fale:[[62,4.6],[27,1.5],[9,0.18]], kratery:0,
+    niebo:['#f4a261','#ffe8b6'], tlo:['#e9b872','#d99a55'], grunt:'#c98b47', wierzch:'#f2cc7f', styl:'kaktusy' },
+  { id:'zima', nazwa:'Zima', cena:6000, g:9.8, tarcie:0.68, nachylenie:0.54,
+    fale:[[34,3.8],[15,1.5],[8,0.25]], kratery:0,
+    niebo:['#6c8ebf','#dbe9f6'], tlo:['#b7cbe4','#90abd0'], grunt:'#6d87a8', wierzch:'#f4fbff', styl:'choinki' },
+  { id:'ksiezyc', nazwa:'Księżyc', cena:14000, g:3.6, tarcie:0.9, nachylenie:0.55,
+    fale:[[55,2.4],[21,0.9],[6,0.15]], kratery:1,
+    niebo:['#05060f','#1b1f3a'], tlo:['#3b3f57','#2b2e42'], grunt:'#5c5f6e', wierzch:'#b9bccb', styl:'gwiazdy' },
+];
+
+// ====================================================================
+//  ZAPIS
+// ====================================================================
+const KLUCZ = 'gorski-zryw-v1';
+function nowyZapis(){
+  return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
+           ulepszenia:{}, rekordy:{}, wyciszone:false, ostatniPoziom:'wzgorza' };
+}
+let zapis = wczytaj();
+function wczytaj(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KLUCZ));
+    if (d && Array.isArray(d.auta)) return Object.assign(nowyZapis(), d);
+  }catch(e){}
+  return nowyZapis();
+}
+function zapisz(){ try{ localStorage.setItem(KLUCZ, JSON.stringify(zapis)); }catch(e){} }
+function ulep(auto, co){ return (zapis.ulepszenia[auto] && zapis.ulepszenia[auto][co]) || 0; }
+function cenaUlepszenia(u, lvl){ return Math.round(u.cena * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
+
+// Parametry auta po uwzględnieniu ulepszeń
+function parametry(id){
+  const a = AUTA.find(x=>x.id===id);
+  const s = ulep(id,'silnik'), z = ulep(id,'zawieszenie'), o = ulep(id,'opony'), t = ulep(id,'zbiornik');
+  return Object.assign({}, a, {
+    sila: a.sila*(1+0.065*s),
+    vmax: a.vmax*(1+0.045*s),
+    sztywnosc: a.sztywnosc*(1+0.03*z),
+    tlumienie: a.tlumienie*(1+0.08*z),
+    stabilnosc: 0.06*z,
+    przyczepnosc: a.przyczepnosc*(1+0.055*o),
+    paliwo: a.paliwo*(1+0.12*t),
+  });
+}
+
+// ====================================================================
+//  TEREN
+// ====================================================================
+const KROK = 0.5;   // odstęp punktów terenu w metrach
+function losowy(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed>>>15, 1 | seed);
+    t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t;
+    return ((t ^ t>>>14) >>> 0) / 4294967296;
+  };
+}
+function szum(x, seed){
+  const i = Math.floor(x), f = x-i;
+  const h = n => { const s = Math.sin(n*127.1 + seed*311.7)*43758.5453; return (s - Math.floor(s))*2-1; };
+  const u = f*f*(3-2*f);
+  return h(i)*(1-u) + h(i+1)*u;
+}
+class Teren{
+  constructor(poziom, seed){
+    this.p = poziom; this.seed = seed; this.r = losowy(seed);
+    this.h = [0]; this.kratery = [];
+    this.nastepnyKrater = 60;
+  }
+  generuj(doX){
+    const n = Math.ceil(doX/KROK)+2;
+    while (this.h.length < n){
+      const i = this.h.length, x = i*KROK;
+      const trud = Math.min(1, x/1500);                  // trudność rośnie z dystansem
+      const start = Math.min(1, Math.max(0,(x-12)/45));  // płaski start
+      let y = 0;
+      this.p.fale.forEach((f,k)=>{ y += szum(x/f[0]+k*13.7, this.seed+k) * f[1]; });
+      y *= start*(0.65 + 0.75*trud);
+      if (this.p.kratery){
+        if (x >= this.nastepnyKrater){
+          this.kratery.push({x:x+12, r:7+this.r()*5+trud*3, g:1.6+this.r()*1.4+trud});
+          this.nastepnyKrater = x + 45 + this.r()*50;
+        }
+        for (const k of this.kratery){
+          const d = (x-k.x)/k.r;
+          if (d > -1.4 && d < 1.4){
+            if (Math.abs(d)<1) y -= k.g*(1-d*d);
+            y += k.g*0.25*Math.exp(-Math.pow((Math.abs(d)-1)*5,2));
+          }
+        }
+      }
+      // ograniczenie stromizny
+      const maks = this.p.nachylenie*(0.75+0.25*trud)*KROK;
+      const poprz = this.h[i-1];
+      this.h.push(Math.max(poprz-maks*1.25, Math.min(poprz+maks, y)));
+    }
+  }
+  wys(x){
+    if (x <= 0) return this.h[0];
+    this.generuj(x+2);
+    const i = Math.floor(x/KROK), f = x/KROK - i;
+    return this.h[i]*(1-f) + this.h[i+1]*f;
+  }
+  // najbliższy punkt terenu: odległość ze znakiem (ujemna pod ziemią) i normalna
+  kontakt(x, y, zasieg){
+    this.generuj(x+zasieg+2);
+    let i0 = Math.floor((x-zasieg)/KROK), i1 = Math.ceil((x+zasieg)/KROK);
+    let naj = 1e9, px=x, py=0;
+    for (let i=i0;i<i1;i++){
+      const ax=i*KROK, ay=this.h[Math.max(0,i)], by=this.h[Math.max(0,i+1)];
+      const dx=KROK, dy=by-ay;
+      let t=((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy); t=Math.max(0,Math.min(1,t));
+      const cx=ax+dx*t, cy=ay+dy*t, d=(x-cx)**2+(y-cy)**2;
+      if (d<naj){ naj=d; px=cx; py=cy; }
+    }
+    const pod = y < this.wys(x);
+    let d = Math.sqrt(naj), nx, ny;
+    if (d>1e-6){ nx=(x-px)/d; ny=(y-py)/d; if(pod){nx=-nx;ny=-ny;d=-d;} }
+    else { nx=0; ny=1; }
+    return { d, nx, ny, px, py };
+  }
+}
+
+// ====================================================================
+//  DŹWIĘK (Web Audio)
+// ====================================================================
+const Dzwiek = {
+  ctx:null, silnik:null, glosnosc:null, filtr:null,
+  start(){
+    if (this.ctx){ if (this.ctx.state==='suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ctx = new AC();
+    this.silnik = this.ctx.createOscillator(); this.silnik.type='sawtooth';
+    this.filtr = this.ctx.createBiquadFilter(); this.filtr.type='lowpass'; this.filtr.frequency.value=500;
+    this.glosnosc = this.ctx.createGain(); this.glosnosc.gain.value=0;
+    this.silnik.connect(this.filtr); this.filtr.connect(this.glosnosc); this.glosnosc.connect(this.ctx.destination);
+    this.silnik.start();
+  },
+  motor(aktywny, obroty, gaz){
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.glosnosc.gain.setTargetAtTime(aktywny && !zapis.wyciszone ? (gaz?0.07:0.035) : 0, t, 0.05);
+    this.silnik.frequency.setTargetAtTime(45 + obroty*130 + (gaz?20:0), t, 0.08);
+    this.filtr.frequency.setTargetAtTime(300 + obroty*900, t, 0.08);
+  },
+  ton(f, czas, typ, gl, f2){
+    if (!this.ctx || zapis.wyciszone) return;
+    const t=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=typ||'square'; o.frequency.setValueAtTime(f,t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+czas);
+    g.gain.setValueAtTime(gl||0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+czas);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+czas);
+  },
+  moneta(){ this.ton(990,0.09,'square',0.05,1500); },
+  kanister(){ this.ton(300,0.3,'triangle',0.15,900); },
+  premia(){ this.ton(520,0.12,'square',0.06); setTimeout(()=>this.ton(780,0.2,'square',0.06),110); },
+  wypadek(){ this.ton(180,0.6,'sawtooth',0.2,30); },
+};
+
+// ====================================================================
+//  SYMULACJA
+// ====================================================================
+const DT = 1/120;
+let G = null;                       // stan bieżącego przejazdu
+const wejscie = { gaz:false, hamulec:false };
+
+function noweAuto(p, teren){
+  const x=4;
+  return { x, y:teren.wys(x)+p.promien+0.75, a:0, vx:0, vy:0, w:0,
+    I: p.masa*p.bezwladnosc,
+    kola:[ {lx:-p.rozstaw/2, obrot:0, sc:0, predk:0, naZiemi:false},
+           {lx: p.rozstaw/2, obrot:0, sc:0, predk:0, naZiemi:false} ] };
+}
+const SKOK = 0.45;     // skok zawieszenia
+const MOCOWANIE = -0.1;
+const SPOCZYNEK = -0.62;  // położenie osi koła przy pełnym wyprostowaniu
+
+// punkty nadwozia, które mogą uderzyć o ziemię (układ lokalny auta)
+function punktyNadwozia(p){
+  const d = p.rozstaw/2 + 0.5;
+  return [[-d,-0.15],[-d,0.35],[-0.75,1.05],[0.35,1.05],[d,0.3],[d,-0.15],[0,-0.25]];
+}
+const GLOWA = {x:-0.2, y:1.15, r:0.27};
+
+function start(idPoziomu, seed){
+  const poziom = POZIOMY.find(x=>x.id===idPoziomu);
+  const p = parametry(zapis.wybraneAuto);
+  const teren = new Teren(poziom, seed || (Math.random()*1e9|0));
+  teren.generuj(100);
+  G = { poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
+    paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0}, dystans:0,
+    przedmioty:[], nastMoneta:25, nastKanister:110, prog:100,
+    czasLotu:0, obrotLot:0, saltaLot:0, stoi:0, bezPaliwa:0, koniec:null, poKoncu:0,
+    teksty:[], czastki:[], kam:{x:4,y:0}, rekord: zapis.rekordy[idPoziomu]||0, los:losowy((seed||1)+7) };
+  G.kam.x=G.auto.x; G.kam.y=G.auto.y;
+  zapis.ostatniPoziom = idPoziomu; zapisz();
+}
+
+function przedmioty(){
+  const ax=G.auto.x, T=G.teren, r=G.los;
+  while (G.nastMoneta < ax+60){
+    const n = 4+(r()*4|0), wys = r()<0.2 ? 2.6 : 1.1;
+    for (let i=0;i<n;i++){
+      const x=G.nastMoneta+i*1.6;
+      G.przedmioty.push({typ:'m', x, y:T.wys(x)+wys+Math.sin(i/(n-1)*Math.PI)*0.8});
+    }
+    G.nastMoneta += n*1.6 + 18 + r()*18;
+  }
+  while (G.nastKanister < ax+60){
+    const x=G.nastKanister;
+    G.przedmioty.push({typ:'k', x, y:T.wys(x)+1.0});
+    G.nastKanister += ODSTEP_KANISTROW(x);   // z czasem kanistry coraz rzadziej
+  }
+  if (G.przedmioty.length && G.przedmioty[0].x < ax-60) G.przedmioty = G.przedmioty.filter(q=>q.x>ax-40);
+}
+
+// impuls w punkcie (rx,ry względem środka) wzdłuż (nx,ny)
+function impuls(A, m, rx, ry, nx, ny, j){
+  A.vx += nx*j/m; A.vy += ny*j/m; A.w += (rx*ny - ry*nx)*j/A.I;
+}
+
+function krokFizyki(){
+  const A=G.auto, p=G.p, T=G.teren, g=G.poziom.g, m=p.masa;
+  const zywy = !G.koniec;
+  const paliwoJest = G.paliwo>0;
+  const gaz = zywy && paliwoJest && wejscie.gaz;
+  const ham = zywy && wejscie.hamulec;
+  const c=Math.cos(A.a), s=Math.sin(A.a);
+  const gora = {x:-s, y:c};
+  let Fx=0, Fy=-m*g, M=0;
+  let naZiemi=0, korX=0, korY=0;
+  const sg = g/9.8;                                   // skala grawitacji
+  const tarcie = G.poziom.tarcie * p.przyczepnosc;
+
+  for (const k of A.kola){
+    // oś koła przy wyprostowanym zawieszeniu
+    const lx=k.lx, ly=SPOCZYNEK;
+    const rx = lx*c - ly*s, ry = lx*s + ly*c;
+    const wx = A.x+rx, wy = A.y+ry;
+    const q = T.kontakt(wx, wy, p.promien+SKOK+0.3);
+    const zagl = p.promien - q.d;
+    k.naZiemi = false;
+    if (zagl > 0){
+      k.naZiemi = true; naZiemi++;
+      const os = Math.max(0.45, q.nx*gora.x + q.ny*gora.y);
+      let sc = zagl/os;
+      const nadmiar = sc - SKOK;
+      if (sc > SKOK) sc = SKOK;
+      k.sc = sc;
+      // punkt styku
+      const kx = q.px - A.x, ky = q.py - A.y;
+      const vpx = A.vx - A.w*ky, vpy = A.vy + A.w*kx;
+      const vn = vpx*q.nx + vpy*q.ny;
+      let N = m*(p.sztywnosc*0.5*sc*sg - p.tlumienie*0.55*vn*Math.sqrt(sg));
+      N = Math.max(0, Math.min(N, m*g*5));
+      // sprężyna działa na oś koła
+      Fx += q.nx*N; Fy += q.ny*N; M += rx*q.ny*N - ry*q.nx*N;
+      // odbój zawieszenia — bez przenikania i bez wystrzeliwania
+      if (nadmiar > 0){
+        const rn = rx*q.ny - ry*q.nx;
+        const vo = (A.vx - A.w*ry)*q.nx + (A.vy + A.w*rx)*q.ny;
+        if (vo < 0) impuls(A, m, rx, ry, q.nx, q.ny, -vo/(1/m + rn*rn/A.I));
+        korX += q.nx*Math.min(nadmiar,0.1)*0.3; korY += q.ny*Math.min(nadmiar,0.1)*0.3;
+      }
+      // napęd / hamulec (oba koła napędzane)
+      const tx=q.ny, ty=-q.nx;           // styczna w prawo
+      const vt = vpx*tx + vpy*ty;
+      const limit = tarcie*N;
+      let F = 0;
+      if (gaz && !ham){
+        if (vt < -0.5) F = m*g*0.6;
+        else F = m*p.sila*0.5*Math.max(0, Math.min(1, (p.vmax - vt)/(p.vmax*0.4)));
+      } else if (ham && !gaz){
+        if (vt > 0.8) F = -m*g*0.55;
+        else if (paliwoJest) F = -m*p.sila*0.34*Math.max(0, Math.min(1,(7+vt)/3));
+      } else {
+        // toczenie swobodne, a przy bardzo małej prędkości auto stoi w miejscu
+        if (Math.abs(vt) < 0.9) F = -vt*m*9 + m*g*(ty)*0.5;
+        else F = -Math.sign(vt)*m*0.18;
+      }
+      F = Math.max(-limit, Math.min(limit, F));
+      Fx += tx*F; Fy += ty*F;
+      // moment od napędu — przysiad i unoszenie przodu
+      M += (kx*ty - ky*tx)*F*p.podnoszenie*(1-p.stabilnosc*0.6);
+      k.predk = vt/p.promien;
+    } else {
+      k.sc = 0;
+      if (gaz) k.predk = Math.min(k.predk+60*DT, p.vmax/p.promien);
+      else if (ham) k.predk *= 0.9;
+      else k.predk *= 0.995;
+    }
+    k.obrot += k.predk*DT;
+  }
+
+  // obracanie w powietrzu
+  if (naZiemi===0 && zywy){
+    const cel = p.obrot;
+    if (gaz && !ham && A.w < cel*0.85) A.w += p.obrot*1.6*DT;
+    if (ham && !gaz && A.w > -cel*0.85) A.w -= p.obrot*1.6*DT;
+    if (!gaz && !ham) A.w *= 1 - (0.25+p.stabilnosc)*DT;
+  }
+  // stabilizacja od zawieszenia: tłumienie bujania
+  if (naZiemi>0) A.w *= 1 - (0.6 + p.stabilnosc*4)*DT;
+
+  A.vx += Fx/m*DT; A.vy += Fy/m*DT; A.w += M/A.I*DT;
+  A.vx *= 1-0.015*DT;
+  const v = Math.hypot(A.vx,A.vy);
+  if (v>42){ A.vx*=42/v; A.vy*=42/v; }
+  A.w = Math.max(-9, Math.min(9, A.w));
+  A.x += A.vx*DT + korX; A.y += A.vy*DT + korY; A.a += A.w*DT;
+
+  // zderzenia nadwozia
+  const c2=Math.cos(A.a), s2=Math.sin(A.a);
+  let dotykNadwozia=false;
+  for (const [lx,ly] of G.punkty){
+    const rx=lx*c2-ly*s2, ry=lx*s2+ly*c2;
+    const px=A.x+rx, py=A.y+ry;
+    if (py >= T.wys(px)+0.6) continue;
+    const q=T.kontakt(px,py,0.9);
+    if (q.d >= 0) continue;
+    dotykNadwozia=true;
+    const vx=A.vx-A.w*ry, vy=A.vy+A.w*rx;
+    const vn=vx*q.nx+vy*q.ny;
+    if (vn<0){
+      const rn=rx*q.ny-ry*q.nx, j=-vn/(1/m+rn*rn/A.I);
+      impuls(A,m,rx,ry,q.nx,q.ny,j);
+      const tx=q.ny, ty=-q.nx, vt=vx*tx+vy*ty, rt=rx*ty-ry*tx;
+      let jt=-vt/(1/m+rt*rt/A.I); jt=Math.max(-0.35*j,Math.min(0.35*j,jt));
+      impuls(A,m,rx,ry,tx,ty,jt);
+    }
+    const k=Math.min(-q.d,0.2)*0.35; A.x+=q.nx*k; A.y+=q.ny*k;
+  }
+  // ściana na starcie
+  if (A.x < 2){ A.x=2; if (A.vx<0) A.vx=0; }
+  // zabezpieczenie: środek auta nigdy pod ziemią
+  const dno = T.wys(A.x)+0.15;
+  if (A.y < dno){ A.y=dno; if (A.vy<0) A.vy=0; }
+
+  // głowa kierowcy
+  if (zywy){
+    const hx=A.x+GLOWA.x*c2-GLOWA.y*s2, hy=A.y+GLOWA.x*s2+GLOWA.y*c2;
+    if (T.kontakt(hx,hy,0.6).d < GLOWA.r*0.9) zakoncz('Kuba Korba przydzwonił głową!', true);
+  }
+  logika(naZiemi, dotykNadwozia, gaz);
+}
+
+function napis(t, kolor){ G.teksty.push({t, kolor:kolor||'#ffd166', czas:1.8}); if (G.teksty.length>4) G.teksty.shift(); }
+
+function logika(naZiemi, dotyk, gaz){
+  const A=G.auto, p=G.p;
+  if (G.koniec){ G.poKoncu += DT; return; }
+  // paliwo
+  G.paliwo = Math.max(0, G.paliwo - p.spalanie*(gaz?1:0.55)*DT);
+  przedmioty();
+  // zbieranie — nadwozie lub koła
+  const c=Math.cos(A.a), s=Math.sin(A.a);
+  const strefy=[[0,0.4,1.25],[-p.rozstaw/2,SPOCZYNEK,p.promien+0.35],[p.rozstaw/2,SPOCZYNEK,p.promien+0.35]]
+    .map(([x,y,r])=>[A.x+x*c-y*s, A.y+x*s+y*c, r]);
+  for (const q of G.przedmioty){
+    if (q.zebrany || Math.abs(q.x-A.x)>6) continue;
+    if (!strefy.some(([x,y,r])=>(q.x-x)**2+(q.y-y)**2 < r*r)) continue;
+    q.zebrany=true;
+    if (q.typ==='m'){ G.monety+=WARTOSC_MONETY; Dzwiek.moneta(); }
+    else { G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis('Zatankowano!','#8ef08e'); }
+  }
+  // dystans
+  G.dystans = Math.max(G.dystans, A.x-4);
+  while (G.dystans >= G.prog){
+    const n = PREMIA_DYSTANS(Math.round(G.prog/100));
+    G.premie.dystans += n; napis(G.prog+' m! +'+n); Dzwiek.premia(); G.prog += 100;
+  }
+  // lot i salta
+  if (naZiemi===0 && !dotyk){
+    G.czasLotu += DT; G.obrotLot += A.w*DT;
+    const ile = Math.floor((Math.abs(G.obrotLot)+0.9)/(Math.PI*2));
+    if (ile > G.saltaLot){
+      G.saltaLot = ile; G.premie.salta += PREMIA_SALTO;
+      napis((G.obrotLot>0?'Salto w tył':'Salto w przód')+'! +'+PREMIA_SALTO,'#ff9f6e'); Dzwiek.premia();
+    }
+  } else {
+    if (G.czasLotu > 1.3){
+      const n = Math.round(G.czasLotu*20/5)*5;
+      G.premie.lot += n; napis('Długi lot '+G.czasLotu.toFixed(1).replace('.',',')+' s! +'+n,'#9fe0ff');
+    }
+    G.czasLotu=0; G.obrotLot=0; G.saltaLot=0;
+  }
+  // pył spod kół
+  if (gaz && naZiemi && Math.random()<0.25){
+    const k=A.kola[0];
+    if (k.naZiemi){
+      const x=A.x+k.lx*c-SPOCZYNEK*s, y=G.teren.wys(x)+0.1;
+      G.czastki.push({x,y,vx:-2-Math.random()*2,vy:Math.random()*2,z:0.6});
+    }
+  }
+  // koniec paliwa
+  if (G.paliwo<=0){
+    G.bezPaliwa += DT;
+    if (Math.hypot(A.vx,A.vy)<0.5) G.stoi += DT; else G.stoi=0;
+    if (G.stoi>1.5 || G.bezPaliwa>15) zakoncz('Skończyło się paliwo!', false);
+  }
+}
+
+function zakoncz(powod, wypadek){
+  if (!G || G.koniec) return;
+  G.koniec = powod;
+  if (wypadek) Dzwiek.wypadek();
+  const suma = G.monety + G.premie.salta + G.premie.lot + G.premie.dystans;
+  const d = Math.floor(G.dystans);
+  G.nowyRekord = d > (zapis.rekordy[G.poziom.id]||0);
+  zapis.monety += suma;
+  if (G.nowyRekord) zapis.rekordy[G.poziom.id]=d;
+  zapisz();
+  G.suma=suma;
+}
+
+function pokazWynik(){
+  $('powodKonca').textContent = G.koniec;
+  const w = (a,b)=>`<div class="linia"><span>${a}</span><b>${b}</b></div>`;
+  $('wynik').innerHTML =
+    w('Dystans', Math.floor(G.dystans)+' m') + (G.nowyRekord?'<div style="color:#8ef08e;font-weight:800">NOWY REKORD!</div>':'') +
+    w('Zebrane monety', G.monety) + w('Premie: dystans', G.premie.dystans) +
+    w('Premie: salta', G.premie.salta) + w('Premie: długie loty', G.premie.lot) +
+    w('Razem','🪙 '+G.suma) + w('Masz teraz','🪙 '+zapis.monety);
+  pokaz('wynik');
+}
+
+// ====================================================================
+//  RYSOWANIE
+// ====================================================================
+const cv = document.getElementById('gra'), ctx = cv.getContext('2d');
+let W=0,H=0,S=40;
+function rozmiar(){
+  const dpr=Math.min(2, window.devicePixelRatio||1);
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  S=Math.max(14, Math.min(H/12, W/20));
+}
+window.addEventListener('resize', rozmiar); rozmiar();
+
+function prostokat(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
+
+function tlo(poz, kx, ky){
+  const gr=ctx.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,poz.niebo[0]); gr.addColorStop(1,poz.niebo[1]);
+  ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
+  if (poz.styl==='gwiazdy'){
+    ctx.fillStyle='#fff';
+    for (let i=0;i<90;i++){
+      const x=((i*197.3 - kx*0.8)%W+W)%W, y=(i*89.7)%(H*0.75);
+      ctx.globalAlpha=0.3+(i%5)*0.15; ctx.fillRect(x,y,2,2);
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#2f6fd6'; ctx.beginPath(); ctx.arc(W*0.78,H*0.2,H*0.075,0,7); ctx.fill();
+    ctx.fillStyle='#58a85a'; ctx.beginPath(); ctx.ellipse(W*0.77,H*0.19,H*0.035,H*0.022,0.5,0,7); ctx.fill();
+  } else {
+    ctx.fillStyle=poz.styl==='kaktusy'?'#fff3c4':'#fff6d5';
+    ctx.beginPath(); ctx.arc(W*0.8,H*0.18,H*0.07,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.7)';
+    for (let i=0;i<5;i++){
+      const x=((i*431 - kx*1.5)%(W+260)+W+260)%(W+260)-130, y=H*(0.1+(i%3)*0.09);
+      ctx.beginPath(); ctx.ellipse(x,y,60,18,0,0,7); ctx.ellipse(x+28,y-12,34,20,0,0,7); ctx.fill();
+    }
+  }
+  // dwie warstwy paralaksy
+  [[0.12,0.52,poz.tlo[0]],[0.3,0.68,poz.tlo[1]]].forEach(([par,baza,kolor],w)=>{
+    const przes=kx*S*par, dy=Math.max(-H*0.08,Math.min(H*0.08,ky*S*par*0.3));
+    const fala = x => H*baza + dy + szum(x/230+w*9, 5+w)*H*(poz.styl==='choinki'?0.16:0.09);
+    ctx.fillStyle=kolor; ctx.beginPath(); ctx.moveTo(0,H);
+    for (let x=0;x<=W+16;x+=16) ctx.lineTo(x, fala(x+przes));
+    ctx.lineTo(W,H); ctx.fill();
+    if (w===1 && poz.styl!=='gwiazdy'){
+      const co=170;
+      for (let i=Math.floor(przes/co)-1; i<(przes+W)/co+1; i++){
+        const x=i*co+(szum(i*1.7,3)*50), sx=x-przes, y=fala(x)+6, h=H*(0.07+0.03*Math.abs(szum(i*2.3,8)));
+        if (poz.styl==='drzewa'){
+          ctx.fillStyle='#6b4a2b'; ctx.fillRect(sx-3,y-h*0.6,6,h*0.6);
+          ctx.fillStyle='#4f8f4d'; ctx.beginPath(); ctx.arc(sx,y-h*0.75,h*0.38,0,7); ctx.fill();
+        } else if (poz.styl==='kaktusy'){
+          ctx.strokeStyle='#5d8a52'; ctx.lineWidth=h*0.14; ctx.lineCap='round'; ctx.beginPath();
+          ctx.moveTo(sx,y); ctx.lineTo(sx,y-h);
+          ctx.moveTo(sx,y-h*0.45); ctx.lineTo(sx-h*0.25,y-h*0.45); ctx.lineTo(sx-h*0.25,y-h*0.75);
+          ctx.moveTo(sx,y-h*0.6); ctx.lineTo(sx+h*0.22,y-h*0.6); ctx.lineTo(sx+h*0.22,y-h*0.85); ctx.stroke();
+        } else {
+          ctx.fillStyle='#3f6677'; ctx.beginPath();
+          ctx.moveTo(sx-h*0.4,y); ctx.lineTo(sx,y-h*1.2); ctx.lineTo(sx+h*0.4,y); ctx.fill();
+          ctx.fillStyle='#eef6ff'; ctx.beginPath();
+          ctx.moveTo(sx-h*0.14,y-h*0.78); ctx.lineTo(sx,y-h*1.2); ctx.lineTo(sx+h*0.14,y-h*0.78); ctx.fill();
+        }
+      }
+    }
+  });
+}
+
+// Rysuje auto w układzie: metry, oś y w dół, środek w (0,0)
+function rysujAuto(c, p, ugiecia, obroty){
+  const d=p.rozstaw/2;
+  const ko = i => ({x:(i?d:-d), y:-SPOCZYNEK - (ugiecia[i]||0)});
+  c.strokeStyle='#222'; c.lineWidth=0.12; c.lineCap='round';
+  for (let i=0;i<2;i++){ const k=ko(i); c.beginPath(); c.moveTo(k.x*0.8,-MOCOWANIE); c.lineTo(k.x,k.y); c.stroke(); }
+
+  const ciemny='#1d2433';
+  // kierowca: tułów, głowa, kask
+  c.fillStyle='#2b7a78'; prostokat(c,-0.45,-0.95,0.45,0.75,0.15); c.fill();
+  c.fillStyle='#f1c27d'; c.beginPath(); c.arc(GLOWA.x,-GLOWA.y,GLOWA.r,0,7); c.fill();
+  c.fillStyle='#ffd166'; c.beginPath(); c.arc(GLOWA.x,-GLOWA.y-0.04,GLOWA.r+0.03,Math.PI,0); c.fill();
+  c.fillStyle=ciemny; c.beginPath(); c.arc(GLOWA.x+0.13,-GLOWA.y+0.03,0.045,0,7); c.fill();
+  c.fillStyle='#7a4a21'; c.fillRect(GLOWA.x+0.05,-GLOWA.y+0.12,0.22,0.06);  // wąsy
+
+  c.fillStyle=p.kolor; c.strokeStyle=ciemny; c.lineWidth=0.07; c.lineJoin='round';
+  const L=d+0.5;
+  c.beginPath();
+  if (p.id==='lazik'){
+    c.moveTo(-L,0.2); c.lineTo(-L,-0.45); c.lineTo(-0.75,-0.45); c.lineTo(-0.65,-0.15);
+    c.lineTo(0.3,-0.15); c.lineTo(0.55,-0.5); c.lineTo(L-0.15,-0.4); c.lineTo(L,0.2);
+  } else if (p.id==='buggy'){
+    c.moveTo(-L,0.1); c.lineTo(-L+0.2,-0.35); c.lineTo(-0.55,-0.25); c.lineTo(0.3,-0.2); c.lineTo(L,0); c.lineTo(L-0.3,0.25); c.lineTo(-L+0.2,0.25);
+  } else if (p.id==='monster'){
+    c.moveTo(-L,0.1); c.lineTo(-L,-0.6); c.lineTo(-0.7,-0.6); c.lineTo(-0.6,-0.25);
+    c.lineTo(0.3,-0.25); c.lineTo(0.55,-0.75); c.lineTo(L-0.5,-0.75); c.lineTo(L,-0.35); c.lineTo(L,0.1);
+  } else {
+    c.moveTo(-L,0.25); c.lineTo(-L,-0.3); c.lineTo(-0.7,-0.35); c.lineTo(-0.55,-0.12);
+    c.lineTo(0.35,-0.12); c.lineTo(0.8,-0.3); c.quadraticCurveTo(L,-0.2,L+0.1,0.25);
+  }
+  c.closePath(); c.fill(); c.stroke();
+  // detale
+  c.strokeStyle=ciemny; c.lineWidth=0.09;
+  if (p.id==='buggy'){ c.beginPath(); c.moveTo(-0.85,-0.25); c.lineTo(-0.6,-1.15); c.lineTo(0.25,-1.1); c.lineTo(0.7,-0.15); c.stroke(); }
+  if (p.id==='lazik'){ c.beginPath(); c.moveTo(0.35,-0.15); c.lineTo(0.15,-0.95); c.stroke(); }
+  if (p.id==='monster'){ c.beginPath(); c.moveTo(-0.8,-0.6); c.lineTo(-0.7,-1.1); c.lineTo(0.35,-1.1); c.lineTo(0.55,-0.75); c.stroke(); }
+  if (p.id==='sport'){ c.fillStyle=ciemny; c.fillRect(-L-0.1,-0.65,0.55,0.12); c.fillRect(-L+0.1,-0.6,0.1,0.35);
+    c.fillStyle='#fff'; c.fillRect(-L+0.2,0.0,p.rozstaw+0.55,0.09); }
+  c.fillStyle='#fff6a8'; c.fillRect(L-0.2,-0.18,0.16,0.14);
+  // koła
+  for (let i=0;i<2;i++){
+    const k=ko(i), r=p.promien;
+    c.save(); c.translate(k.x,k.y); c.rotate(obroty[i]||0);
+    c.fillStyle='#202127'; c.beginPath(); c.arc(0,0,r,0,7); c.fill();
+    c.strokeStyle='#4a4c57'; c.lineWidth=r*0.14;
+    for (let j=0;j<10;j++){ const a=j*Math.PI/5; c.beginPath(); c.moveTo(Math.cos(a)*r*0.82,Math.sin(a)*r*0.82); c.lineTo(Math.cos(a)*r*0.98,Math.sin(a)*r*0.98); c.stroke(); }
+    c.fillStyle='#cfd3dc'; c.beginPath(); c.arc(0,0,r*0.5,0,7); c.fill();
+    c.strokeStyle='#666b78'; c.lineWidth=r*0.1;
+    for (let j=0;j<3;j++){ const a=j*Math.PI/3; c.beginPath(); c.moveTo(-Math.cos(a)*r*0.45,-Math.sin(a)*r*0.45); c.lineTo(Math.cos(a)*r*0.45,Math.sin(a)*r*0.45); c.stroke(); }
+    c.restore();
+  }
+}
+
+function rysuj(dt){
+  const A=G.auto, T=G.teren, poz=G.poziom;
+  // kamera
+  const k=Math.min(1,dt*6);
+  G.kam.x += (A.x + A.vx*0.12 - G.kam.x)*Math.min(1,dt*12);
+  G.kam.y += (A.y - G.kam.y)*k;
+  const ox=W*0.34 - G.kam.x*S, oy=H*0.58 + G.kam.y*S;
+  const X=x=>x*S+ox, Y=y=>oy-y*S;
+  tlo(poz, G.kam.x, G.kam.y);
+  // teren
+  const x0=Math.max(0,(-ox)/S-2), x1=(W-ox)/S+2;
+  T.generuj(x1+5);
+  const sciezka=()=>{ ctx.beginPath(); ctx.moveTo(-20,Y(T.h[0]));
+    for (let i=Math.floor(x0/KROK); i<=x1/KROK; i++) ctx.lineTo(X(i*KROK), Y(T.h[i])); };
+  sciezka(); ctx.lineTo(W+20,H+20); ctx.lineTo(-20,H+20); ctx.closePath();
+  ctx.fillStyle=poz.grunt; ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.16)';
+  for (let i=Math.floor(x0/2); i<x1/2; i++){
+    const x=i*2+szum(i*3.1,2), y=T.wys(x)-1-Math.abs(szum(i*1.3,4))*3;
+    ctx.beginPath(); ctx.arc(X(x),Y(y),S*(0.08+Math.abs(szum(i,6))*0.18),0,7); ctx.fill();
+  }
+  sciezka(); ctx.strokeStyle=poz.wierzch; ctx.lineWidth=S*0.3; ctx.lineJoin='round'; ctx.stroke();
+  // znaczniki dystansu i rekordu
+  ctx.textAlign='center'; ctx.font=`bold ${S*0.4}px system-ui`;
+  const znak=(m,kolor,tekst)=>{ const x=m+4; if (x<x0||x>x1) return; const y=T.wys(x);
+    ctx.fillStyle='#5b4632'; ctx.fillRect(X(x)-2,Y(y+1.8),4,S*1.8);
+    ctx.fillStyle=kolor; prostokat(ctx,X(x)-S*0.8,Y(y+2.4),S*1.6,S*0.65,6); ctx.fill();
+    ctx.fillStyle='#1d2433'; ctx.fillText(tekst,X(x),Y(y+1.92)); };
+  for (let m=Math.floor(x0/100)*100; m<x1; m+=100) if (m>0) znak(m,'#fff',m+' m');
+  if (G.rekord>0) znak(G.rekord,'#ffd166','REKORD');
+  // przedmioty
+  const t=performance.now()/1000;
+  for (const q of G.przedmioty){
+    if (q.zebrany||q.x<x0||q.x>x1) continue;
+    const x=X(q.x), y=Y(q.y);
+    if (q.typ==='m'){
+      const sz=Math.abs(Math.cos(t*3+q.x))*0.8+0.2;
+      ctx.fillStyle='#ffca28'; ctx.strokeStyle='#a86c00'; ctx.lineWidth=S*0.07;
+      ctx.beginPath(); ctx.ellipse(x,y,S*0.34*sz,S*0.34,0,0,7); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle='#d62828'; prostokat(ctx,x-S*0.38,y-S*0.45,S*0.76,S*0.95,S*0.12); ctx.fill();
+      ctx.fillRect(x-S*0.3,y-S*0.62,S*0.25,S*0.2);
+      ctx.strokeStyle='#fff'; ctx.lineWidth=S*0.08; ctx.beginPath();
+      ctx.moveTo(x-S*0.2,y-S*0.2); ctx.lineTo(x+S*0.2,y+S*0.3); ctx.moveTo(x+S*0.2,y-S*0.2); ctx.lineTo(x-S*0.2,y+S*0.3); ctx.stroke();
+    }
+  }
+  // cząstki
+  for (const z of G.czastki){
+    z.z-=dt; z.x+=z.vx*dt; z.y+=z.vy*dt;
+    ctx.globalAlpha=Math.max(0,z.z); ctx.fillStyle=poz.wierzch;
+    ctx.beginPath(); ctx.arc(X(z.x),Y(z.y),S*0.13,0,7); ctx.fill();
+  }
+  ctx.globalAlpha=1; G.czastki=G.czastki.filter(z=>z.z>0);
+  // auto
+  ctx.save(); ctx.translate(X(A.x),Y(A.y)); ctx.scale(S,S); ctx.rotate(-A.a);
+  rysujAuto(ctx, G.p, A.kola.map(q=>q.sc), A.kola.map(q=>q.obrot));
+  ctx.restore();
+  hud(dt);
+}
+
+function hud(dt){
+  const u=Math.max(12,Math.min(20,H/26));
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.fillStyle='rgba(0,0,0,.4)'; prostokat(ctx,8,8,u*12.5,u*5.3,10); ctx.fill();
+  const ulamek=G.paliwo/G.p.paliwo;
+  ctx.fillStyle='#fff'; ctx.font=`bold ${u}px system-ui`;
+  ctx.fillText('⛽',16,8+u*1.4);
+  ctx.fillStyle='#333a'; ctx.fillRect(16+u*1.8,8+u*0.6,u*9.5,u*0.9);
+  ctx.fillStyle= ulamek>0.5?'#5ad15a':ulamek>0.22?'#ffc233':(performance.now()%500<250?'#ff4d4d':'#a11');
+  ctx.fillRect(16+u*1.8,8+u*0.6,u*9.5*ulamek,u*0.9);
+  const suma=G.monety+G.premie.salta+G.premie.lot+G.premie.dystans;
+  ctx.fillStyle='#ffd166'; ctx.fillText('🪙 '+suma,16,8+u*3);
+  ctx.fillStyle='#fff'; ctx.fillText('Dystans: '+Math.floor(G.dystans)+' m',16,8+u*4.3);
+  ctx.font=`${u*0.8}px system-ui`; ctx.textAlign='right';
+  ctx.fillText('Rekord: '+Math.max(G.rekord,Math.floor(G.dystans))+' m', 8+u*12, 8+u*3);
+  ctx.textAlign='center'; ctx.font=`bold ${u*1.4}px system-ui`; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.6)';
+  G.teksty.forEach((t,i)=>{
+    t.czas-=dt; ctx.globalAlpha=Math.max(0,Math.min(1,t.czas));
+    const y=H*0.22+i*u*1.8; ctx.strokeText(t.t,W/2,y); ctx.fillStyle=t.kolor; ctx.fillText(t.t,W/2,y);
+  });
+  ctx.globalAlpha=1; G.teksty=G.teksty.filter(t=>t.czas>0);
+  if (ulamek<=0 && !G.koniec){ ctx.fillStyle='#ff6b6b'; ctx.fillText('Brak paliwa!',W/2,H*0.16); }
+}
+
+// ====================================================================
+//  INTERFEJS
+// ====================================================================
+function $(id){ return document.getElementById(id); }
+let stan='menu';
+const EKRANY={menu:'ekranMenu',poziomy:'ekranPoziomy',garaz:'ekranGaraz',pauza:'ekranPauza',wynik:'ekranWynik'};
+
+function pokaz(nazwa){
+  stan=nazwa;
+  for (const k in EKRANY) $(EKRANY[k]).classList.toggle('widoczny', k===nazwa);
+  document.body.classList.toggle('wgrze', nazwa==='gra');
+  zwolnijSterowanie();
+  if (nazwa!=='gra') Dzwiek.motor(false,0,false);
+  if (nazwa==='menu'||nazwa==='poziomy'||nazwa==='garaz'){ G=null; odswiez(); }
+}
+function odswiez(){
+  document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=zapis.monety);
+  const t = zapis.wyciszone?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';
+  $('btnDzwiek').textContent=t; $('btnDzwiek2').textContent=t;
+  if (stan==='poziomy') listaPoziomow();
+  if (stan==='garaz') garaz();
+}
+function element(tag, klasa, html){ const e=document.createElement(tag); if(klasa) e.className=klasa; if(html!==undefined) e.innerHTML=html; return e; }
+function przycisk(tekst, klasa, akcja, wylaczony){
+  const b=element('button',klasa,tekst); b.disabled=!!wylaczony; b.onclick=()=>{ Dzwiek.start(); akcja(); }; return b;
+}
+function listaPoziomow(){
+  const L=$('listaPoziomow'); L.innerHTML='';
+  for (const p of POZIOMY){
+    const ma=zapis.poziomy.includes(p.id);
+    const d=element('div','karta',`<b>${p.nazwa}</b><canvas width="336" height="168"></canvas><div class="mala">Rekord: ${zapis.rekordy[p.id]||0} m</div>`);
+    d.dataset.id=p.id;
+    d.appendChild(ma ? przycisk('Jedź ▶','glowny',()=>rozpocznij(p.id))
+      : przycisk('🔒 Odblokuj 🪙 '+p.cena,'zloty',()=>{
+          if (zapis.monety<p.cena) return;
+          zapis.monety-=p.cena; zapis.poziomy.push(p.id); zapisz(); Dzwiek.premia(); odswiez();
+        }, zapis.monety<p.cena));
+    L.appendChild(d);
+    const c=d.querySelector('canvas').getContext('2d');
+    const gr=c.createLinearGradient(0,0,0,168); gr.addColorStop(0,p.niebo[0]); gr.addColorStop(1,p.niebo[1]);
+    c.fillStyle=gr; c.fillRect(0,0,336,168);
+    [[p.tlo[0],80],[p.grunt,115]].forEach(([k,b],w)=>{
+      c.fillStyle=k; c.beginPath(); c.moveTo(0,168);
+      for (let x=0;x<=336;x+=8) c.lineTo(x,b+szum(x/(w?70:100),w+p.g)*30);
+      c.lineTo(336,168); c.fill();
+      if (w){ c.strokeStyle=p.wierzch; c.lineWidth=8; c.beginPath();
+        for (let x=0;x<=336;x+=8) c.lineTo(x,b+szum(x/70,w+p.g)*30); c.stroke(); }
+    });
+  }
+}
+function garaz(){
+  const L=$('listaAut'); L.innerHTML='';
+  for (const a of AUTA){
+    const ma=zapis.auta.includes(a.id), wybrane=zapis.wybraneAuto===a.id;
+    const d=element('div','karta'+(wybrane?' wybrana':''),`<b>${a.nazwa}</b><canvas width="336" height="168"></canvas><div class="mala">${a.opis}</div>`);
+    d.dataset.id=a.id;
+    d.appendChild(ma ? przycisk(wybrane?'✔ Wybrane':'Wybierz', wybrane?'glowny':'',()=>{ zapis.wybraneAuto=a.id; zapisz(); odswiez(); })
+      : przycisk('Kup 🪙 '+a.cena,'zloty',()=>{
+          if (zapis.monety<a.cena) return;
+          zapis.monety-=a.cena; zapis.auta.push(a.id); zapis.wybraneAuto=a.id; zapisz(); Dzwiek.premia(); odswiez();
+        }, zapis.monety<a.cena));
+    L.appendChild(d);
+    const c=d.querySelector('canvas').getContext('2d');
+    c.fillStyle='#8ecae6'; c.fillRect(0,0,336,168); c.fillStyle='#4caf50'; c.fillRect(0,150,336,18);
+    c.translate(168,150-(-SPOCZYNEK+a.promien)*62); c.scale(62,62);
+    rysujAuto(c,a,[0,0],[0,0]);
+  }
+  const U=$('listaUlepszen'); U.innerHTML='';
+  const id=zapis.wybraneAuto;
+  for (const u of ULEPSZENIA){
+    const lvl=ulep(id,u.id), cena=cenaUlepszenia(u,lvl), maks=lvl>=MAKS_POZIOM;
+    let pasek=''; for (let i=0;i<MAKS_POZIOM;i++) pasek+=`<i class="${i<lvl?'pelny':''}"></i>`;
+    const d=element('div','ulep',`<div class="opis"><b>${u.nazwa}</b> <span class="mala">${lvl}/${MAKS_POZIOM} • ${u.opis}</span><div class="pasek">${pasek}</div></div>`);
+    d.dataset.id=u.id;
+    d.appendChild(przycisk(maks?'MAKS':'🪙 '+cena,'zloty',()=>{
+      if (maks || zapis.monety<cena) return;
+      zapis.monety-=cena;
+      (zapis.ulepszenia[id] = zapis.ulepszenia[id]||{})[u.id]=lvl+1;
+      zapisz(); Dzwiek.premia(); odswiez();
+    }, maks || zapis.monety<cena));
+    U.appendChild(d);
+  }
+}
+
+function rozpocznij(id){ Dzwiek.start(); start(id); akumulator=0; pokaz('gra'); }
+
+document.querySelectorAll('[data-ekran]').forEach(b=>b.onclick=()=>{ Dzwiek.start(); pokaz(b.dataset.ekran); });
+function przelaczDzwiek(){ Dzwiek.start(); zapis.wyciszone=!zapis.wyciszone; zapisz(); odswiez(); }
+$('btnDzwiek').onclick=przelaczDzwiek; $('btnDzwiek2').onclick=przelaczDzwiek;
+$('btnReset').onclick=()=>{
+  if (!confirm('Na pewno usunąć wszystkie monety, auta, ulepszenia i rekordy?')) return;
+  const wyc=zapis.wyciszone; zapis=nowyZapis(); zapis.wyciszone=wyc; zapisz(); odswiez();
+};
+function pauza(){ if (stan==='gra' && G && !G.koniec) pokaz('pauza'); }
+function wznow(){ if (stan==='pauza'){ akumulator=0; pokaz('gra'); } }
+$('btnPauza').onclick=pauza;
+$('btnWznow').onclick=wznow;
+$('btnZakoncz').onclick=()=>{ zakoncz('Przejazd zakończony',false); pokazWynik(); };
+$('btnJeszcze').onclick=()=>rozpocznij(zapis.ostatniPoziom);
+
+// sterowanie: klawiatura i dotyk
+const klawisze=new Set(), dotyki={gaz:new Set(), hamulec:new Set()};
+function aktualizujWejscie(){
+  wejscie.gaz = klawisze.has('ArrowRight')||klawisze.has('KeyD')||dotyki.gaz.size>0;
+  wejscie.hamulec = klawisze.has('ArrowLeft')||klawisze.has('KeyA')||dotyki.hamulec.size>0;
+  $('btnGaz').classList.toggle('wcisniety',wejscie.gaz);
+  $('btnHamulec').classList.toggle('wcisniety',wejscie.hamulec);
+}
+function zwolnijSterowanie(){ klawisze.clear(); dotyki.gaz.clear(); dotyki.hamulec.clear(); aktualizujWejscie(); }
+window.addEventListener('keydown',e=>{
+  if (e.code==='Escape'||e.code==='KeyP'){ if (stan==='gra') pauza(); else wznow(); return; }
+  if (['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code)){ e.preventDefault(); Dzwiek.start(); klawisze.add(e.code); aktualizujWejscie(); }
+});
+window.addEventListener('keyup',e=>{ klawisze.delete(e.code); aktualizujWejscie(); });
+window.addEventListener('blur',()=>{ zwolnijSterowanie(); pauza(); });
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) pauza(); });
+for (const [id,co] of [['btnGaz','gaz'],['btnHamulec','hamulec']]){
+  const b=$(id);
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); Dzwiek.start(); try{b.setPointerCapture(e.pointerId);}catch(_){} dotyki[co].add(e.pointerId); aktualizujWejscie(); });
+  for (const ev of ['pointerup','pointercancel','lostpointercapture'])
+    b.addEventListener(ev,e=>{ dotyki[co].delete(e.pointerId); aktualizujWejscie(); });
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function wlaczDotyk(){ $('btnGaz').classList.add('dotyk'); $('btnHamulec').classList.add('dotyk'); }
+if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) wlaczDotyk();
+window.addEventListener('touchstart',wlaczDotyk,{once:true,passive:true});
+
+// ====================================================================
+//  PĘTLA GŁÓWNA — stały krok fizyki
+// ====================================================================
+let ostatni=performance.now(), akumulator=0;
+const pionTelefon = window.matchMedia('(orientation:portrait) and (pointer:coarse)');
+function klatka(teraz){
+  const dt=Math.min(0.1,Math.max(0,(teraz-ostatni)/1000)); ostatni=teraz;
+  if (pionTelefon.matches) pauza();
+  if (G){
+    if (stan==='gra'){
+      akumulator+=dt;
+      while (akumulator>=DT){ krokFizyki(); akumulator-=DT; }
+      const obroty=Math.min(1,Math.abs(G.auto.kola[0].predk*G.p.promien)/G.p.vmax);
+      Dzwiek.motor(!G.koniec && G.paliwo>0, obroty, wejscie.gaz);
+      rysuj(dt);
+      if (G.koniec && G.poKoncu>1.3) pokazWynik();
+    } else rysuj(0);   // nieruchomy obraz pod pauzą i wynikiem
+  } else {
+    // ruchome tło w menu
+    const p=POZIOMY.find(x=>x.id===zapis.ostatniPoziom)||POZIOMY[0];
+    tlo(p, teraz/400, 0);
+  }
+  requestAnimationFrame(klatka);
+}
+pokaz('menu');
+requestAnimationFrame(klatka);
+</script>
+</body>
+</html>
