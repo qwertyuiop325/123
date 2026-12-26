@@ -10,3 +10,4 @@ Balans (ceny, parametry aut i poziomów) jest na początku skryptu w `index.html
 Skrzynki i części: ceny oraz szanse są w `SKRZYNKI`, siła części w `CZESCI` (pole `par`: wartość na 1. i 10. poziomie), koszty ulepszeń w `KARTY_NA_ULEPSZENIE` i `MONETY_NA_ULEPSZENIE`.
 
 Mroczna Puszcza: ogólna trudność, paliwo, punkty kontrolne i nagrody są w `PUSZCZA`, a parametry odcinków w `ODCINKI` (każdy parametr: łatwo, pełna trudność, maksimum). Tempo wzrostu trudności z dystansem: `PUSZCZA.trudnosc`.
+Lodowa Przełęcz: to samo w `PRZELECZ` i `ODCINKI_LODU`. Odległość, przy której pojawia się informacja o paliwie (wszystkie mapy): `INFO_O_PALIWIE`.
