@@ -87,6 +87,7 @@
     <button class="zloty" data-ekran="skrzynki">🎁 Skrzynki</button>
   </div>
   <div class="rzad">
+    <button id="btnMonety"></button>
     <button id="btnDzwiek"></button>
     <button id="btnReset" class="czerwony">Reset postępu</button>
   </div>
@@ -281,7 +282,7 @@ const KLUCZ = 'gorski-zryw-v1';
 function nowyZapis(){
   return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
            ulepszenia:{}, rekordy:{}, wyciszone:false, ostatniPoziom:'wzgorza',
-           czesci:{}, zestawy:{} };
+           czesci:{}, zestawy:{}, nielimitowane:true };
 }
 let zapis = wczytaj();
 function wczytaj(){
@@ -294,6 +295,12 @@ function wczytaj(){
 function zapisz(){ try{ localStorage.setItem(KLUCZ, JSON.stringify(zapis)); }catch(e){} }
 function ulep(auto, co){ return (zapis.ulepszenia[auto] && zapis.ulepszenia[auto][co]) || 0; }
 function cenaUlepszenia(u, lvl){ return Math.round(u.cena * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
+
+// ---------- monety ----------
+// przy włączonych nielimitowanych monetach zakupy nic nie kosztują, a stan konta się nie zmienia
+const stac = cena => zapis.nielimitowane || zapis.monety>=cena;
+function plac(cena){ if (!zapis.nielimitowane) zapis.monety-=cena; }
+const stanKonta = () => zapis.nielimitowane ? '∞' : zapis.monety;
 
 // ---------- części ----------
 const czescDef = id => CZESCI.find(c=>c.id===id);
@@ -320,8 +327,8 @@ function kosztCzesci(id){
 }
 function ulepszCzesc(id){
   const k=kosztCzesci(id), st=stanCzesci(id);
-  if (!k || st.karty<k.karty || zapis.monety<k.monety) return false;
-  zapis.monety-=k.monety; st.karty-=k.karty; st.lvl++;
+  if (!k || st.karty<k.karty || !stac(k.monety)) return false;
+  plac(k.monety); st.karty-=k.karty; st.lvl++;
   if (st.lvl>=MAKS_CZESC){ zapis.monety+=st.karty*MONETY_ZA_NADMIAR[czescDef(id).r]; st.karty=0; }
   zapisz(); return true;
 }
@@ -345,8 +352,8 @@ function losujSkrzynke(sk, los=Math.random){
 // pobiera monety, przyznaje karty i zapisuje — przed animacją
 function otworzSkrzynke(idSkrzynki){
   const sk=SKRZYNKI.find(x=>x.id===idSkrzynki);
-  if (zapis.monety<sk.cena) return null;
-  zapis.monety-=sk.cena;
+  if (!stac(sk.cena)) return null;
+  plac(sk.cena);
   const karty=losujSkrzynke(sk);
   for (const k of karty){
     const st=zapis.czesci[k.id];
@@ -861,7 +868,7 @@ function pokazWynik(){
     w('Dystans', Math.floor(G.dystans)+' m') + (G.nowyRekord?'<div style="color:#8ef08e;font-weight:800">NOWY REKORD!</div>':'') +
     w('Zebrane monety', G.monety) + w('Premie: dystans', G.premie.dystans) +
     w('Premie: salta', G.premie.salta) + w('Premie: długie loty', G.premie.lot) +
-    w('Razem','🪙 '+G.suma) + w('Masz teraz','🪙 '+zapis.monety);
+    w('Razem','🪙 '+G.suma) + w('Masz teraz','🪙 '+stanKonta());
   pokaz('wynik');
 }
 
@@ -1240,9 +1247,10 @@ function pokaz(nazwa){
   if (['menu','poziomy','garaz','skrzynki'].includes(nazwa)){ G=null; odswiez(); }
 }
 function odswiez(){
-  document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=zapis.monety);
+  document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=stanKonta());
   const t = zapis.wyciszone?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';
   $('btnDzwiek').textContent=t; $('btnDzwiek2').textContent=t;
+  $('btnMonety').textContent = zapis.nielimitowane?'∞ Monety bez limitu: wł.':'∞ Monety bez limitu: wył.';
   if (stan==='poziomy') listaPoziomow();
   if (stan==='garaz') garaz();
   if (stan==='skrzynki') listaSkrzynek();
@@ -1259,9 +1267,9 @@ function listaPoziomow(){
     d.dataset.id=p.id;
     d.appendChild(ma ? przycisk('Jedź ▶','glowny',()=>rozpocznij(p.id))
       : przycisk('🔒 Odblokuj 🪙 '+p.cena,'zloty',()=>{
-          if (zapis.monety<p.cena) return;
-          zapis.monety-=p.cena; zapis.poziomy.push(p.id); zapisz(); Dzwiek.premia(); odswiez();
-        }, zapis.monety<p.cena));
+          if (!stac(p.cena)) return;
+          plac(p.cena); zapis.poziomy.push(p.id); zapisz(); Dzwiek.premia(); odswiez();
+        }, !stac(p.cena)));
     L.appendChild(d);
     const c=d.querySelector('canvas').getContext('2d');
     const gr=c.createLinearGradient(0,0,0,168); gr.addColorStop(0,p.niebo[0]); gr.addColorStop(1,p.niebo[1]);
@@ -1283,9 +1291,9 @@ function garaz(){
     d.dataset.id=a.id;
     d.appendChild(ma ? przycisk(wybrane?'✔ Wybrane':'Wybierz', wybrane?'glowny':'',()=>{ zapis.wybraneAuto=a.id; zapisz(); odswiez(); })
       : przycisk('Kup 🪙 '+a.cena,'zloty',()=>{
-          if (zapis.monety<a.cena) return;
-          zapis.monety-=a.cena; zapis.auta.push(a.id); zapis.wybraneAuto=a.id; zapisz(); Dzwiek.premia(); odswiez();
-        }, zapis.monety<a.cena));
+          if (!stac(a.cena)) return;
+          plac(a.cena); zapis.auta.push(a.id); zapis.wybraneAuto=a.id; zapisz(); Dzwiek.premia(); odswiez();
+        }, !stac(a.cena)));
     L.appendChild(d);
     const c=d.querySelector('canvas').getContext('2d');
     c.fillStyle='#8ecae6'; c.fillRect(0,0,336,168); c.fillStyle='#4caf50'; c.fillRect(0,150,336,18);
@@ -1305,11 +1313,11 @@ function garaz(){
     const d=element('div','ulep',`<div class="opis"><b>${u.nazwa}</b> <span class="mala">${lvl}/${MAKS_POZIOM} • ${u.opis}</span><div class="pasek">${pasek}</div></div>`);
     d.dataset.id=u.id;
     d.appendChild(przycisk(maks?'MAKS':'🪙 '+cena,'zloty',()=>{
-      if (maks || zapis.monety<cena) return;
-      zapis.monety-=cena;
+      if (maks || !stac(cena)) return;
+      plac(cena);
       (zapis.ulepszenia[id] = zapis.ulepszenia[id]||{})[u.id]=lvl+1;
       zapisz(); Dzwiek.premia(); odswiez();
-    }, maks || zapis.monety<cena));
+    }, maks || !stac(cena)));
     U.appendChild(d);
   }
 }
@@ -1355,7 +1363,7 @@ function panelCzesci(){
       b1.dataset.akcja='zaloz'; r.appendChild(b1);
       if (!maks){
         const b2=przycisk('Ulepsz 🪙 '+koszt.monety,'zloty',()=>{ if(ulepszCzesc(c.id)){ Dzwiek.premia(); odswiez(); } },
-          st.karty<koszt.karty || zapis.monety<koszt.monety);
+          st.karty<koszt.karty || !stac(koszt.monety));
         b2.dataset.akcja='ulepsz'; r.appendChild(b2);
       }
       d.appendChild(r);
@@ -1398,7 +1406,7 @@ function listaSkrzynek(){
   for (const sk of SKRZYNKI){
     const d=element('div','karta',`<b>${sk.nazwa}</b><canvas width="440" height="340" style="width:120px;height:93px"></canvas><div>Karty: ${sk.karty}</div><div class="szanse">${opisSzans(sk)}</div>`);
     d.dataset.id=sk.id;
-    d.appendChild(przycisk('Otwórz 🪙 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), zapis.monety<sk.cena));
+    d.appendChild(przycisk('Otwórz 🪙 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), !stac(sk.cena)));
     L.appendChild(d);
     rysujSkrzynie(d.querySelector('canvas').getContext('2d'), sk.kolor, false);
   }
@@ -1453,6 +1461,7 @@ function rozpocznij(id){ Dzwiek.start(); start(id); akumulator=0; if(document.ac
 
 document.querySelectorAll('[data-ekran]').forEach(b=>b.onclick=()=>{ Dzwiek.start(); pokaz(b.dataset.ekran); });
 function przelaczDzwiek(){ Dzwiek.start(); zapis.wyciszone=!zapis.wyciszone; zapisz(); odswiez(); }
+$('btnMonety').onclick=()=>{ Dzwiek.start(); zapis.nielimitowane=!zapis.nielimitowane; zapisz(); odswiez(); };
 $('btnDzwiek').onclick=przelaczDzwiek; $('btnDzwiek2').onclick=przelaczDzwiek;
 $('btnReset').onclick=()=>{
   if (!confirm('Na pewno usunąć wszystkie monety, auta, ulepszenia i rekordy?')) return;
