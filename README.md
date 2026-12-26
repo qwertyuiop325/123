@@ -11,3 +11,5 @@ Skrzynki i części: ceny oraz szanse są w `SKRZYNKI`, siła części w `CZESCI
 
 Mroczna Puszcza: ogólna trudność, paliwo, punkty kontrolne i nagrody są w `PUSZCZA`, a parametry odcinków w `ODCINKI` (każdy parametr: łatwo, pełna trudność, maksimum). Tempo wzrostu trudności z dystansem: `PUSZCZA.trudnosc`.
 Lodowa Przełęcz: to samo w `PRZELECZ` i `ODCINKI_LODU`. Odległość, przy której pojawia się informacja o paliwie (wszystkie mapy): `INFO_O_PALIWIE`.
+
+Skuter śnieżny: wpis `skuter` w `AUTA`. Zachowanie na śniegu jest w polu `snieg`, na pozostałych mapach w `bezSniegu`, a płoza i gąsienica w `ploza`, `plozaPromien` i `gasienica`. Łączny limit premii kolców i opon zimowych: `MAKS_PREMIA_PRZYCZEPNOSCI`.
