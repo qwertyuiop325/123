@@ -213,35 +213,55 @@ const POZIOMY = [
     fale:[[36,3.2],[14,1.3],[7,0.2]], kratery:0, skocznie:1,
     niebo:['#1a0b12','#7a2a18'], tlo:['#4a2226','#2c171b'], grunt:'#2a2226', wierzch:'#55474a', styl:'wulkan' },
   { id:'puszcza', nazwa:'Mroczna Puszcza', cena:40000, g:9.8, tarcie:0.75, nachylenie:1,
-    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, wartoscMonety:15,
+    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true,
     niebo:['#0a1626','#24485a'], tlo:['#15303a','#0f232b'], grunt:'#3d2b20', wierzch:'#6fa352', styl:'puszcza' },
 ];
 
 // ---------------- MROCZNA PUSZCZA: TRUDNOŚĆ ----------------
 const PUSZCZA = {
-  latwoDo: 200,             // do tylu metrów łatwiejsze wersje odcinków
-  laczoneOd: 600,           // od tylu metrów odcinki połączone i rzadsze kanistry
-  trudnoscStart: [0.1, 0.6], // trudność na starcie i tuż przed końcem łatwej części (0 = łatwo, 1 = pełna)
-  przerwa: [12, 5],         // długość łagodnego fragmentu: zwykle, przy odcinkach połączonych
-  pierwszyKanister: 235,    // bez ulepszeń baku trudno tu dojechać
-  kanistry: [230, 270],     // odstęp kanistrów: zwykle, w części połączonej
-  spalanie: 1.3,            // błoto: większe zużycie paliwa na całej mapie
+  // TEMPO WZROSTU: [metry, trudność]; 0 = łatwa wersja, 1 = pełna trudność, 2 = maksimum.
+  // Między punktami trudność rośnie płynnie. Mniejsze metry = szybciej robi się ciężko.
+  trudnosc: [[0,0.1],[200,0.6],[600,1.2],[1000,1.55],[2000,1.9],[5000,2]],
+  // strefy zagrożenia: od ilu metrów, napis, wartość monety (liczba czaszek = numer strefy)
+  strefy: [
+    { od:0,    nazwa:'',                       moneta:15 },
+    { od:200,  nazwa:'Strefa trudna!',         moneta:15 },
+    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:25 },
+    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:40 },
+    { od:2000, nazwa:'KOSZMAR!',               moneta:60 },
+  ],
+  // poniżej: [łatwo, pełna trudność, maksimum]
+  przerwa: [12, 12, 5],           // łagodny fragment między przeszkodami
+  kombinacje: [0, 0.1, 0.55],     // szansa, że przeszkody następują prawie bez przerwy
+  ostrzezenie: [8, 10, 20],       // ile metrów przed znakiem pojawia się napis
+  kanistry: [230, 230, 265],      // odstęp kanistrów
+  pierwszyKanister: 235,          // bez ulepszeń baku trudno tu dojechać
+  spalanie: 1.3,                  // błoto: większe zużycie paliwa na całej mapie
+  podwojnaOd: 1000, podwojnaSzansa: 0.4,   // dwie przepaście z wysepką
   punktCo: 250, premiaPunktu: k => 250*k,
-  nagrody: { 500:'epicka', 1000:'legendarna' },   // jednorazowe darmowe skrzynki
+  nagrody: { 500:'epicka', 1000:'legendarna', 2000:'legendarna' },   // jednorazowe darmowe skrzynki
 };
-// wartości [łatwa wersja, pełna trudność]; usunięcie wpisu wyłącza odcinek
+// wartości [łatwa wersja, pełna trudność, maksimum]; usunięcie wpisu wyłącza odcinek
 const ODCINKI = {
-  sciana:  { nazwa:'Stroma ściana',    stromizna:[0.55,0.9], wysokosc:[5,12],  rozbieg:[14,14] },
-  schody:  { nazwa:'Schody z korzeni', stopnie:[4,8],        prog:[0.24,0.42] },
-  pnie:    { nazwa:'Zwalone pnie',     ile:[2,4],            promien:[0.35,0.55], odstep:[8,5.5], wystaje:[0.6,0.8] },
-  przepasc:{ nazwa:'Przepaść',         szerokosc:[4,7.5],  spadek:[0.6,1.1], rozbieg:[22,18], znak:true },
-  most:    { nazwa:'Chwiejny most',    dlugosc:[10,18],      ugiecie:[0.35,0.65], zapas:[2.5,1.6], tempo:[3,4.5], znak:true },
-  bagno:   { nazwa:'Bagno',            dlugosc:[12,24],      opor:[0.7,1.1],   spalanie:[1.5,2.2] },
-  tarka:   { nazwa:'Tarka',            dlugosc:[14,26],      garb:[0.16,0.3] },
-  wawoz:   { nazwa:'Głęboki wąwóz',    glebokosc:[4,8.5],    zjazd:[0.65,1.0], podjazd:[0.55,0.88] },
-  tunel:   { nazwa:'Niski tunel',      dlugosc:[9,18],       luz:[1.4,0.8],    garb:[0.3,0.8], znak:true },
-  klody:   { nazwa:'Toczące się kłody',ile:[1,3],            promien:[0.35,0.5], stromizna:[0.22,0.32], znak:true },
+  sciana:  { nazwa:'Stroma ściana',    stromizna:[0.55,0.9,1.3], wysokosc:[5,12,24], rozbieg:[14,14,9] },
+  schody:  { nazwa:'Schody z korzeni', stopnie:[4,8,14], prog:[0.24,0.42,0.75], stopien:[2.5,2.5,1.5] },
+  pnie:    { nazwa:'Zwalone pnie',     ile:[2,4,7], promien:[0.35,0.55,0.68], odstep:[8,5.5,4], wystaje:[0.6,0.8,0.82] },
+  przepasc:{ nazwa:'Przepaść',         szerokosc:[4,7.5,14], spadek:[0.6,1.1,1.5], rozbieg:[22,18,13], znak:true },
+  most:    { nazwa:'Chwiejny most',    dlugosc:[10,18,36], ugiecie:[0.35,0.65,1.2], zapas:[2.5,1.6,1], tempo:[3,4.5,8.5], znak:true },
+  bagno:   { nazwa:'Bagno',            dlugosc:[12,24,46], opor:[0.7,1.1,1.9], spalanie:[1.5,2.2,2.8] },
+  tarka:   { nazwa:'Tarka',            dlugosc:[14,26,42], garb:[0.16,0.3,0.47] },
+  wawoz:   { nazwa:'Głęboki wąwóz',    glebokosc:[4,8.5,17], zjazd:[0.65,1.0,1.35], podjazd:[0.55,0.88,1.12] },
+  tunel:   { nazwa:'Niski tunel',      dlugosc:[9,18,36], luz:[1.4,0.8,0.45], garb:[0.3,0.8,1.1], srodek:[0.12,0.12,0.26], znak:true },
+  klody:   { nazwa:'Toczące się kłody',ile:[1,3,7], promien:[0.35,0.5,1.0], stromizna:[0.22,0.32,0.4], masa:[0.3,0.3,0.6], predkosc:[8,8,12], odstep:[7,7,4], znak:true },
 };
+function trudnoscPuszczy(x){
+  const t=PUSZCZA.trudnosc; if (x<=t[0][0]) return t[0][1];
+  for (let i=1;i<t.length;i++) if (x<t[i][0]) return t[i-1][1]+(t[i][1]-t[i-1][1])*(x-t[i-1][0])/(t[i][0]-t[i-1][0]);
+  return t[t.length-1][1];
+}
+// wartość z trójki [łatwo, pełna, maksimum] dla trudności 0–2
+function wartoscTrudnosci(o, k){ return k<=1 ? o[0]+(o[1]-o[0])*k : o[1]+(o[2]-o[1])*Math.min(1,k-1); }
+function strefaPuszczy(x){ let n=0; PUSZCZA.strefy.forEach((q,i)=>{ if (x>=q.od) n=i; }); return n; }
 
 // ---------------- CZĘŚCI I SKRZYNKI ----------------
 const RZADKOSCI = {
@@ -532,18 +552,17 @@ class TerenPuszczy extends Teren{
     const d={x0, x1:this.x, brzeg:Math.min(y0,y1), dno}; this.doly.push(d); return d;
   }
   nastepny(){
-    const x=this.x, P=PUSZCZA, laczone=x>P.laczoneOd;
-    const k = x<P.latwoDo ? P.trudnoscStart[0]+(P.trudnoscStart[1]-P.trudnoscStart[0])*x/P.latwoDo : 1;
-    // łagodna przerwa; przy odcinkach połączonych co druga jest krótka
-    const krotka = laczone && this.licznik%2===1;
-    this.zbocze(P.przerwa[krotka?1:0], Math.max(-0.15,Math.min(0.1,-this.y*0.01)) + (this.r()-0.5)*0.1);
+    const x=this.x, P=PUSZCZA, k=trudnoscPuszczy(x);
+    const kombinacja = k>1 && this.poprzedni && this.r()<wartoscTrudnosci(P.kombinacje,k);
+    this.zbocze(kombinacja?2:wartoscTrudnosci(P.przerwa,k), Math.max(-0.15,Math.min(0.1,-this.y*0.01)) + (this.r()-0.5)*0.1);
     this.zbocze(1.5,0);
     const lista=Object.keys(ODCINKI);
     let wybor=lista.filter(o=>o!==this.poprzedni); if (!wybor.length) wybor=lista;
     const id=wybor[Math.floor(this.r()*wybor.length)], o=ODCINKI[id];
-    const w = n => o[n][0]+(o[n][1]-o[n][0])*k;
+    const w = n => wartoscTrudnosci(o[n],k);
     const x0=this.x;
-    if (o.znak) this.znaki.push({x:x0-2, id, nazwa:o.nazwa});
+    if (o.znak) this.znaki.push({x:x0-2, id, nazwa:o.nazwa, zapas:wartoscTrudnosci(P.ostrzezenie,k)});
+    if (this.poprzedni==='bagno' && id==='przepasc') this.zbocze(7,0);   // zapas na rozpęd po bagnie
     this[id](w,k);
     this.sekcje.push({id, x0, x1:this.x}); this.poprzedni=id; this.licznik++;
   }
@@ -553,9 +572,9 @@ class TerenPuszczy extends Teren{
     this.zbocze(w('rozbieg'),0); this.zbocze(H/t,t); this.zbocze(6,0); this.zbocze(H*0.6/0.35,-0.35); this.zbocze(3,0);
   }
   schody(w){
-    const n=Math.round(w('stopnie')), p=w('prog');
+    const n=Math.round(w('stopnie')), p=w('prog'), st=w('stopien');
     this.zbocze(4,0);
-    for (let i=0;i<n;i++){ this.wstaw(0.5,()=>p); this.wstaw(2.5,()=>0); }
+    for (let i=0;i<n;i++){ this.wstaw(0.5,()=>p); this.wstaw(st,()=>0); }
     this.zbocze(3,0); this.zbocze(n*p/0.25,-0.25); this.zbocze(2,0);
   }
   pnie(w){
@@ -573,6 +592,10 @@ class TerenPuszczy extends Teren{
     const x0=this.x, y0=this.y, sz=Math.round(w('szerokosc')/KROK)*KROK;
     this.dol(sz, w('spadek'));
     for (let i=0;i<4;i++){ const t=(i+0.5)/4; this.moneta(x0+sz*t, y0+1.6+Math.sin(t*Math.PI)*0.9); }
+    if (x0>=PUSZCZA.podwojnaOd && this.r()<PUSZCZA.podwojnaSzansa){       // wysepka i druga przepaść
+      this.zbocze(8,0); this.zbocze(3,0.2,0.07); const x2=this.x, y2=this.y, s2=Math.round(sz*0.35/KROK)*KROK;
+      this.dol(s2,1); this.moneta(x2+s2/2,y2+1.6); this.moneta(x2+s2/2+1,y2+1.6);
+    }
     this.zbocze(9,-0.12); this.zbocze(4,0);
   }
   most(w){
@@ -600,10 +623,10 @@ class TerenPuszczy extends Teren{
     this.zbocze(5,0); this.zbocze(H/z,-z); this.zbocze(5,0); this.zbocze(H/p,p); this.zbocze(4,0);
   }
   tunel(w){
-    const g=w('garb'), dl=w('dlugosc');
+    const g=w('garb'), dl=w('dlugosc'), sr=w('srodek');
     this.zbocze(4,0); this.wstaw(6, x=>g*(1-Math.cos(x/6*Math.PI*2))/2); this.zbocze(5,0);
-    const x0=this.x, y=this.y+this.wysAuta+w('luz')+0.35;
-    this.wstaw(Math.round(dl/6)*6, x=>0.12*(1-Math.cos(x/6*Math.PI*2)));
+    const x0=this.x, y=this.y+this.wysAuta+w('luz')+0.35+2*(sr-0.12);
+    this.wstaw(Math.round(dl/6)*6, x=>sr*(1-Math.cos(x/6*Math.PI*2)));
     this.belki.push({ax:x0,ay:y,bx:this.x,by:y+0.3,r:0.35,typ:'konar'});
     for (let i=0;i<4;i++) this.moneta(x0+2+i*1.6, y+1.5);
     this.zbocze(4,0);
@@ -614,7 +637,7 @@ class TerenPuszczy extends Teren{
     for (let i=0;i<n;i++){
       const r=w('promien'), x=this.x-3.2;
       // kolejne kłody ruszają, gdy auto jest wyżej; ostatnia zawsze z zapasem miejsca
-      this.tocz.push({x,y:this.y+r+0.02,r,vx:0,vy:0,obrot:0,masa:0.3,czas:0,styk:0,aktywna:false,zniszczona:false,start:x0-6+i*7});
+      this.tocz.push({x,y:this.y+r+0.02,r,vx:0,vy:0,obrot:0,masa:w('masa'),vmax:w('predkosc'),czas:0,styk:0,aktywna:false,zniszczona:false,start:x0-6+i*w('odstep')});
     }
     this.zbocze(6,0); this.zbocze(26*t*0.5/0.3,-0.3); this.zbocze(2,0);
   }
@@ -630,6 +653,12 @@ class TerenPuszczy extends Teren{
       break;
     }
     return x;
+  }
+  // płaski początek najbliższej przeszkody: tam auto nie jest w locie
+  miejsceKanistra(x){
+    this.generuj(x+90);
+    let naj=null; for (const q of this.sekcje) if (!naj || Math.abs(q.x0+2-x)<Math.abs(naj-x)) naj=q.x0+2;
+    return naj;
   }
   wysZnaku(x){ const d=this.wDole(x); return d?d.brzeg:this.wys(x); }
   hRys(i){ for (const m of this.mosty) if (i>m.i0 && i<m.i1) return m.dno; return this.h[i]; }
@@ -668,7 +697,7 @@ class TerenPuszczy extends Teren{
     }
     for (const k of this.tocz){
       if (k.zniszczona) continue;
-      if (!k.aktywna){ if (A.x>k.start) { k.aktywna=true; k.vx=-1; Dzwiek.trzask(); } else continue; }
+      if (!k.aktywna){ if (A.x>k.start) { k.aktywna=true; k.vx=-k.vmax/8; Dzwiek.trzask(); } else continue; }
       k.czas+=DT; k.vy-=g*DT;
       k.x+=k.vx*DT; k.y+=k.vy*DT;
       const q=super.kontakt(k.x,k.y,k.r+0.6);
@@ -676,7 +705,7 @@ class TerenPuszczy extends Teren{
         k.x+=q.nx*(k.r-q.d); k.y+=q.ny*(k.r-q.d);
         const vn=k.vx*q.nx+k.vy*q.ny; if (vn<0){ k.vx-=q.nx*vn; k.vy-=q.ny*vn; }
       }
-      const v=Math.hypot(k.vx,k.vy); if (v>8){ k.vx*=8/v; k.vy*=8/v; }
+      const v=Math.hypot(k.vx,k.vy); if (v>k.vmax){ k.vx*=k.vmax/v; k.vy*=k.vmax/v; }
       k.obrot-=k.vx/k.r*DT;
       if (k.czas>9 || k.styk>0.7 || this.wDole(k.x)){ k.zniszczona=true; k.aktywna=false; Dzwiek.trzask();
         if (G) for (let i=0;i<10;i++) G.czastki.push({x:k.x,y:k.y,vx:(Math.random()-0.5)*6,vy:Math.random()*4,z:0.8}); }
@@ -718,6 +747,7 @@ const Dzwiek = {
   kanister(){ this.ton(300,0.3,'triangle',0.15,900); },
   premia(){ this.ton(520,0.12,'square',0.06); setTimeout(()=>this.ton(780,0.2,'square',0.06),110); },
   wypadek(){ this.ton(180,0.6,'sawtooth',0.2,30); },
+  strefa(){ this.ton(90,0.9,'sawtooth',0.14,45); setTimeout(()=>this.ton(70,0.9,'square',0.08,35),250); },
   trzask(){ this.ton(130+Math.random()*50,0.12,'sawtooth',0.09,50); },
   skok(){ this.ton(220,0.2,'sine',0.18,700); },
   ratunek(){ this.ton(150,0.15,'square',0.12); setTimeout(()=>this.ton(600,0.25,'triangle',0.12),120); },
@@ -770,7 +800,7 @@ function start(idPoziomu, seed){
     odnowienie:0, energia: cz.odrzut?cz.odrzut.czas:0, odrzutDziala:false, turbo:0,
     opary: cz.opary?cz.opary.czas:0, boost:{czas:0, moc:0, nazwa:''}, dopalony:false, jedno:0, lotKol:0,
     poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
-    paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0, punkty:0}, punkt:1, skrzynie:[], dystans:0,
+    paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0, punkty:0}, punkt:1, skrzynie:[], strefa:0, dystans:0,
     przedmioty:[], nastMoneta:25, nastKanister:110, prog:100,
     czasLotu:0, obrotLot:0, saltaLot:0, stoi:0, bezPaliwa:0, koniec:null, poKoncu:0,
     teksty:[], czastki:[], kam:{x:4,y:0}, rekord: zapis.rekordy[idPoziomu]||0, los:losowy((seed||1)+7) };
@@ -792,7 +822,9 @@ function puszczaLogika(){
       napis('Darmowa skrzynka: '+nazwa+'!','#ffb020');
     }
   }
-  for (const z of T.znaki) if (!z.pokazany && G.auto.x>z.x-8){ z.pokazany=true; napis('⚠ '+z.nazwa,'#ff9f6e'); }
+  const st=strefaPuszczy(G.dystans);
+  if (st>G.strefa){ G.strefa=st; napis('💀 '+P.strefy[st].nazwa,'#ff5a4a'); Dzwiek.strefa(); }
+  for (const z of T.znaki) if (!z.pokazany && G.auto.x>z.x-z.zapas){ z.pokazany=true; napis('⚠ '+z.nazwa,'#ff9f6e'); }
 }
 function przedmiotyPuszczy(){
   const T=G.teren, r=G.los, P=PUSZCZA, ax=G.auto.x;
@@ -805,12 +837,13 @@ function przedmiotyPuszczy(){
     }
     G.nastMoneta+=n*1.6+22+r()*20;
   }
-  while (G.nastKanister < ax+45){
-    const x=T.bezpieczneX(G.nastKanister);
+  while (G.nastKanister < ax+75){
+    const x=T.miejsceKanistra(G.nastKanister);
     G.przedmioty.push({typ:'k',x,y:T.wys(x)+1.0});
-    G.nastKanister+=P.kanistry[x>P.laczoneOd?1:0];
+    G.nastKanister+=wartoscTrudnosci(P.kanistry,trudnoscPuszczy(x));
   }
   if (T.nowe.length){ G.przedmioty.push(...T.nowe); T.nowe=[]; }
+  for (const q of G.przedmioty) if (q.typ==='m' && !q.w) q.w=P.strefy[strefaPuszczy(q.x-4)].moneta;
   G.przedmioty=G.przedmioty.filter(q=>q.x>ax-40);
 }
 
@@ -1061,7 +1094,7 @@ function logika(naZiemi, dotyk, gaz){
     }
     if (!strefy.some(([x,y,r])=>(q.x-x)**2+(q.y-y)**2 < r*r)) continue;
     q.zebrany=true;
-    if (q.typ==='m'){ G.monety+=G.poziom.wartoscMonety||WARTOSC_MONETY; Dzwiek.moneta(); }
+    if (q.typ==='m'){ G.monety+=q.w||WARTOSC_MONETY; Dzwiek.moneta(); }
     else {
       G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis('Zatankowano!','#8ef08e');
       if (G.cz.opary) G.opary=G.cz.opary.czas;
@@ -1159,13 +1192,16 @@ window.addEventListener('resize', rozmiar); rozmiar();
 
 function prostokat(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
 
+// 0 na początku mapy, 1 przy maksymalnej trudności
+function mrokPuszczy(x){ return G ? Math.max(0,Math.min(1,(trudnoscPuszczy(x)-0.6)/1.3)) : 0; }
 function tloPuszczy(kx, ky){
   const t=performance.now()/1000, los=i=>Math.abs(szum(i*3.7,11));
+  const mrok=mrokPuszczy(kx), mix=(a,b)=>Math.round(a+(b-a)*mrok);
   const mx=W*0.66, my=H*0.24, mr=H*0.12;
   const g=ctx.createRadialGradient(mx,my,mr*0.5,mx,my,H*0.6);
-  g.addColorStop(0,'rgba(205,230,235,.55)'); g.addColorStop(1,'rgba(120,170,190,0)');
+  g.addColorStop(0,`rgba(${mix(205,255)},${mix(230,70)},${mix(235,45)},.55)`); g.addColorStop(1,`rgba(${mix(120,150)},${mix(170,30)},${mix(190,30)},0)`);
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#e6f0e4'; ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.fill();
+  ctx.fillStyle=`rgb(${mix(230,226)},${mix(240,66)},${mix(228,44)})`; ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.fill();
   ctx.fillStyle='rgba(150,170,165,.45)'; ctx.beginPath(); ctx.arc(mx-mr*0.3,my-mr*0.2,mr*0.2,0,7); ctx.arc(mx+mr*0.35,my+mr*0.3,mr*0.27,0,7); ctx.fill();
   // [paralaksa, odstęp, grubość, kolor]
   [[0.06,95,16,'#1c3b46'],[0.16,170,34,'#132c36'],[0.32,300,62,'#0b1c24']].forEach(([par,od,gr,kolor],w)=>{
@@ -1177,14 +1213,15 @@ function tloPuszczy(kx, ky){
       ctx.strokeStyle=kolor; ctx.lineWidth=b*0.24; ctx.lineCap='round'; ctx.beginPath();
       const y1=H*(0.12+los(i*2.1)*0.25);
       ctx.moveTo(x,y1+b); ctx.quadraticCurveTo(x+b*1.4,y1+b*0.6,x+b*2.2,y1-b*0.5); ctx.moveTo(x,y1+b*2.5); ctx.quadraticCurveTo(x-b*1.2,y1+b*2,x-b*1.9,y1+b); ctx.stroke();
-      if (w>0 && i%3===0 && Math.sin(t*0.9+i*2)>-0.5){       // oczy w ciemności
+      if (w>0 && (Math.abs(i)*0.618)%1 < 0.3+0.65*mrok && Math.sin(t*0.9+i*2)>-0.5){       // oczy w ciemności
         const ex=x+b*1.6, ey=H*(0.38+los(i)*0.15), e=w+1.5;
-        ctx.fillStyle='#ffe14d'; ctx.beginPath(); ctx.ellipse(ex-e*2,ey,e*1.3,e,0,0,7); ctx.ellipse(ex+e*2,ey,e*1.3,e,0,0,7); ctx.fill();
+        ctx.fillStyle=`rgb(255,${mix(225,70)},${mix(77,40)})`; ctx.beginPath(); ctx.ellipse(ex-e*2,ey,e*1.3,e,0,0,7); ctx.ellipse(ex+e*2,ey,e*1.3,e,0,0,7); ctx.fill();
         ctx.fillStyle='#111'; ctx.fillRect(ex-e*2-0.6,ey-e,1.4,e*2); ctx.fillRect(ex+e*2-0.6,ey-e,1.4,e*2);
       }
     }
     const m=ctx.createLinearGradient(0,H*0.4,0,H*0.85);       // mgła między warstwami
-    m.addColorStop(0,'rgba(120,165,170,0)'); m.addColorStop(1,'rgba(120,165,170,.22)');
+    const mg=`${mix(120,105)},${mix(165,95)},${mix(170,105)}`;
+    m.addColorStop(0,`rgba(${mg},0)`); m.addColorStop(1,`rgba(${mg},${(0.22+0.2*mrok).toFixed(3)})`);
     ctx.fillStyle=m; ctx.fillRect(0,H*0.4,W,H*0.6);
   });
 }
@@ -1261,7 +1298,7 @@ function rysujKlode(x,y,r,obrot){
 // ciemność na brzegach, światło wokół auta i świetliki
 function nocPuszczy(ax, ay, kat, t){
   const g=ctx.createRadialGradient(ax+W*0.12,ay,Math.min(W,H)*0.55,ax+W*0.12,ay,W*0.85);
-  g.addColorStop(0,'rgba(2,8,14,0)'); g.addColorStop(1,'rgba(2,8,14,.5)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  g.addColorStop(0,'rgba(2,8,14,0)'); g.addColorStop(1,`rgba(2,8,14,${(0.5+0.25*mrokPuszczy(G.kam.x)).toFixed(3)})`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   ctx.save(); ctx.translate(ax,ay); ctx.rotate(-kat); const sw=ctx.createLinearGradient(S*1.6,0,S*11,0);
   sw.addColorStop(0,'rgba(255,244,190,.32)'); sw.addColorStop(1,'rgba(255,244,190,0)');
   ctx.fillStyle=sw; ctx.beginPath(); ctx.moveTo(S*1.6,S*0.05); ctx.lineTo(S*11,-S*2); ctx.lineTo(S*11,S*2.6); ctx.lineTo(S*1.6,S*0.2); ctx.fill(); ctx.restore();
@@ -1541,7 +1578,7 @@ function rysuj(dt){
     const x=X(q.x), y=Y(q.y);
     if (q.typ==='m'){
       const sz=Math.abs(Math.cos(t*3+q.x))*0.8+0.2;
-      ctx.fillStyle='#ffca28'; ctx.strokeStyle='#a86c00'; ctx.lineWidth=S*0.07;
+      ctx.fillStyle=q.w>=60?'#c77dff':q.w>=40?'#ff6b4a':q.w>=25?'#ff9f2e':'#ffca28'; ctx.strokeStyle='#a86c00'; ctx.lineWidth=S*0.07;
       ctx.beginPath(); ctx.ellipse(x,y,S*0.34*sz,S*0.34,0,0,7); ctx.fill(); ctx.stroke();
     } else {
       ctx.fillStyle='#d62828'; prostokat(ctx,x-S*0.38,y-S*0.45,S*0.76,S*0.95,S*0.12); ctx.fill();
@@ -1578,6 +1615,11 @@ function rysuj(dt){
   hud(dt);
 }
 
+function czaszka(x,y,r,kolor){
+  ctx.fillStyle=kolor; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.fillRect(x-r*0.55,y+r*0.6,r*1.1,r*0.7);
+  ctx.fillStyle='#14161c'; ctx.beginPath(); ctx.arc(x-r*0.4,y,r*0.27,0,7); ctx.arc(x+r*0.4,y,r*0.27,0,7); ctx.fill();
+  ctx.fillRect(x-r*0.22,y+r*0.85,r*0.1,r*0.45); ctx.fillRect(x+r*0.12,y+r*0.85,r*0.1,r*0.45);
+}
 function hud(dt){
   const u=Math.max(12,Math.min(20,H/26));
   ctx.textAlign='left'; ctx.textBaseline='alphabetic';
@@ -1599,6 +1641,12 @@ function hud(dt){
     const y=H*0.22+i*u*1.8; ctx.strokeText(t.t,W/2,y); ctx.fillStyle=t.kolor; ctx.fillText(t.t,W/2,y);
   });
   ctx.globalAlpha=1; G.teksty=G.teksty.filter(t=>t.czas>0);
+  if (G.poziom.odcinki){
+    const n=strefaPuszczy(G.dystans)+1, il=PUSZCZA.strefy.length, w=u*1.5, x0=W/2-il*w/2;
+    ctx.fillStyle='rgba(0,0,0,.45)'; prostokat(ctx,x0-6,8,il*w+12,u*1.9,9); ctx.fill();
+    for (let i=0;i<il;i++) czaszka(x0+w*(i+0.5),8+u*0.85,u*0.55,i<n?(n>=4?'#ff5a4a':'#ffd9a0'):'rgba(255,255,255,.2)');
+    ctx.textAlign='center'; ctx.font=`bold ${u*1.4}px system-ui`;
+  }
   // założone części i ich stan
   const lista=Object.keys(G.cz);
   lista.forEach((id,i)=>{
