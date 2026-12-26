@@ -400,7 +400,7 @@ const ODCINKI_HUTY = {
   schody:   { nazwa:'Stalowe schody',     stopnie:[4,9,15], prog:[0.24,0.44,0.75], stopien:[2.5,2.4,1.5] },
 };
 const ORBITA = {
-  trudnosc: [[0,0.35],[200,1.1],[600,1.6],[1000,1.9],[2000,2],[5000,2]],
+  trudnosc: [[0,0.45],[200,1.35],[600,1.8],[1000,2],[5000,2]],
   strefy: [
     { od:0,    nazwa:'',                       moneta:60 },
     { od:200,  nazwa:'Strefa trudna!',         moneta:60 },
@@ -409,19 +409,20 @@ const ORBITA = {
     { od:2000, nazwa:'HORYZONT ZDARZEŃ!',      moneta:180 },
   ],
   przerwa:[12,8,4], kombinacje:[0,0.3,0.7], ostrzezenie:[10,13,20],
-  kanistry:[220,220,240], pierwszyKanister:240, spalanie:1.5,
+  kanistry:[220,220,240], pierwszyKanister:240, spalanie:1.65,
   podwojnaOd:800, podwojnaSzansa:0.4,
   punktCo:250, premiaPunktu:k=>800*k, nagrody:{ 500:'legendarna', 1000:'legendarna', 2000:'legendarna' },
 };
 const ODCINKI_ORBITY = {
-  grawitacja:{ nazwa:'Pola grawitacyjne', ile:[1,2,4], dlugosc:[12,15,20], lekka:[0.6,0.45,0.3], ciezka:[1.4,1.8,2.4], fala:[0.35,0.75,1.1], znak:true },
+  // waga: ile razy częściej losuje się ten odcinek niż pozostałe
+  grawitacja:{ nazwa:'Zmienna grawitacja', ile:[2,3,5], dlugosc:[12,15,20], lekka:[0.6,0.45,0.3], ciezka:[1.4,1.8,2.4], fala:[0.35,0.75,1.1], znak:true, waga:2 },
+  wgore:    { nazwa:'Grawitacja w górę', dlugosc:[22,36,62], wysokosc:[2.6,3.6,4.6], predkosc:[8,9.5,11], kolysanie:[0,0.5,1.1], obracanie:[0.3,1.3,2.4], ladowanie:[1,1.6,2.3], otchlan:[0,14,40], znak:true, waga:2 },
+  wdol:     { nazwa:'Grawitacja w dół',  dlugosc:[20,40,70], ciezka:[1.5,2,2.6], fala:[0.25,0.55,0.8], znak:true, waga:2 },
   meteory:  { nazwa:'Deszcz meteorów',   ile:[3,6,13], odstep:[7,5,3.6], promien:[0.35,0.5,0.8], drzenie:[1.1,0.85,0.65], znak:true },
-  lasery:   { nazwa:'Bramki laserowe',   ile:[1,3,7], odstep:[14,13,12], okres:[4.8,4.2,3.6], czynne:[1.1,1.3,1.35], szer:[0.3,0.3,0.3], znak:true },
   wyrzutnia:{ nazwa:'Wyrzutnia',         szerokosc:[10,18,34], znak:true },
   plyty:    { nazwa:'Rozpadające się płyty', dlugosc:[12,22,42], ugiecie:[0.15,0.25,0.4], zapas:[2.2,1.3,0.8], tempo:[3.4,5.2,9.5], znak:true },
   dziura:   { nazwa:'Mała czarna dziura', sila:[1.7,3.5,5.1], znak:true },
   wahadlo:  { nazwa:'Dryfująca sonda',   ile:[1,2,3], odstep:[21,21,21], okres:[9.6,9.2,8.6], promien:[0.65,0.85,1.2], znak:true },
-  prasy:    { nazwa:'Śluzy',             ile:[1,3,6], odstep:[14,13,12], okres:[5.2,4.7,4.1], znak:true },
   winda:    { nazwa:'Platformy dokujące', ile:[1,2,3], wychylenie:[0.9,1.7,2.7], okres:[7.2,6.6,6], znak:true },
   tloki:    { nazwa:'Falujący pokład',   dlugosc:[14,28,45], garb:[0.16,0.32,0.44], predkosc:[1.4,2.8,4.2] },
 };
@@ -737,7 +738,7 @@ class TerenOdcinkow extends Teren{
     const kombinacja = k>1 && this.poprzedni && this.r()<wartoscTrudnosci(P.kombinacje,k);
     this.zbocze(kombinacja?2:wartoscTrudnosci(P.przerwa,k), Math.max(-0.15,Math.min(0.1,-this.y*0.01)) + (this.r()-0.5)*0.1);
     this.zbocze(1.5,0);
-    const lista=Object.keys(O);
+    const lista=Object.keys(O).flatMap(o=>Array(O[o].waga||1).fill(o));
     let wybor=lista.filter(o=>o!==this.poprzedni); if (!wybor.length) wybor=lista;
     const id=wybor[Math.floor(this.r()*wybor.length)], o=O[id];
     const w = n => wartoscTrudnosci(o[n],k);
@@ -903,7 +904,23 @@ class TerenOdcinkow extends Teren{
     this.zbocze(4,0);
   }
   meteory(w){ this.sople(w,'meteor',11); }
-  lasery(w){ this.ogien(w); }
+  // pole ciągnie w górę: auto szybuje nad drogą, a gazem i hamulcem trzeba trzymać je równo
+  wgore(w){
+    this.zbocze(6,0); const x0=this.x, y=this.y, ot=Math.round(w('otchlan'));
+    const reszta=Math.max(26,w('dlugosc')-ot); this.zbocze(reszta/2,0);
+    if (ot>3) this.dol(ot,0);
+    this.zbocze(reszta/2,0);
+    this.pola.push({x0,x1:this.x,mn:1,y,gora:w('wysokosc'),v:w('predkosc'),kol:w('kolysanie'),obr:w('obracanie')});
+    for (let x=x0+9;x<this.x-6;x+=2.4) this.moneta(x,y+w('wysokosc')+0.3);
+    const x2=this.x; this.zbocze(14,0); this.pola.push({x0:x2,x1:this.x,mn:w('ladowanie')});       // lądowanie w ciężkim polu
+    this.zbocze(6,0);
+  }
+  // długie pole, które cały czas dociska auto do pofalowanej drogi
+  wdol(w){
+    this.zbocze(5,0); const x0=this.x, a=w('fala');
+    this.wstaw(Math.round(w('dlugosc')/10)*10, x=>a*(1-Math.cos(x/10*Math.PI*2)));
+    this.pola.push({x0,x1:this.x,mn:w('ciezka')}); this.zbocze(6,0);
+  }
   plyty(w){ this.most(w); }
   osuwisko(w){ this.sople(w,'glaz',5.2); }
   glazy(w){ this.klody(w); }
@@ -965,7 +982,8 @@ class TerenOdcinkow extends Teren{
   wahadloKat(q,t){                             // elektromagnes trzyma kulę w górze, potem ją puszcza
     const s=Math.sin((t+q.faza)/q.okres*Math.PI*2)*2.2; return 1.25*Math.sin(Math.max(-1,Math.min(1,s))*Math.PI/2); }
   windaWys(q,t){ const s=Math.sin((t+q.faza)/q.okres*Math.PI*2); return Math.sign(s)*q.amp*Math.max(0,(Math.abs(s)-0.5)/0.5); }
-  grawitacjaW(x){ for (const q of this.pola) if (x>q.x0 && x<q.x1) return q.mn; return 1; }
+  poleW(x){ return this.pola.find(q=>x>q.x0 && x<q.x1)||null; }
+  grawitacjaW(x){ const q=this.poleW(x); return q?q.mn:1; }
   tasmaW(x){ for (const q of this.tasmy) if (x>q.x0 && x<q.x1) return q.v; return 0; }
   // dodatkowe przyspieszenie auta: gejzery i czarna dziura
   sily(A){
@@ -975,13 +993,19 @@ class TerenOdcinkow extends Teren{
       const dx=q.x-A.x, dy=q.y-A.y, d=Math.hypot(dx,dy); if (d>q.r) continue;
       const f=q.sila*Math.min(1,(1-d/q.r)*2); ax+=dx/d*f; ay+=dy/d*f; jest=true;
     }
+    const q=this.poleW(A.x);
+    if (q && q.gora){                            // unoszenie na wysokość pola i lekki ciąg do przodu
+      const cel=q.y+q.gora+q.kol*Math.sin(this.czas*1.3);
+      ay+=this.g+Math.max(-6,Math.min(6,(cel-A.y)*3-A.vy*2.5)); ax+=Math.max(-2,Math.min(4,(q.v-A.vx)*1.2)); jest=true;
+      A.w+=q.obr*Math.sin(this.czas*2.1)*DT;       // pole buja autem
+    }
     return jest?[ax,ay]:null;
   }
   // powód wypadku w maszynie albo null
   zagrozenie(A, p){
     const pol=p.rozstaw/2;
-    for (const q of this.ognie) if (Math.abs(A.x-q.x)<q.szer/2+pol+0.15 && this.ogienStan(q,this.czas)===2) return this.p.styl==='orbita'?'Laser przeciął auto Kuby Korby!':'Kubę Korbę zalała surówka!';
-    for (const q of this.tlocz) if (Math.abs(A.x-q.x)<q.r+pol-0.1){ const st=this.prasaStan(q,this.czas); if (st.faza===2 && q.y+st.h<A.y+0.9) return this.p.styl==='orbita'?'Śluza zatrzasnęła się na aucie!':'Prasa zgniotła auto Kuby Korby!'; }
+    for (const q of this.ognie) if (Math.abs(A.x-q.x)<q.szer/2+pol+0.15 && this.ogienStan(q,this.czas)===2) return 'Kubę Korbę zalała surówka!';
+    for (const q of this.tlocz) if (Math.abs(A.x-q.x)<q.r+pol-0.1){ const st=this.prasaStan(q,this.czas); if (st.faza===2 && q.y+st.h<A.y+0.9) return 'Prasa zgniotła auto Kuby Korby!'; }
     for (const q of this.piachy) if (A.x>q.x0 && A.x<q.x1 && this.wys(A.x)<q.y-q.limit) return 'Kubę Korbę wciągnęły ruchome piaski!';
     for (const q of this.dziury) if (Math.hypot(q.x-A.x,q.y-A.y)<2.2) return 'Czarna dziura połknęła Kubę Korbę!';
     return null;
@@ -1245,8 +1269,8 @@ function logikaTrasy(){
   }
   const st=strefaTrasy(P,G.dystans);
   if (st>G.strefa){ G.strefa=st; napis('💀 '+P.strefy[st].nazwa,'#ff5a4a'); Dzwiek.strefa(); }
-  const gm=T.grawitacjaW(G.auto.x);
-  if (gm!==(G.pole||1)){ G.pole=gm; if (gm!==1) napis(gm<1?'Lekka grawitacja!':'Ciężka grawitacja!',gm<1?'#8fe8ff':'#ff9a6a'); }
+  const pole=T.poleW(G.auto.x);
+  if (pole!==(G.pole||null)){ G.pole=pole; if (pole){ const n=pole.gora?0:pole.mn<1?1:2; napis(['Grawitacja w górę! Trzymaj równo!','Lekka grawitacja!','Ciężka grawitacja!'][n],['#d6a0ff','#8fe8ff','#ff9a6a'][n]); } }
   for (const z of T.znaki) if (!z.pokazany && G.auto.x>z.x-z.zapas){ z.pokazany=true; napis('⚠ '+z.nazwa,'#ff9f6e'); }
 }
 function przedmiotyTrasy(){
@@ -1876,10 +1900,11 @@ function rysujKlode(x,y,r,obrot){
 const kreski=(...l)=>(c,x,y,r)=>{ for (const q of l) q.forEach(([a,b],i)=>i?c.lineTo(x+a*r,y+b*r):c.moveTo(x+a*r,y+b*r)); };
 const WYKRZYKNIK=kreski([[0,-0.35],[0,0.2]],[[0,0.38],[0,0.42]]), SPADA=kreski([[-0.35,-0.05],[-0.35,0.35]],[[0,-0.3],[0,0.2]],[[0.35,-0.05],[0.35,0.35]],[[-0.1,0.1],[0,0.22],[0.1,0.1]]);
 const ZNAKI_MASZYN = {
-  ogien:WYKRZYKNIK, lasery:WYKRZYKNIK, gejzery:WYKRZYKNIK, osuwisko:SPADA, meteory:SPADA,
+  ogien:WYKRZYKNIK, gejzery:WYKRZYKNIK, osuwisko:SPADA, meteory:SPADA,
   prasy:kreski([[-0.3,-0.15],[0.3,-0.15],[0.3,0.05],[-0.3,0.05],[-0.3,-0.15]],[[-0.45,0.42],[0.45,0.42]],[[0,0.1],[0,0.3]]),
   winda:kreski([[-0.2,0.4],[-0.2,-0.15],[-0.34,0.02]],[[-0.2,-0.15],[-0.06,0.02]],[[0.2,-0.2],[0.2,0.38],[0.06,0.2]],[[0.2,0.38],[0.34,0.2]]),
   grawitacja:kreski([[-0.2,0.4],[-0.2,-0.15],[-0.34,0.02]],[[-0.2,-0.15],[-0.06,0.02]],[[0.2,-0.2],[0.2,0.38],[0.06,0.2]],[[0.2,0.38],[0.34,0.2]]),
+  wgore:kreski([[0,0.42],[0,-0.25],[-0.25,0.02]],[[0,-0.25],[0.25,0.02]]), wdol:kreski([[0,-0.3],[0,0.4],[-0.25,0.14]],[[0,0.4],[0.25,0.14]]),
   piaski:kreski([[-0.5,0.1],[-0.25,0],[0,0.1],[0.25,0],[0.5,0.1]],[[-0.5,0.4],[-0.25,0.3],[0,0.4],[0.25,0.3],[0.5,0.4]]),
   wyrzutnia:kreski([[-0.4,0.4],[0.3,-0.1],[0,-0.1]],[[0.3,-0.1],[0.26,0.2]]),
   wahadlo:(c,x,y,r)=>{ c.moveTo(x,y-r*0.5); c.lineTo(x+r*0.12,y); c.moveTo(x+r*0.38,y+r*0.2); c.arc(x+r*0.18,y+r*0.2,r*0.2,0,7); },
@@ -1921,10 +1946,10 @@ function rysujMaszyny(X, Y, wid, t, ktora){
   const T=G.teren, c=ctx, cz=T.czas; c.lineCap='butt'; c.lineJoin='round';
   const plyta=(xa,xb,y,kol)=>{ c.fillStyle=kol; c.fillRect(X(xa),Y(y+0.04),X(xb)-X(xa),S*0.34); c.fillStyle='#ffd21f'; for (let x=xa+0.2;x<xb-0.4;x+=1){ c.beginPath(); c.moveTo(X(x),Y(y-0.08)); c.lineTo(X(x+0.35),Y(y-0.08)); c.lineTo(X(x+0.2),Y(y-0.26)); c.lineTo(X(x-0.15),Y(y-0.26)); c.fill(); } };
   for (const q of T.pola) if (wid(q.x0,q.x1)){                    // pola grawitacyjne
-    const lek=q.mn<1, kol=lek?'80,220,255':'255,110,60', xa=X(q.x0), sz=X(q.x1)-xa;
+    const lek=q.mn<1||!!q.gora, kol=q.gora?'190,110,255':lek?'80,220,255':'255,110,60', xa=X(q.x0), sz=X(q.x1)-xa;
     c.fillStyle=`rgba(${kol},.13)`; c.fillRect(xa,0,sz,H); c.strokeStyle=`rgba(${kol},.75)`; c.lineWidth=2; c.setLineDash([8,8]); c.beginPath(); c.moveTo(xa,0); c.lineTo(xa,H); c.moveTo(xa+sz,0); c.lineTo(xa+sz,H); c.stroke(); c.setLineDash([]);
     c.lineWidth=S*0.12; c.beginPath(); const v=lek?-1:1;
-    for (let x=q.x0+1.4;x<q.x1-0.5;x+=2.6) for (let j=0;j<3;j++){ const y=T.wys(x)+1.6+j*2.2-v*((t*(lek?1.1:2.2)+x*0.3)%2.2); c.moveTo(X(x-0.3),Y(y)-v*S*0.3); c.lineTo(X(x),Y(y)); c.lineTo(X(x+0.3),Y(y)-v*S*0.3); } c.stroke();
+    for (let x=q.x0+1.4;x<q.x1-0.5;x+=2.6) for (let j=0;j<3;j++){ const y=(q.gora?q.y:T.wys(x))+(q.gora?0.6:1.6)+j*2.2-v*((t*(q.gora?2.6:lek?1.1:2.2)+x*0.3)%2.2); c.moveTo(X(x-0.3),Y(y)-v*S*0.3); c.lineTo(X(x),Y(y)); c.lineTo(X(x+0.3),Y(y)-v*S*0.3); } c.stroke();
   }
   for (const q of T.dziury) if (wid(q.x-q.r,q.x+q.r)){            // czarna dziura
     const x=X(q.x), y=Y(q.y); poswiata(x,y,S*7,'170,90,255',0.55);
@@ -1974,23 +1999,15 @@ function rysujMaszyny(X, Y, wid, t, ktora){
     c.fillStyle='#2b3260'; c.fillRect(X(q.x-0.3),Y(q.y+0.06),S*2.8,S*0.45); poswiata(X(q.x+1.1),Y(q.y),S*2.4,'111,227,255',0.5+0.2*Math.sin(t*6));
     c.strokeStyle='#6fe3ff'; c.lineWidth=S*0.16; for (let j=0;j<4;j++){ c.globalAlpha=0.3+0.7*((t*3-j*0.25)%1+1)%1; c.beginPath(); c.moveTo(X(q.x+0.2+j*0.9),Y(q.y+0.5+j*0.9)); c.lineTo(X(q.x+0.8+j*0.9),Y(q.y+1.1+j*0.9)); c.lineTo(X(q.x+0.1+j*0.9),Y(q.y+1.1+j*0.9)); c.moveTo(X(q.x+0.8+j*0.9),Y(q.y+1.1+j*0.9)); c.lineTo(X(q.x+0.8+j*0.9),Y(q.y+0.4+j*0.9)); c.stroke(); } c.globalAlpha=1;
   }
-  for (const q of T.ognie) if (wid(q.x-2,q.x+2)){                 // surówka z góry albo laser
+  for (const q of T.ognie) if (wid(q.x-2,q.x+2)){                 // surówka z góry
     const st=T.ogienStan(q,cz), x=X(q.x), y=Y(q.y), w=q.szer*S, gora=Y(q.y+7.5);
-    if (ktora===2){
       c.fillStyle='#3a3d49'; c.fillRect(x-w*0.95,-10,w*1.9,gora+10); c.fillStyle='#17181d'; c.fillRect(x-w*0.6,gora-S*0.3,w*1.2,S*0.35);
       if (st===1){ c.fillStyle='#ff9a2a'; for (let j=0;j<4;j++){ const f=(t*1.8+j*0.25)%1; c.beginPath(); c.arc(x+(j-1.5)*w*0.22,gora+(y-gora)*f*f,S*0.13,0,7); c.fill(); } }
       if (st===2){ poswiata(x,(y+gora)/2,S*4.5,'255,120,20',0.45); const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#ff5a14'); g.addColorStop(0.5,'#fff0a0'); g.addColorStop(1,'#ff5a14'); c.fillStyle=g; c.fillRect(x-w/2,gora,w,y-gora); c.fillStyle='#ffcf5a'; for (let j=0;j<6;j++){ c.beginPath(); c.arc(x+Math.sin(j*3+t*20)*w,y-Math.abs(Math.sin(t*13+j))*S*0.5,S*0.12,0,7); c.fill(); } }
       c.fillStyle='rgba(255,90,20,.65)'; c.beginPath(); c.ellipse(x,y,w*0.8,S*0.12,0,0,7); c.fill();
-    } else {
-      const dysza=(yy,z)=>{ c.fillStyle='#8fa3c8'; c.beginPath(); c.moveTo(x-S*0.45,yy); c.lineTo(x+S*0.45,yy); c.lineTo(x+S*0.2,yy+z*S*0.4); c.lineTo(x-S*0.2,yy+z*S*0.4); c.fill(); };
-      c.fillStyle='#39426e'; c.fillRect(x-S*0.2,-10,S*0.4,gora+10); 
-      if (st===1){ c.strokeStyle=`rgba(255,70,90,${0.35+0.35*Math.sin(t*40)})`; c.lineWidth=2; c.beginPath(); c.moveTo(x,gora); c.lineTo(x,y); c.stroke(); }
-      if (st===2){ for (const [k,g] of [['rgba(255,50,80,.35)',0.8],['#ff3355',0.34],['#fff',0.12]]){ c.strokeStyle=k; c.lineWidth=S*g; c.beginPath(); c.moveTo(x,gora); c.lineTo(x,y); c.stroke(); } }
-      dysza(gora,1); c.fillStyle=st===2?'#ff3355':st===1?'#ffd21f':'#5ad15a'; c.beginPath(); c.arc(x,y-S*0.05,S*0.2,Math.PI,0); c.fill();
-    }
   }
-  for (const q of T.tlocz) if (wid(q.x-2,q.x+2)){                 // prasa albo śluza
-    const s=T.prasaStan(q,cz), x=X(q.x), y=Y(q.y+s.h), r=q.r*S, k=ktora===3?['#5f79b8','#c3d2ee']:['#5b606e','#9aa2b3'];
+  for (const q of T.tlocz) if (wid(q.x-2,q.x+2)){                 // prasa
+    const s=T.prasaStan(q,cz), x=X(q.x), y=Y(q.y+s.h), r=q.r*S, k=['#5b606e','#9aa2b3'];
     c.fillStyle=k[1]; c.fillRect(x-r*0.4,-10,r*0.8,y-r+10); c.fillStyle='#00000040'; c.fillRect(x+r*0.1,-10,r*0.3,y-r+10);
     c.fillStyle=k[0]; c.strokeStyle='#15161b'; c.lineWidth=2; c.beginPath(); c.moveTo(x-r,y-r*2.2); c.lineTo(x+r,y-r*2.2); c.lineTo(x+r,y-r*0.7); c.quadraticCurveTo(x+r*0.9,y,x+r*0.35,y); c.lineTo(x-r*0.35,y); c.quadraticCurveTo(x-r*0.9,y,x-r,y-r*0.7); c.closePath(); c.fill(); c.stroke();
     c.fillStyle='#ffd21f'; for (let j=0;j<4;j++){ c.beginPath(); c.moveTo(x-r+j*r*0.5,y-r*1.1); c.lineTo(x-r+j*r*0.5+r*0.25,y-r*1.1); c.lineTo(x-r+j*r*0.5+r*0.5,y-r*1.45); c.lineTo(x-r+j*r*0.5+r*0.25,y-r*1.45); c.fill(); }

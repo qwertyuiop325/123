@@ -17,3 +17,5 @@ Skuter śnieżny: wpis `skuter` w `AUTA`. Zachowanie na śniegu jest w polu `sni
 Trzy najtrudniejsze mapy mają ten sam układ: Przeklęty Kanion w `KANION` i `ODCINKI_KANIONU`, Piekielna Huta w `HUTA` i `ODCINKI_HUTY`, Czarna Dziura w `ORBITA` i `ODCINKI_ORBITY`.
 
 Motocykl, łazik kosmiczny i poduszkowiec: wpisy `motocykl`, `kosmiczny` i `poduszkowiec` w `AUTA`. Pola dodatkowe: `udzialy` (podział napędu na koła), `balans` (obrona przed wywrotką), `osie` (dodatkowe koła), `kopula` (odporność na spadające przedmioty), `poziomowanie` i `slabaGrawitacja`, `poduszka` (śmigło i brak przyczepności).
+
+Pola grawitacji na Czarnej Dziurze: `grawitacja`, `wgore` i `wdol` w `ODCINKI_ORBITY`. Pole `waga` mówi, ile razy częściej losuje się odcinek.
