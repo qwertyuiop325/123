@@ -583,11 +583,8 @@ const CZESCI = [
     par:{moc:[6,11],czas:[2.5,5]}, efekt:v=>`przez ${v.czas.toFixed(1)} s, moc ${v.moc.toFixed(1)}` },
   { id:'oszczedzacz', nazwa:'Oszczędzacz paliwa', r:'epicka', opis:'Mniejsze spalanie.',
     par:{mnoznik:[0.85,0.65]}, efekt:v=>`spalanie −${proc(1-v.mnoznik)}` },
-  { id:'odrzut', nazwa:'Silniki odrzutowe', r:'legendarna', opis:'Ciąg w stronę przodu auta. Energię uzupełniają kanistry.', przycisk:'ODRZUT',
-    par:{moc:[7.5,12.5],czas:[1.5,3.375],limit:[1.35,1.35]},      // limit: ile razy ponad zwykłą prędkość auta działa ciąg
-    efekt:v=>`moc ${v.moc.toFixed(1)}, zapas ${v.czas.toFixed(1)} s` },
   { id:'turbo', nazwa:'Turbo', r:'legendarna', opis:'Moc i prędkość rosną, gdy długo trzymasz gaz.',
-    par:{bonus:[0.25,0.6]}, efekt:v=>`do +${proc(v.bonus)} mocy` },
+    par:{bonus:[0.17,0.4]}, efekt:v=>`do +${proc(v.bonus)} mocy` },
   { id:'opary', nazwa:'Jazda na oparach', r:'legendarna', opis:'Po skończeniu paliwa silnik działa jeszcze przez chwilę.',
     par:{czas:[3,9]}, efekt:v=>`dodatkowe ${v.czas.toFixed(1)} s` },
 ];
@@ -624,11 +621,29 @@ function nowyZapis(){
            czesci:{}, zestawy:{}, nielimitowane:false, kodMonet:false,
            nagrody:{}, darmowe:{} };
 }
+// Części usunięte z gry znikają ze starego zapisu, a gracz dostaje zwrot: za każdą kartę i za monety wydane na ulepszenia.
+const WYCOFANE = { odrzut:'legendarna' };
 let zapis = wczytaj();
+function usunWycofane(z){
+  for (const id in WYCOFANE){
+    const r=WYCOFANE[id], st=z.czesci[id];
+    if (st){
+      let karty=1+(st.karty||0), monety=0;
+      for (let l=1;l<st.lvl;l++){ karty+=KARTY_NA_ULEPSZENIE[r][l-1]; monety+=cenaUlepszeniaCzesci(r,l); }
+      z.monety+=karty*MONETY_ZA_NADMIAR[r]+monety; delete z.czesci[id];
+    }
+    for (const a in z.zestawy) z.zestawy[a]=(z.zestawy[a]||[]).filter(x=>x!==id);
+  }
+  return z;
+}
+function cenaUlepszeniaCzesci(r, lvl){ return Math.round(MONETY_NA_ULEPSZENIE[r]*Math.pow(1.35,lvl-1)/10)*10; }
 function wczytaj(){
   try{
     const d = JSON.parse(localStorage.getItem(KLUCZ));
-    if (d && Array.isArray(d.auta)) return Object.assign(nowyZapis(), d);
+    if (d && Array.isArray(d.auta)) {
+      const z = Object.assign(nowyZapis(), d);
+      try{ return usunWycofane(JSON.parse(JSON.stringify(z))); }catch(e){ return z; }      // błąd w porządkach nie może skasować postępu
+    }
   }catch(e){}
   return nowyZapis();
 }
@@ -668,7 +683,7 @@ function kosztCzesci(id){
   const c=czescDef(id), st=stanCzesci(id);
   if (!st || st.lvl>=MAKS_CZESC) return null;
   return { karty:KARTY_NA_ULEPSZENIE[c.r][st.lvl-1],
-           monety:Math.round(MONETY_NA_ULEPSZENIE[c.r]*Math.pow(1.35,st.lvl-1)/10)*10 };
+           monety:cenaUlepszeniaCzesci(c.r,st.lvl) };
 }
 function ulepszCzesc(id){
   const k=kosztCzesci(id), st=stanCzesci(id);
@@ -1596,7 +1611,7 @@ function start(idPoziomu, seed){
   if (cz.obciaznik){ p.bezwladnosc*=cz.obciaznik.bezwladnosc; p.stabilnosc+=cz.obciaznik.stab; }
   if (cz.kontrola) p.obrot*=cz.kontrola.mnoznik;
   G = { cz, akcje, bylo:[false,false], uzyciaKlatki: cz.klatka?Math.floor(cz.klatka.uzycia+0.01):0, nietyk:0,
-    odnowienie:0, energia: cz.odrzut?cz.odrzut.czas:0, odrzutDziala:false, turbo:0,
+    odnowienie:0, turbo:0,
     opary: cz.opary?cz.opary.czas:0, boost:{czas:0, moc:0, nazwa:''}, dopalony:false, jedno:0, lotKol:0,
     poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
     paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0, punkty:0}, punkt:1, skrzynie:[], strefa:0, dystans:0,
@@ -1815,18 +1830,12 @@ function krokFizyki(){
       G.jedno = tylne && gaz && prz>3 ? G.jedno+DT : 0;
       if (G.jedno>0.2 && prz<vmax*1.45){ Fx+=c*m*G.cz.kolko.moc*sg; Fy+=s*m*G.cz.kolko.moc*sg; }
     }
-    G.odrzutDziala=false;
     G.akcje.forEach((id,i)=>{
       const wcisniety = i ? wejscie.a2 : wejscie.a1, nowy = wcisniety && !G.bylo[i];
       G.bylo[i]=wcisniety;
       if (id==='skok' && nowy && G.odnowienie<=0 && (naZiemi>0 || G.dotykal)){
         const ux = gora.y>0.3?gora.x:0, uy = gora.y>0.3?gora.y:1, v=G.cz.skok.sila*Math.sqrt(sg);
         A.vx+=ux*v; A.vy+=uy*v; G.odnowienie=G.cz.skok.odnowienie; Dzwiek.skok();
-      }
-      if (id==='odrzut' && wcisniety && G.energia>0){
-        G.energia=Math.max(0,G.energia-DT); G.odrzutDziala=true;
-        if (prz<vmax*G.cz.odrzut.limit){ Fx+=c*m*G.cz.odrzut.moc*sg; Fy+=s*m*G.cz.odrzut.moc*sg; }
-        if (Math.random()<0.08) Dzwiek.grzechot();
       }
     });
     G.odnowienie=Math.max(0,G.odnowienie-DT);
@@ -1953,7 +1962,6 @@ function logika(naZiemi, dotyk, gaz){
     else {
       G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis(p.elektryczny?'Naładowano!':'Zatankowano!','#8ef08e');
       if (G.cz.opary) G.opary=G.cz.opary.czas;
-      if (G.cz.odrzut) G.energia=G.cz.odrzut.czas;
     }
   }
   // dystans
@@ -2730,7 +2738,6 @@ function rysujIkone(c, id){
     case 'salto': luk('#c065ff',0.11,0,0,0.29,1.2,6); pole('#c065ff',[0.14,0.02],[0.45,0.02],[0.3,0.26]); kolo('#fff',0,0,0.08); break;
     case 'dopalacz': pole('#ffb020',[0.1,-0.45],[-0.26,0.06],[-0.02,0.06],[-0.1,0.45],[0.28,-0.1],[0.04,-0.1]); break;
     case 'oszczedzacz': pole('#35c46a',[0,-0.42],[0.27,0.05],[0.2,0.3],[0,0.38],[-0.2,0.3],[-0.27,0.05]); linia('#0d5a2a',0.07,[0,0.28],[0,-0.1]); break;
-    case 'odrzut': pole('#8d93a5',[-0.05,-0.18],[0.42,-0.18],[0.42,0.18],[-0.05,0.18]); pole('#ff7b00',[-0.05,-0.16],[-0.46,0],[-0.05,0.16]); pole('#fff2a0',[-0.05,-0.08],[-0.28,0],[-0.05,0.08]); break;
     case 'turbo': kolo('#cfd3dc',0,0,0.34); for (let i=0;i<5;i++){ const a=i*Math.PI*0.4; linia('#4a5060',0.07,[0,0],[Math.cos(a+0.5)*0.27,Math.sin(a+0.5)*0.27]); } kolo('#ffb020',0,0,0.1); break;
     case 'opary': pole('#d62828',[-0.28,-0.2],[0.28,-0.2],[0.28,0.4],[-0.28,0.4]); linia('#d62828',0.12,[-0.18,-0.28],[-0.04,-0.28]); linia('#fff',0.06,[-0.12,0.02],[0.12,0.22]); luk('#dfe6f0',0.05,0.22,-0.34,0.1,1,5.5); break;
   }
@@ -2891,11 +2898,6 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.fillStyle='#ff7b00'; c.beginPath(); c.moveTo(x,y-gr); c.lineTo(x-d2,y); c.lineTo(x,y+gr); c.fill();
     c.fillStyle='#fff2a0'; c.beginPath(); c.moveTo(x,y-gr*0.5); c.lineTo(x-d2*0.55,y); c.lineTo(x,y+gr*0.5); c.fill();
   };
-  if (ma('odrzut')){
-    c.fillStyle='#8d93a5'; prostokat(c,-d-0.75,-0.55,0.6,0.34,0.1); c.fill();
-    c.fillStyle='#c0392b'; c.fillRect(-d-0.3,-0.55,0.1,0.34);
-    if (fx.odrzut) plomien(-d-0.75,-0.38,1.3,0.2);
-  }
   if (ma('turbo') && fx.turbo>0.5) plomien(-d-0.5,0.05,0.3+fx.turbo*0.5,0.1);
   if (fx.boost) plomien(-d-0.5,-0.1,0.9,0.15);
   if (podus){                                            // śmigło w osłonie
@@ -3126,7 +3128,7 @@ function rysuj(dt){
   G.pochyl=(G.pochyl||0)+((G.koniec?0:wejscie.gaz?0.2:wejscie.hamulec?-0.2:0)-(G.pochyl||0))*Math.min(1,dt*7);
   if (G.nietyk>0) ctx.globalAlpha=0.55+0.4*Math.sin(t*30);
   rysujAuto(ctx, G.p, A.kola.map(q=>q.sc), A.kola.map(q=>q.obrot), Object.keys(G.cz),
-    {kat:A.kola[1].kat, pochyl:G.pochyl, odrzut:G.odrzutDziala, turbo:G.turbo, boost:G.boost.czas>0, lot:!A.kola.some(q=>q.naZiemi)});
+    {kat:A.kola[1].kat, pochyl:G.pochyl, turbo:G.turbo, boost:G.boost.czas>0, lot:!A.kola.some(q=>q.naZiemi)});
   ctx.restore(); ctx.globalAlpha=1;
   if (poz.odcinki) ({puszcza:nocPuszczy,przelecz:nocPrzeleczy,kanion:nocPrzeleczy,lunapark:nocLunaparku}[poz.styl]||nocHuty)(X(A.x),Y(A.y),A.a,t);
   if (G.cz.magnes){
@@ -3231,7 +3233,6 @@ function hud(dt){
     let tekst=czescDef(id).nazwa, aktywna=false;
     if (id==='klatka') tekst='Klatka ×'+G.uzyciaKlatki;
     if (id==='skok') { tekst=(G.odnowienie>0?'Skok za '+Math.ceil(G.odnowienie)+' s':'Skok gotowy')+klaw; aktywna=G.odnowienie<=0; }
-    if (id==='odrzut'){ tekst='Odrzut '+Math.round(G.energia/G.cz.odrzut.czas*100)+'%'+klaw; aktywna=G.odrzutDziala; }
     if (id==='turbo'){ tekst='Turbo '+Math.round(G.turbo*100)+'%'; aktywna=G.turbo>0.99; }
     if (id==='opary'){ const on=G.paliwo<=0&&G.opary>0; tekst=(G.p.elektryczny?'Rezerwa ':'Opary ')+Math.ceil(G.opary)+' s'; aktywna=on; }
     const nazwy={dopalacz:'Dopalacz',ladowanie:'Równe lądowanie',salto:'Turbo po salcie'};
