@@ -19,3 +19,5 @@ Trzy najtrudniejsze mapy mają ten sam układ: Przeklęty Kanion w `KANION` i `O
 Motocykl, łazik kosmiczny i poduszkowiec: wpisy `motocykl`, `kosmiczny` i `poduszkowiec` w `AUTA`. Pola dodatkowe: `udzialy` (podział napędu na koła), `balans` (obrona przed wywrotką), `osie` (dodatkowe koła), `kopula` (odporność na spadające przedmioty), `poziomowanie` i `slabaGrawitacja`, `poduszka` (śmigło i brak przyczepności).
 
 Pola grawitacji na Czarnej Dziurze: `grawitacja`, `wgore` i `wdol` w `ODCINKI_ORBITY`. Pole `waga` mówi, ile razy częściej losuje się odcinek.
+
+Paliwo na łatwych mapach (Wzgórza, Pustynia, Zima, Wulkan) od 8 km: miejsca kanistrów są w `PALIWO_POZNO`, a ostatni kanister to `ostatniKanister` przy mapie w `POZIOMY`.
