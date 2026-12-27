@@ -484,7 +484,7 @@ const ODCINKI_ORBITY = {
 };
 // ---------------- UPIORNY LUNAPARK: TRUDNOŚĆ ----------------
 const LUNAPARK = {
-  trudnosc: [[0,0.55],[200,1.4],[600,1.82],[1000,2],[5000,2]],
+  trudnosc: [[0,0.55],[200,1.4],[600,1.82],[1000,2],[4000,3]],      // od 1000 do 4000 m rosną jeszcze przeszkody z czwartą wartością
   strefy: [
     { od:0,    nazwa:'',                       moneta:75 },
     { od:200,  nazwa:'Strefa trudna!',         moneta:75 },
@@ -493,7 +493,7 @@ const LUNAPARK = {
     { od:2000, nazwa:'NOCNY KOSZMAR!',         moneta:220 },
   ],
   przerwa:[12,9,6], kombinacje:[0,0.3,0.6], kombinacjeOd:1000, ostrzezenie:[12,15,20],
-  kanistry:[195,195,205], pierwszyKanister:200, spalanie:1.35,
+  kanistry:[195,195,205], pierwszyKanister:200, spalanie:1.22,
   podwojnaOd:1000, podwojnaSzansa:0.4,         // dwie przeszkody naraz: balony nad autodromem albo zamkiem, armata nad puszkami
   punktCo:250, premiaPunktu:k=>1000*k, nagrody:{ 500:'legendarna', 1000:'legendarna', 2000:'legendarna' },
   // tych przeszkód nie wolno stawiać jedna po drugiej: [pierwsza, następna]
@@ -501,15 +501,15 @@ const LUNAPARK = {
 };
 const ODCINKI_LUNAPARKU = {
   hustawka: { nazwa:'Huśtawka wagowa',  ile:[1,2,3], dlugosc:[13,15,17], podpora:[0.8,1.3,1.8], tempo:[2.6,3.8,5.2], odstep:[8,8,7], znak:true },
-  zamek:    { nazwa:'Dmuchany zamek',   ile:[1,2,3], wieza:[0.7,1.15,1.6], odbicie:[0.5,0.72,0.9], ugiecie:[0.2,0.3,0.42], znak:true },
-  zapadnie: { nazwa:'Zapadnie',         ile:[1,2,3], szerokosc:[3.5,4,5], odstep:[9,9,8.5], okres:[5.2,5,4.8], czynne:[1.1,1.25,1.4], znak:true },
+  zamek:    { nazwa:'Dmuchany zamek',   ile:[2,3,4,6], wieza:[0.8,1.25,1.7,2], odbicie:[0.5,0.72,0.9], ugiecie:[0.2,0.3,0.42], znak:true },
+  zapadnie: { nazwa:'Zapadnie',         ile:[1,2,3,4], szerokosc:[4,5.5,7,8.5], odstep:[9,9.5,10], okres:[5.2,5,4.8], czynne:[1.1,1.25,1.4], znak:true },
   balony:   { nazwa:'Balonowe miny',    ile:[2,5,9], odstep:[8,5.5,4], promien:[0.5,0.62,0.8], sila:[3,6,9], okres:[3.8,3.5,3.2], znak:true },
-  klaun:    { nazwa:'Goniący klaun',    dlugosc:[48,72,108], predkosc:[4.8,6.8,8.6], garb:[0.2,0.5,0.75], przewaga:[17,16,15], znak:true },
+  klaun:    { nazwa:'Goniący klaun',    dlugosc:[48,72,108,144], predkosc:[5,7.5,9.5,11.5], garb:[0.2,0.5,0.75], przewaga:[17,16,15], znak:true },
   lustra:   { nazwa:'Krzywe lustra',    dlugosc:[20,40,60], fala:[0.15,0.45,0.75], znak:true },
   armaty:   { nazwa:'Armaty cyrkowe',   dlugosc:[32,40,50], co:[2.8,2.1,1.5], lot:[1.7,1.5,1.3], promien:[0.35,0.42,0.5], sila:[3,5,7.5], amunicja:[5,8,12], znak:true },
   puszki:   { nazwa:'Piramida z puszek', stosy:[1,1,2], rzedy:[2,3,4], promien:[0.4,0.45,0.5], masa:[0.05,0.09,0.15], znak:true },
   autodrom: { nazwa:'Autodrom',         ile:[2,4,7], odstep:[9,7,5], predkosc:[3,5.2,8], promien:[0.42,0.52,0.65], masa:[0.3,0.5,0.8], znak:true },
-  silomierz:{ nazwa:'Siłomierz',        prog:[24,34,44], rozbieg:[24,28,34], czeka:[3,4,5], premia:[150,300,500], znak:true },   // prog w km/h, czeka w sekundach
+  silomierz:{ nazwa:'Siłomierz',        prog:[26,38,50,58], rozbieg:[24,30,40,48], czeka:[3,4,5], premia:[150,300,500], znak:true },   // prog w km/h, czeka w sekundach
 };
 // które ustawienia obowiązują na której mapie
 const TRASY = { puszcza:{ P:PUSZCZA, O:ODCINKI }, przelecz:{ P:PRZELECZ, O:ODCINKI_LODU },
@@ -521,7 +521,8 @@ function trudnoscTrasy(P, x){
   return t[t.length-1][1];
 }
 // wartość z trójki [łatwo, pełna, maksimum] dla trudności 0–2
-function wartoscTrudnosci(o, k){ return k<=1 ? o[0]+(o[1]-o[0])*k : o[1]+(o[2]-o[1])*Math.min(1,k-1); }
+// trzy wartości: łatwo (k=0), pełna trudność (1), maksimum (2); czwarta, jeśli jest: koszmar (3)
+function wartoscTrudnosci(o, k){ if (k>2 && o.length>3) return o[2]+(o[3]-o[2])*Math.min(1,k-2); return k<=1 ? o[0]+(o[1]-o[0])*k : o[1]+(o[2]-o[1])*Math.min(1,k-1); }
 function strefaTrasy(P, x){ let n=0; P.strefy.forEach((q,i)=>{ if (x>=q.od) n=i; }); return n; }
 
 // ---------------- CZĘŚCI I SKRZYNKI ----------------

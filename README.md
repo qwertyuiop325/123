@@ -30,4 +30,4 @@ Instalacja na telefonie: `manifest.webmanifest` (nazwa, ikony, pełny ekran), `s
 
 Najwyższa możliwa prędkość aut: `MAKS_PREDKOSC` (m/s, 100 = 360 km/h).
 
-Mapa Upiorny Lunapark: tempo trudności, strefy, nagrody, paliwo i zakazane pary przeszkód są w `LUNAPARK`, a dziesięć przeszkód w `ODCINKI_LUNAPARKU` (każda wartość to `[łatwo, pełna trudność, maksimum]`).
+Mapa Upiorny Lunapark: tempo trudności, strefy, nagrody, paliwo i zakazane pary przeszkód są w `LUNAPARK`, a dziesięć przeszkód w `ODCINKI_LUNAPARKU` (każda wartość to `[łatwo, pełna trudność, maksimum]`, a czwarta, jeśli jest, rośnie od 1000 do 4000 m).
