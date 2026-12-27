@@ -276,6 +276,12 @@ const WZROST_CENY = 1.42;          // każdy kolejny poziom ulepszenia droższy 
 const MAKS_PREDKOSC = 100;           // najwyższa możliwa prędkość każdego auta w m/s (100 m/s = 360 km/h); wyżej fizyka mogłaby gubić zderzenia
 const KOD_MONET = 'MironMiron2137';   // kod z menu, który odblokowuje monety bez limitu (wielkość liter bez znaczenia)
 const WARTOSC_MONETY = 5;
+// Auto bez paliwa toczy się dalej, a przejazd kończy się dopiero, gdy stanie.
+const BEZ_PALIWA = {
+  opor:0.5,           // o ile mocniej niż normalnie zwalnia na ziemi (m/s²)
+  postoj:1.5,         // ile sekund musi stać, żeby przejazd się skończył
+  wMiejscu:20,        // zabezpieczenie: tyle sekund kołysania się na odcinku 4 m też liczy się jako postój
+};
 const INFO_O_PALIWIE = 100;          // ile metrów przed kanistrem pojawia się informacja (0 = wyłączona)
 const PREMIA_SALTO = 150;
 const PREMIA_LOT = 60, LOT_OD = 1;   // monety za każdą sekundę lotu i od ilu sekund lot się liczy
@@ -1650,6 +1656,7 @@ function krokFizyki(){
   const lustro = !!T.odwrocone && T.odwrocone(A.x);          // krzywe lustra zamieniają gaz z hamulcem
   const gaz = zywy && paliwoJest && (lustro?wejscie.hamulec:wejscie.gaz);
   const ham = zywy && (lustro?wejscie.gaz:wejscie.hamulec);
+  const gazLot = zywy && (lustro?wejscie.hamulec:wejscie.gaz);         // obracanie w locie działa też bez paliwa
   const c=Math.cos(A.a), s=Math.sin(A.a);
   const gora = {x:-s, y:c};
   let Fx=0, Fy=-m*g, M=0;
@@ -1733,7 +1740,7 @@ function krokFizyki(){
       } else {
         // toczenie swobodne, a przy bardzo małej prędkości auto stoi w miejscu
         if (Math.abs(vt) < 0.9) F = -vt*m*9 + m*g*(ty)*0.5;
-        else F = -Math.sign(vt)*m*(0.18+(p.odzysk&&k.udzial&&paliwoJest?p.odzysk.hamowanie:0));
+        else F = -Math.sign(vt)*m*(0.18+(p.odzysk&&k.udzial?p.odzysk.hamowanie:0));
       }
       F = Math.max(-limit, Math.min(limit, F));
       Fx += tx*F; Fy += ty*F;
@@ -1763,9 +1770,9 @@ function krokFizyki(){
   // obracanie w powietrzu
   if (naZiemi===0 && zywy){
     const cel = p.obrot;
-    if (gaz && !ham && A.w < cel*0.85) A.w += p.obrot*1.6*DT;
-    if (ham && !gaz && A.w > -cel*0.85) A.w -= p.obrot*1.6*DT;
-    if (!gaz && !ham){ A.w *= 1 - (0.25+p.stabilnosc)*DT; if (p.poziomowanie) A.w -= (Math.sin(A.a)*p.poziomowanie+A.w*1.2)*DT; }
+    if (gazLot && !ham && A.w < cel*0.85) A.w += p.obrot*1.6*DT;
+    if (ham && !gazLot && A.w > -cel*0.85) A.w -= p.obrot*1.6*DT;
+    if (!gazLot && !ham){ A.w *= 1 - (0.25+p.stabilnosc)*DT; if (p.poziomowanie) A.w -= (Math.sin(A.a)*p.poziomowanie+A.w*1.2)*DT; }
   }
   // stabilizacja od zawieszenia: tłumienie bujania
   if (naZiemi>0) A.w *= 1 - (0.6 + p.stabilnosc*4)*DT;
@@ -1805,6 +1812,9 @@ function krokFizyki(){
     }
   }
 
+  if (zywy && !paliwoJest && naZiemi){                         // bez paliwa auto zwalnia trochę szybciej
+    const v=Math.hypot(A.vx,A.vy), q=v>0.01?1-Math.min(1,BEZ_PALIWA.opor*DT/v):0; A.vx*=q; A.vy*=q;
+  }
   A.vx += Fx/m*DT; A.vy += Fy/m*DT; A.w += M/A.I*DT;
   A.vx *= 1-0.015*DT;
   const v = Math.hypot(A.vx,A.vy);
@@ -1966,9 +1976,10 @@ function logika(naZiemi, dotyk, gaz){
   }
   // koniec paliwa
   if (G.paliwo<=0 && G.opary<=0){
+    if (!G.bezPaliwa || Math.abs(A.x-G.bezPaliwaX)>4){ G.bezPaliwa=0; G.bezPaliwaX=A.x; }
     G.bezPaliwa += DT;
     if (Math.hypot(A.vx,A.vy)<0.5) G.stoi += DT; else G.stoi=0;
-    if (G.stoi>1.5 || G.bezPaliwa>15) zakoncz(p.elektryczny?'Bateria się rozładowała!':'Skończyło się paliwo!', false);
+    if (G.stoi>BEZ_PALIWA.postoj || G.bezPaliwa>BEZ_PALIWA.wMiejscu) zakoncz(p.elektryczny?'Bateria się rozładowała!':'Skończyło się paliwo!', false);
   }
 }
 
