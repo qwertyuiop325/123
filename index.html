@@ -276,6 +276,7 @@ const AUTA = [
     jalowy:0.14,                             // zużycie bez gazu jako część pełnego (inne auta: 0.55)
     trudneMapy:{ spalanie:0.5 },
     buksowanie:{ tarcie:0.85, obroty:14 },
+    opadanie:1.4,                            // w powietrzu spada tyle razy mocniej niż inne pojazdy, więc skoki są niższe i krótsze
     grudy:true,                              // ziemia i śnieg spod buksującego koła
     podryw:{ prog:0.1, sila:18, doV:14 },
     wiatr:1.1,
@@ -1163,7 +1164,7 @@ class TerenOdcinkow extends Teren{
     for (const l of [this.ognie,this.gejz]) for (const q of l) if (blisko(q.x)){ const f=this.ogienStan(q,t)===2; if (f&&!q.bylo&&Math.abs(q.x-A.x)<20) Dzwiek.para(); q.bylo=f; }
     for (const q of this.wyrz){
       q.czeka-=DT;
-      if (q.czeka<=0 && A.x>q.x && A.x<q.x+2 && A.vx>0 && A.kola.some(k=>k.naZiemi)){ q.czeka=3; A.vx=q.v; A.vy=q.v; A.a=0.12; A.w=0; Dzwiek.skok(); napis('Wystrzał!','#6fe3ff'); }
+      if (q.czeka<=0 && A.x>q.x && A.x<q.x+2 && A.vx>0 && A.kola.some(k=>k.naZiemi)){ q.czeka=3; A.vx=q.v; A.wystrzelone=true; A.vy=q.v; A.a=0.12; A.w=0; Dzwiek.skok(); napis('Wystrzał!','#6fe3ff'); }
     }
   }
   // mnożnik przyczepności (lód) i siła wiatru od przodu
@@ -1806,6 +1807,8 @@ function krokFizyki(){
     const d=A.a-Math.atan((T.wys(A.x+1)-T.wys(A.x-1))/2), bezGazu=!gaz && d>0 && p.balans.bezGazu, za=Math.abs(d)-(bezGazu?0.05:p.balans.od);      // po puszczeniu gazu jeździec może mocniej opuścić przód
     if (za>0 && Math.abs(d)<2) A.w-=(Math.sign(d)*(bezGazu||p.balans.sila)*Math.min(1,za*2)+A.w*2)*DT;
   }
+  if (naZiemi>0 && A.vy<1) A.wystrzelone=false;
+  if (p.opadanie && naZiemi===0 && g>0 && !A.wystrzelone) Fy -= m*g*(p.opadanie-1);        // cięższy w locie, ale z wyrzutni leci jak inne
   // obracanie w powietrzu
   if (naZiemi===0 && zywy){
     const cel = p.obrot;

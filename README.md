@@ -32,4 +32,4 @@ Najwyższa możliwa prędkość aut: `MAKS_PREDKOSC` (m/s, 100 = 360 km/h).
 
 Mapa Upiorny Lunapark: tempo trudności, strefy, nagrody, paliwo i zakazane pary przeszkód są w `LUNAPARK`, a dziesięć przeszkód w `ODCINKI_LUNAPARKU` (każda wartość to `[łatwo, pełna trudność, maksimum]`, a czwarta, jeśli jest, rośnie od 1000 do 4000 m).
 
-Stark Varg: wpis `varg` w `AUTA`. Oprócz pól Surrona ma `dane` (liczby w garażu), `jalowy` (zużycie bez gazu), `grudy` (ziemia spod koła), `glosnosc` (świst silnika), `skala` (wielkość rysunku w garażu) oraz wymiary i strój kierowcy w `jezdziec`. W `odzysk` pole `zwrot` mówi, jaka część zużytej energii wraca przy toczeniu bez gazu, a `tempo` jak szybko.
+Stark Varg: wpis `varg` w `AUTA`. Oprócz pól Surrona ma `dane` (liczby w garażu), `jalowy` (zużycie bez gazu), `grudy` (ziemia spod koła), `opadanie` (ile razy mocniej spada w locie), `glosnosc` (świst silnika), `skala` (wielkość rysunku w garażu) oraz wymiary i strój kierowcy w `jezdziec`. W `odzysk` pole `zwrot` mówi, jaka część zużytej energii wraca przy toczeniu bez gazu, a `tempo` jak szybko.
