@@ -21,3 +21,5 @@ Motocykl, łazik kosmiczny i poduszkowiec: wpisy `motocykl`, `kosmiczny` i `podu
 Pola grawitacji na Czarnej Dziurze: `grawitacja`, `wgore` i `wdol` w `ODCINKI_ORBITY`. Pole `waga` mówi, ile razy częściej losuje się odcinek.
 
 Paliwo na łatwych mapach (Wzgórza, Pustynia, Zima, Wulkan) od 8 km: miejsca kanistrów są w `PALIWO_POZNO`, a ostatni kanister to `ostatniKanister` przy mapie w `POZIOMY`.
+
+Surron Light Bee: wpis `surron` w `AUTA`. Pola dodatkowe: `moment` (ciąg od zera i narastanie mocy), `podnoszenie` i `balans` (jazda na tylnym kole), `odzysk` (hamowanie silnikiem i energia wracająca do baterii), `buksowanie`, `podryw` (wjeżdżanie przodem na progi), `wiatr`, `trudneMapy` (mniejsze zużycie na trudnych mapach), `elektryczny` (bateria zamiast paliwa i dźwięk elektryczny).

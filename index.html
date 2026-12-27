@@ -210,6 +210,25 @@ const AUTA = [
     obrys:[[-1.05,0.05],[-0.6,1.05],[0.25,1.0],[0.95,0.4],[0,-0.2]],
     jezdziec:{ uchwyt:[0.5,-0.82], kolano:[0.12,-0.3], stopa:[-0.05,0.16] },
     ton:2.1 },
+  { id:'surron', nazwa:'Surron Light Bee', opis:'Elektryk: rakieta ze startu, chętnie staje na kole', cena:52000,
+    masa:0.46, sila:14.5, vmax:19.5, przyczepnosc:1.6, sztywnosc:72, tlumienie:12,    // masa razem z kierowcą, miękkie zawieszenie
+    rozstaw:2.45, promien:0.66, paliwo:80, spalanie:2.95, obrot:7.4, podnoszenie:0.8, bezwladnosc:1.3,   // paliwo = pojemność baterii
+    kolor:'#c5cbd6',
+    elektryczny:true,                        // bateria zamiast paliwa (ikony, teksty, wygląd kanistrów) i dźwięk elektryczny
+    udzialy:[1,0],                           // napęd tylko na tył
+    moment:{ stalyDo:0.4, narastanie:0.12 }, // pełny ciąg do tej części prędkości maksymalnej, dalej słabnie; czas (s) narastania mocy po dodaniu gazu
+    odzysk:{ hamowanie:1.1, energia:0.07 },  // po puszczeniu gazu: hamowanie silnikiem i jaka część zużycia wraca do baterii
+    trudneMapy:{ spalanie:0.75 },            // na trudnych mapach jedzie wolniej, więc lekki pojazd zużywa mniej
+    buksowanie:{ tarcie:0.9, obroty:9 },     // gdy ciąg przekracza przyczepność: ile chwytu zostaje i o ile szybciej kręci się koło
+    podryw:{ prog:0.1, sila:18, doV:14 },    // przednie koło oparte o stromy próg: od jakiego nachylenia, jak mocno i do jakiej prędkości jeździec je podrywa
+    wiatr:1.3,                               // lekki, więc wichura spycha go mocniej
+    balans:{ od:0.35, sila:40 },             // jazda na tylnym kole: od tego kąta (rad) jeździec broni się przed wywrotką
+    poziomowanie:3,                          // w locie bez gazu i hamulca jeździec sam wyrównuje
+    glowa:{ x:-0.2, y:1.26, r:0.25 },        // kierowca stoi ugięty na podnóżkach
+    obrys:[[-0.8,0.15],[-0.55,0.95],[0.15,1],[0.7,0.45],[0,-0.12]],
+    jezdziec:{ uchwyt:[0.44,-0.98], kolano:[0.12,-0.36], stopa:[-0.12,0.1] },
+    ton:1,
+    nazwyUlepszen:{ zbiornik:'Bateria' }, opisyUlepszen:{ zbiornik:'Pojemność baterii' } },
   { id:'kosmiczny', nazwa:'Łazik kosmiczny', opis:'Sześć kół i szklana kopuła, król słabej grawitacji', cena:60000,
     masa:1.5, sila:9.0, vmax:14.5, przyczepnosc:1.12, sztywnosc:75, tlumienie:12,
     rozstaw:3.0, promien:0.5, paliwo:120, spalanie:4.3, obrot:4.0, podnoszenie:1.2, bezwladnosc:1.6,
@@ -1164,10 +1183,25 @@ const Dzwiek = {
     this.glosnosc = this.ctx.createGain(); this.glosnosc.gain.value=0;
     this.silnik.connect(this.filtr); this.filtr.connect(this.glosnosc); this.glosnosc.connect(this.ctx.destination);
     this.silnik.start();
+    // napęd elektryczny: świst silnika oraz szum opon i łańcucha
+    this.swist = this.ctx.createOscillator(); this.swist.type='triangle'; this.swistGl = this.ctx.createGain(); this.swistGl.gain.value=0;
+    this.swist.connect(this.swistGl); this.swistGl.connect(this.ctx.destination); this.swist.start();
+    const bufor=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate), d=bufor.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(i%Math.round(d.length/40)<200?1.6:0.8);      // równe tykanie łańcucha w szumie
+    this.szum = this.ctx.createBufferSource(); this.szum.buffer=bufor; this.szum.loop=true;
+    this.szumF = this.ctx.createBiquadFilter(); this.szumF.type='bandpass'; this.szumF.Q.value=0.8; this.szumGl = this.ctx.createGain(); this.szumGl.gain.value=0;
+    this.szum.connect(this.szumF); this.szumF.connect(this.szumGl); this.szumGl.connect(this.ctx.destination); this.szum.start();
   },
-  motor(aktywny, obroty, gaz, ton=1){
+  motor(aktywny, obroty, gaz, ton=1, elektryk=null){
     if (!this.ctx) return;
-    const t = this.ctx.currentTime;
+    const t = this.ctx.currentTime, gra = !!elektryk && aktywny && !zapis.wyciszone;
+    this.swistGl.gain.setTargetAtTime(gra ? 0.006+obroty*0.012+(gaz?0.016:0) : 0, t, 0.05);
+    this.szumGl.gain.setTargetAtTime(gra && elektryk.ziemia ? obroty*0.05 : 0, t, 0.06);
+    if (elektryk){
+      this.swist.frequency.setTargetAtTime((180+obroty*1500+(gaz?60:0))*ton, t, 0.06);
+      this.szumF.frequency.setTargetAtTime(350+obroty*1400, t, 0.08); this.szum.playbackRate.setTargetAtTime(0.4+obroty, t, 0.08);
+      aktywny=false;                         // bez warkotu spalinowego
+    }
     this.glosnosc.gain.setTargetAtTime(aktywny && !zapis.wyciszone ? (gaz?0.07:0.035) : 0, t, 0.05);
     this.silnik.frequency.setTargetAtTime((45 + obroty*130 + (gaz?20:0))*ton, t, 0.08);
     this.filtr.frequency.setTargetAtTime((300 + obroty*900)*ton, t, 0.08);
@@ -1246,6 +1280,7 @@ function start(idPoziomu, seed){
   }
   if (p.snieg && zimowy(poziom)){ p.stabilnosc+=p.snieg.stabilnosc; p.spalanie*=p.snieg.spalanie; p.obrot*=p.snieg.obrot; }
   if (p.bezSniegu && !zimowy(poziom)){ p.przyczepnosc*=p.bezSniegu.przyczepnosc; p.spalanie*=p.bezSniegu.spalanie; p.balans=p.bezSniegu.balans; }
+  if (p.trudneMapy && poziom.odcinki) p.spalanie*=p.trudneMapy.spalanie;
   if (p.slabaGrawitacja && poziom.g<8){ const q=p.slabaGrawitacja; p.przyczepnosc*=q.przyczepnosc; p.stabilnosc+=q.stabilnosc; p.spalanie*=q.spalanie; }
   if (cz.obciaznik){ p.bezwladnosc*=cz.obciaznik.bezwladnosc; p.stabilnosc+=cz.obciaznik.stab; }
   if (cz.kontrola) p.obrot*=cz.kontrola.mnoznik;
@@ -1346,10 +1381,12 @@ function krokFizyki(){
   const kolceNa = premia => Math.max(1, Math.min(premia, MAKS_PREMIA_PRZYCZEPNOSCI/opZim));
   if (G.cz.kolce && G.poziom.id==='zima') tarcie *= kolceNa(1+(G.cz.kolce.lod-1)*0.5);
   if (G.cz.opony_zimowe && G.poziom.odcinki && !G.poziom.snieg) tarcie *= 1+(G.cz.opony_zimowe.mnoznik-1)*0.5;
-  if (T.krok){ T.krok(A,m,g); if (zywy) Fx-=m*T.wiatr(A.x);
+  if (T.krok){ T.krok(A,m,g); if (zywy) Fx-=m*T.wiatr(A.x)*(p.wiatr||1);
     const q=zywy&&T.sily(A); if (q){ Fx+=m*q[0]; Fy+=m*q[1]; } }
   const turbo = G.cz.turbo ? 1 + G.cz.turbo.bonus*G.turbo : 1;
   const sila = p.sila*turbo*(oparami?0.75:1), vmax = p.vmax*(1+(turbo-1)*0.6);
+
+  if (p.moment) A.moc = gaz&&!ham ? Math.min(1,Math.max(0.3,A.moc||0)+DT/p.moment.narastanie) : 0;     // moc narasta szybko, ale płynnie
 
   for (const k of A.kola){
     // oś koła przy wyprostowanym zawieszeniu
@@ -1398,23 +1435,29 @@ function krokFizyki(){
       }
       if (k.ploza) k.kat = Math.atan2(-q.nx,q.ny)-A.a;
       const limit = (k.ploza?p.ploza:p.poduszka?tarcie*p.poduszka.tarcie:tarcie)*N*slisko;
-      let F = 0;
+      let F = 0, buks = 0;
       if (gaz && !ham){
         if (vt < -0.5) F = k.udzial===0?0:m*g*0.6;
+        else if (p.moment){                          // silnik elektryczny: pełny moment od zera, potem stała moc
+          const u=Math.max(0,vt)/vmax;
+          F = m*sila*k.udzial*A.moc*Math.min(1,p.moment.stalyDo/Math.max(u,0.01))*Math.max(0,Math.min(1,(1-u)/0.15));
+          if (!k.udzial && q.nx*c+q.ny*s<-p.podryw.prog && vt<p.podryw.doV) F = m*p.podryw.sila*A.moc;       // jeździec podrywa przód na próg
+          else if (F>limit){ buks=Math.min(1,(F-limit)/(limit+0.01)); F=limit*(1-(1-p.buksowanie.tarcie)*buks); }
+        }
         else F = m*sila*(k.udzial!=null?k.udzial:A.kola.length>2&&p.ploza==null?1/3:0.5)*Math.max(0, Math.min(1, (vmax - vt)/(vmax*0.4)));
       } else if (ham && !gaz){
         if (vt > 0.8) F = -m*g*0.55;
-        else if (paliwoJest) F = -m*p.sila*0.34*Math.max(0, Math.min(1,(7+vt)/3));
+        else if (paliwoJest) F = -m*p.sila*0.34*(k.udzial===0?0:1)*Math.max(0, Math.min(1,(7+vt)/3));
       } else {
         // toczenie swobodne, a przy bardzo małej prędkości auto stoi w miejscu
         if (Math.abs(vt) < 0.9) F = -vt*m*9 + m*g*(ty)*0.5;
-        else F = -Math.sign(vt)*m*0.18;
+        else F = -Math.sign(vt)*m*(0.18+(p.odzysk&&k.udzial&&paliwoJest?p.odzysk.hamowanie:0));
       }
       F = Math.max(-limit, Math.min(limit, F));
       Fx += tx*F; Fy += ty*F;
       // moment od napędu — przysiad i unoszenie przodu
       M += (kx*ty - ky*tx)*F*p.podnoszenie*Math.max(0,1-p.stabilnosc*0.6);
-      k.predk = vt/p.promien;
+      k.predk = (vt+(buks?p.buksowanie.obroty*buks:0))/p.promien;
     } else {
       k.sc = 0; if (k.ploza) k.kat *= 1-4*DT;
       if (gaz) k.predk = Math.min(k.predk+60*DT, p.vmax/p.promien);
@@ -1563,7 +1606,7 @@ function logika(naZiemi, dotyk, gaz){
   const bagno = G.poziom.odcinki && G.teren.bagnoW(A.x);
   // paliwo (po wyczerpaniu ewentualnie jazda na oparach)
   if (G.paliwo<=0 && G.opary>0) G.opary=Math.max(0,G.opary-DT);
-  G.paliwo = Math.max(0, G.paliwo - p.spalanie*(G.cz.oszczedzacz?G.cz.oszczedzacz.mnoznik:1)*(gaz?1:0.55)*(bagno?bagno.spalanie:1)*(G.poziom.odcinki?G.teren.P.spalanie:1)*DT);
+  G.paliwo = Math.max(0, G.paliwo - p.spalanie*(G.cz.oszczedzacz?G.cz.oszczedzacz.mnoznik:1)*(gaz?1:0.55)*(p.odzysk && !gaz && !wejscie.hamulec && A.kola[0].naZiemi && A.vx>2 ? 1-p.odzysk.energia : 1)*(bagno?bagno.spalanie:1)*(G.poziom.odcinki?G.teren.P.spalanie:1)*DT);
   if (bagno && naZiemi){
     const opor=bagno.opor*(bagno.typ==='zaspa' && p.snieg ? p.snieg.zaspy : p.poduszka ? p.poduszka.grzaski : 1);
     A.vx*=1-opor*DT; A.vy*=1-opor*DT;
@@ -1585,7 +1628,7 @@ function logika(naZiemi, dotyk, gaz){
     q.zebrany=true;
     if (q.typ==='m'){ G.monety+=q.w||WARTOSC_MONETY; Dzwiek.moneta(); }
     else {
-      G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis('Zatankowano!','#8ef08e');
+      G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis(p.elektryczny?'Naładowano!':'Zatankowano!','#8ef08e');
       if (G.cz.opary) G.opary=G.cz.opary.czas;
       if (G.cz.odrzut) G.energia=G.cz.odrzut.czas;
     }
@@ -1643,7 +1686,7 @@ function logika(naZiemi, dotyk, gaz){
   if (G.paliwo<=0 && G.opary<=0){
     G.bezPaliwa += DT;
     if (Math.hypot(A.vx,A.vy)<0.5) G.stoi += DT; else G.stoi=0;
-    if (G.stoi>1.5 || G.bezPaliwa>15) zakoncz('Skończyło się paliwo!', false);
+    if (G.stoi>1.5 || G.bezPaliwa>15) zakoncz(p.elektryczny?'Bateria się rozładowała!':'Skończyło się paliwo!', false);
   }
 }
 
@@ -2263,12 +2306,75 @@ function rysujPodwozieSkutera(c, p, tyl, srodek, przod, obrot, kat, ma){
   if (ma('kolce')){ c.fillStyle='#e8f6ff'; for (const x of [-0.3,-0.1,0.1]){ c.beginPath(); c.moveTo(x-0.04,b+0.03); c.lineTo(x,b+0.12); c.lineTo(x+0.04,b+0.03); c.fill(); } }
   c.restore();
 }
+// ---------- Surron ----------
+// bateria: ikona na wskaźniku, w informacji i zamiast kanistra na trasie; h = wysokość
+function rysujBaterie(c, x, y, h, kolor, ile){
+  const w=h*0.66, gr=h*0.09;
+  c.save(); c.translate(x,y); c.fillStyle='#e8ecf5'; c.fillRect(-w*0.22,-h*0.56,w*0.44,h*0.14);
+  prostokat(c,-w/2,-h*0.45,w,h*0.95,h*0.12); c.fill(); c.fillStyle='#1d2433'; prostokat(c,-w/2+gr,-h*0.45+gr,w-2*gr,h*0.95-2*gr,h*0.06); c.fill();
+  const pole=h*0.95-2.6*gr, wys=pole*Math.max(0,Math.min(1,ile)); c.fillStyle=kolor; c.fillRect(-w/2+gr*1.3,h*0.5-gr*1.3-wys,w-2.6*gr,wys);
+  c.fillStyle='#ffd166'; c.beginPath(); c.moveTo(w*0.1,-h*0.3); c.lineTo(-w*0.24,h*0.08); c.lineTo(-w*0.01,h*0.08); c.lineTo(-w*0.1,h*0.37); c.lineTo(w*0.24,-h*0.03); c.lineTo(w*0.02,-h*0.03); c.fill(); c.restore();
+}
+const kreska=(c,kolor,gr,...pkt)=>{ c.strokeStyle=kolor; c.lineWidth=gr; c.lineCap=c.lineJoin='round'; c.beginPath(); for (const q of pkt) c.lineTo(q[0],q[1]); c.stroke(); };
+// wahacz, łańcuch, odsłonięty amortyzator i widelec
+function rysujSurronaTyl(c, p, a, b){
+  const os=[-0.3,0.08], mx=os[0]+(a.x-os[0])*0.4, my=os[1]+(a.y-os[1])*0.4;
+  kreska(c,'#2a2e3a',0.13,os,[a.x,a.y]); kreska(c,'#9aa3b5',0.06,os,[a.x,a.y]);
+  c.setLineDash([0.05,0.04]); kreska(c,'#14161c',0.04,[os[0],os[1]-0.1],[a.x,a.y-0.14]); kreska(c,'#14161c',0.04,[os[0],os[1]+0.1],[a.x,a.y+0.14]); c.setLineDash([]);
+  kreska(c,'#d9dde6',0.06,[mx,my],[-0.36,-0.42]);                                          // amortyzator ze sprężyną
+  const n=8; kreska(c,'#ff7a1a',0.045,...Array.from({length:n+1},(_,i)=>{ const f=0.12+0.72*i/n, z=i%2?0.08:-0.08; return [mx+(-0.36-mx)*f+z, my+(-0.42-my)*f+z*0.3]; }));
+  const gx=0.52, gy=-0.78, sx=gx+(b.x-gx)*0.5, sy=gy+(b.y-gy)*0.5;                         // widelec: golenie i lagi
+  kreska(c,'#e0b54a',0.075,[gx,gy],[b.x,b.y]); kreska(c,'#20232c',0.13,[sx,sy],[b.x,b.y]);
+}
+// bateria w ramie, siodło, błotniki i kierownica
+function rysujSurronaPrzod(c, p, a, b){
+  c.fillStyle='#14161c'; c.beginPath(); c.moveTo(-0.22,-0.42); c.lineTo(0.36,-0.6); c.lineTo(0.38,-0.46); c.lineTo(0.13,0.02); c.lineTo(-0.24,0.06); c.closePath(); c.fill();
+  c.fillStyle='#9be22d'; c.beginPath(); c.moveTo(0.1,-0.42); c.lineTo(-0.06,-0.2); c.lineTo(0.03,-0.2); c.lineTo(-0.03,-0.04); c.lineTo(0.15,-0.27); c.lineTo(0.06,-0.27); c.fill();
+  c.fillStyle='#4a5060'; c.beginPath(); c.arc(-0.16,0.13,0.15,0,7); c.fill(); c.fillStyle='#8d93a5'; c.beginPath(); c.arc(-0.16,0.13,0.07,0,7); c.fill();                        // silnik
+  kreska(c,'#8d93a5',0.06,[-0.36,-0.46],[-0.82,-0.62]); kreska(c,'#17181d',0.11,[-0.98,-0.72],[-0.55,-0.66],[0.12,-0.72]);                                                     // podsiodłówka i wąskie siodło
+  kreska(c,'#17181d',0.05,[-0.9,-0.66],[-1.22,-0.56]);
+  kreska(c,'#17181d',0.06,[b.x-0.38,b.y-p.promien-0.06],[b.x,b.y-p.promien-0.14],[b.x+0.3,b.y-p.promien-0.06]);                                                                // błotnik
+  kreska(c,'#20232c',0.07,[0.52,-0.74],[0.46,-1.0]); kreska(c,'#20232c',0.08,[0.36,-1.03],[0.52,-0.98]);
+  c.fillStyle='#20232c'; prostokat(c,0.55,-0.9,0.12,0.26,0.05); c.fill(); kreska(c,'#8d93a5',0.07,[-0.24,0.16],[0.04,0.16]);                                                     // obudowa reflektora i podnóżek
+}
+// wąskie koło: opona z klockami, obręcz i szprychy
+function rysujKoloSurrona(c, r, i, ma){
+  c.fillStyle='#17181d'; for (let j=0;j<20;j++){ c.save(); c.rotate(j*Math.PI/10); c.fillRect(r*0.88,-r*0.075,r*0.12,r*0.15); c.restore(); }
+  if (ma('kolce')){ c.fillStyle='#e8f6ff'; for (let j=0;j<12;j++){ c.save(); c.rotate(j*Math.PI/6); c.beginPath(); c.moveTo(r*0.97,-0.05); c.lineTo(r+0.1,0); c.lineTo(r*0.97,0.05); c.fill(); c.restore(); } }
+  c.strokeStyle='#202127'; c.lineWidth=r*0.2; c.beginPath(); c.arc(0,0,r*0.83,0,7); c.stroke();
+  if (ma('opony_zimowe')){ c.fillStyle='#dff3ff'; for (let j=0;j<8;j++){ const a=j*Math.PI/4+0.3; c.beginPath(); c.arc(Math.cos(a)*r*0.93,Math.sin(a)*r*0.93,r*0.08,0,7); c.fill(); } }
+  c.strokeStyle='#8d93a5'; c.lineWidth=r*0.06; c.beginPath(); c.arc(0,0,r*0.71,0,7); c.stroke();
+  c.strokeStyle='#dfe3ec'; c.lineWidth=r*0.025; for (let j=0;j<16;j++){ const a=j*Math.PI/8, k=a+(j%2?0.5:-0.5); c.beginPath(); c.moveTo(Math.cos(k)*r*0.12,Math.sin(k)*r*0.12); c.lineTo(Math.cos(a)*r*0.7,Math.sin(a)*r*0.7); c.stroke(); }
+  c.strokeStyle='#aeb5c4'; c.lineWidth=r*0.04; c.beginPath(); c.arc(0,0,r*0.3,0,7); c.stroke();             // tarcza hamulcowa
+  c.fillStyle='#4a5060'; c.beginPath(); c.arc(0,0,r*0.13,0,7); c.fill();
+}
+// Kuba Korba w kasku stoi na podnóżkach: przy gazie odchyla się do tyłu, przy hamowaniu do przodu
+function rysujJezdzcaSurrona(c, p, pochyl, przod){
+  const q=p.jezdziec, g=p.glowa, w=-pochyl, bx=-0.52+w*0.5, by=-0.78, cos=Math.cos(w), sin=Math.sin(w);
+  const P=(x,y)=>[bx+(x+0.52)*cos-(y-by)*sin, by+(x+0.52)*sin+(y-by)*cos], bark=P(-0.22,-1.04);
+  if (przod){
+    kreska(c,'#24344f',0.17,[bx,by],q.kolano,q.stopa); kreska(c,'#1d2433',0.13,[q.stopa[0]-0.06,q.stopa[1]+0.02],[q.stopa[0]+0.16,q.stopa[1]+0.02]);
+    kreska(c,'#23625f',0.12,bark,[(bark[0]+q.uchwyt[0])/2-0.02,(bark[1]+q.uchwyt[1])/2+0.13],q.uchwyt); c.fillStyle='#1d2433'; c.beginPath(); c.arc(q.uchwyt[0],q.uchwyt[1],0.07,0,7); c.fill();
+    return;
+  }
+  kreska(c,'#2b7a78',0.3,[bx,by-0.03],bark);
+  const [hx,hy]=P(g.x,-g.y);
+  c.save(); c.translate(hx,hy); c.rotate(w*0.5);
+  c.fillStyle='#f1c27d'; c.beginPath(); c.arc(0.05,0.02,g.r*0.8,0,7); c.fill();
+  c.fillStyle='#7a4a21'; c.fillRect(0.1,0.08,0.18,0.05);
+  c.fillStyle='#e8ecf5'; c.beginPath(); c.arc(0,0,g.r+0.02,0.75,-0.35); c.lineTo(0.06,-0.08); c.lineTo(0.02,0.1); c.closePath(); c.fill();             // kask
+  c.fillStyle='#9be22d'; c.fillRect(-g.r*0.8,-0.05,g.r*0.7,0.07);
+  kreska(c,'#1d2433',0.05,[0.1,-g.r+0.02],[0.4,-g.r+0.06]); kreska(c,'#e8ecf5',0.09,[0.06,0.22],[0.27,0.17]);                                         // daszek i szczęka
+  c.fillStyle='#1d2433'; prostokat(c,0.08,-0.11,0.2,0.12,0.04); c.fill(); c.fillStyle='#7fd4ff'; c.fillRect(0.15,-0.08,0.1,0.05);                    // gogle
+  c.restore();
+}
 // Rysuje auto w układzie: metry, oś y w dół, środek w (0,0)
 function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
-  const d=p.rozstaw/2, skuter=p.ploza!=null, gl=p.glowa||GLOWA, moto=p.id==='motocykl', podus=!!p.poduszka, kosm=p.id==='kosmiczny';
+  const d=p.rozstaw/2, skuter=p.ploza!=null, gl=p.glowa||GLOWA, sur=p.id==='surron', moto=p.id==='motocykl'||sur, podus=!!p.poduszka, kosm=p.id==='kosmiczny';
   const ko = i => ({x:(i?d:-d), y:-SPOCZYNEK - (ugiecia[i]||0)});
   c.strokeStyle='#222'; c.lineWidth=0.12; c.lineCap='round';
-  if (moto){                                             // wahacz i widelec
+  if (sur) rysujSurronaTyl(c, p, ko(0), ko(1));
+  else if (moto){                                        // wahacz i widelec
     const a=ko(0), b=ko(1); c.lineWidth=0.13; c.beginPath(); c.moveTo(-0.1,0.1); c.lineTo(a.x,a.y); c.stroke(); c.strokeStyle='#cfd3dc'; c.lineWidth=0.1; c.beginPath(); c.moveTo(0.52,-0.72); c.lineTo(b.x,b.y); c.stroke();
   } else if (kosm){                                      // wahacze łączące koła
     const a=ko(0), b=ko(1), s={x:p.osie[0],y:-SPOCZYNEK-(ugiecia[2]||0)}; c.strokeStyle='#8f98ab'; c.lineWidth=0.14; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(-0.75,-0.02); c.lineTo(s.x,s.y); c.moveTo(-0.75,-0.02); c.lineTo(0.55,-0.1); c.lineTo(b.x,b.y); c.stroke();
@@ -2300,7 +2406,8 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.fillStyle='#454a58'; prostokat(c,-0.5,0.12,1.0,0.3,0.06); c.fill();
     c.fillStyle='#cfd3dc'; c.fillRect(-0.3,0.23,0.6,0.07);
   }
-  if (skuter||moto) rysujJezdzcaSkutera(c, p, fx.pochyl||0, false);
+  if (sur) rysujJezdzcaSurrona(c, p, fx.pochyl||0, false);
+  else if (skuter||moto) rysujJezdzcaSkutera(c, p, fx.pochyl||0, false);
   else {
   // kierowca: tułów, głowa, kask
   c.fillStyle='#2b7a78'; prostokat(c,-0.45,-0.95,0.45,0.75,0.15); c.fill();
@@ -2323,6 +2430,8 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
   } else if (p.id==='monster'){
     c.moveTo(-L,0.1); c.lineTo(-L,-0.6); c.lineTo(-0.7,-0.6); c.lineTo(-0.6,-0.25);
     c.lineTo(0.3,-0.25); c.lineTo(0.55,-0.75); c.lineTo(L-0.5,-0.75); c.lineTo(L,-0.35); c.lineTo(L,0.1);
+  } else if (sur){                                       // boczna belka aluminiowej ramy
+    c.moveTo(-0.38,-0.5); c.lineTo(0.42,-0.76); c.lineTo(0.56,-0.7); c.lineTo(0.52,-0.5); c.lineTo(0.22,0.14); c.lineTo(-0.3,0.2); c.lineTo(-0.42,0.06);
   } else if (moto){
     c.moveTo(-1.02,-0.62); c.lineTo(-0.55,-0.5); c.lineTo(-0.1,-0.5); c.lineTo(0.1,-0.74); c.lineTo(0.5,-0.7); c.lineTo(0.62,-0.42); c.lineTo(0.3,-0.12); c.lineTo(-0.35,-0.16); c.lineTo(-0.6,-0.34);
   } else if (kosm){
@@ -2347,7 +2456,8 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.fillStyle='#4d6828'; c.fillRect(0.6,-0.72,L-0.1,0.18); c.strokeRect(0.6,-0.72,L-0.1,0.18);
     c.fillStyle='#fff'; c.beginPath(); c.arc(0.1,-0.55,0.14,0,7); c.fill();
   }
-  if (moto){
+  if (sur){ rysujSurronaPrzod(c, p, ko(0), ko(1)); rysujJezdzcaSurrona(c, p, fx.pochyl||0, true); }
+  else if (moto){
     c.fillStyle='#fff'; c.beginPath(); c.moveTo(-0.88,-0.55); c.lineTo(-0.5,-0.42); c.lineTo(0.15,-0.42); c.lineTo(0.05,-0.3); c.lineTo(-0.5,-0.32); c.fill();
     c.fillStyle='#8d93a5'; prostokat(c,-0.28,-0.18,0.56,0.4,0.1); c.fill(); c.strokeStyle='#3a4152'; c.lineWidth=0.05; for (let j=0;j<4;j++){ c.beginPath(); c.moveTo(-0.24,-0.1+j*0.08); c.lineTo(0.24,-0.1+j*0.08); c.stroke(); }
     c.strokeStyle='#cfd3dc'; c.lineWidth=0.1; c.beginPath(); c.moveTo(0.2,0.1); c.lineTo(-0.2,0.24); c.lineTo(-0.95,-0.12); c.stroke();                 // wydech
@@ -2378,7 +2488,7 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
     c.fillStyle='rgba(190,240,255,.6)'; c.strokeStyle='#e9fbff'; c.lineWidth=0.04; c.beginPath(); c.moveTo(0.4,-0.6); c.lineTo(0.42,-1.02); c.quadraticCurveTo(0.7,-0.85,0.82,-0.5); c.closePath(); c.fill(); c.stroke();
     rysujJezdzcaSkutera(c, p, fx.pochyl||0, true);
   }
-  c.fillStyle='#fff6a8'; if (skuter){ c.beginPath(); c.ellipse(1.36,-0.2,0.15,0.08,0.45,0,7); c.fill(); } else if (moto){ c.beginPath(); c.arc(0.66,-0.6,0.11,0,7); c.fill(); } else c.fillRect(L-(kosm?0.5:podus?0.35:0.2),-0.18,0.16,0.14);
+  c.fillStyle='#fff6a8'; if (skuter){ c.beginPath(); c.ellipse(1.36,-0.2,0.15,0.08,0.45,0,7); c.fill(); } else if (sur){ c.beginPath(); c.ellipse(0.7,-0.76,0.06,0.09,0,0,7); c.fill(); } else if (moto){ c.beginPath(); c.arc(0.66,-0.6,0.11,0,7); c.fill(); } else c.fillRect(L-(kosm?0.5:podus?0.35:0.2),-0.18,0.16,0.14);
   // części na nadwoziu
   if (ma('obciaznik') && (moto||podus||kosm)){ c.save(); c.translate(moto?-0.42:kosm?-1.35:1.0,moto?0.02:kosm?-0.18:-0.3); c.fillStyle='#454a58'; prostokat(c,-0.25,-0.14,0.5,0.28,0.06); c.fill(); c.fillStyle='#cfd3dc'; c.fillRect(-0.17,-0.03,0.34,0.07); c.restore(); }
   if (ma('obciaznik') && skuter){ c.fillStyle='#454a58'; prostokat(c,0.62,-0.24,0.5,0.32,0.06); c.fill(); c.fillStyle='#cfd3dc'; c.fillRect(0.7,-0.12,0.34,0.07); }
@@ -2437,6 +2547,7 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
   for (let i=0;i<ile;i++){
     const k=i<2?ko(i):{x:p.osie[i-2],y:-SPOCZYNEK-(ugiecia[i]||0)}, r=p.promien;
     c.save(); c.translate(k.x,k.y); c.rotate(obroty[i]||0);
+    if (sur){ rysujKoloSurrona(c, r, i, ma); c.restore(); continue; }
     c.fillStyle='#202127'; c.beginPath(); c.arc(0,0,r,0,7); c.fill();
     if (ma('kolce')){ c.fillStyle='#e8f6ff'; for (let j=0;j<12;j++){ const a=j*Math.PI/6; c.beginPath(); c.moveTo(Math.cos(a-0.1)*r*0.97,Math.sin(a-0.1)*r*0.97); c.lineTo(Math.cos(a)*(r+0.1),Math.sin(a)*(r+0.1)); c.lineTo(Math.cos(a+0.1)*r*0.97,Math.sin(a+0.1)*r*0.97); c.fill(); } }
     c.strokeStyle='#4a4c57'; c.lineWidth=r*0.14;
@@ -2490,6 +2601,7 @@ function rysuj(dt){
       const sz=Math.abs(Math.cos(t*3+q.x))*0.8+0.2;
       ctx.fillStyle=q.w>=60?'#c77dff':q.w>=40?'#ff6b4a':q.w>=25?'#ff9f2e':'#ffca28'; ctx.strokeStyle='#a86c00'; ctx.lineWidth=S*0.07;
       ctx.beginPath(); ctx.ellipse(x,y,S*0.34*sz,S*0.34,0,0,7); ctx.fill(); ctx.stroke();
+    } else if (G.p.elektryczny){ rysujBaterie(ctx,x,y,S*1.0,'#39c46b',1);
     } else {
       ctx.fillStyle='#d62828'; prostokat(ctx,x-S*0.38,y-S*0.45,S*0.76,S*0.95,S*0.12); ctx.fill();
       ctx.fillRect(x-S*0.3,y-S*0.62,S*0.25,S*0.2);
@@ -2553,8 +2665,11 @@ function rysujInfoPaliwo(u){
   const w=u*6.6, h=u*2, x=W-w-10, y=Math.max(58,u*3.2);            // pod przyciskiem pauzy
   ctx.save(); ctx.translate(x+w/2,y+h/2); ctx.scale(1+puls*0.07,1+puls*0.07); ctx.translate(-w/2,-h/2);
   ctx.fillStyle=malo?`rgba(${150+80*puls|0},20,25,.88)`:'rgba(0,0,0,.55)'; prostokat(ctx,0,0,w,h,h*0.3); ctx.fill();
+  if (G.p.elektryczny) rysujBaterie(ctx,u*0.98,u,u*1.25,malo?'#fff':'#5ad15a',1);
+  else {
   ctx.fillStyle=malo?'#fff':'#e5383b'; prostokat(ctx,u*0.5,u*0.5,u*0.95,u*1.15,u*0.18); ctx.fill(); ctx.fillRect(u*0.6,u*0.28,u*0.4,u*0.25);
   ctx.strokeStyle=malo?'#c1121f':'#fff'; ctx.lineWidth=u*0.13; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(u*0.75,u*0.82); ctx.lineTo(u*1.2,u*1.35); ctx.moveTo(u*1.2,u*0.82); ctx.lineTo(u*0.75,u*1.35); ctx.stroke();
+  }
   ctx.fillStyle='#fff'; ctx.font=`bold ${u*1.05}px system-ui`; ctx.textAlign='center'; ctx.fillText(i.m+' m',u*3.35,u*1.38);
   ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.moveTo(w-u*1.25,u*0.45); ctx.lineTo(w-u*0.4,u); ctx.lineTo(w-u*1.25,u*1.55); ctx.fill();
   ctx.restore();
@@ -2565,7 +2680,7 @@ function hud(dt){
   ctx.fillStyle='rgba(0,0,0,.4)'; prostokat(ctx,8,8,u*12.5,u*5.3,10); ctx.fill();
   const ulamek=G.paliwo/G.p.paliwo;
   ctx.fillStyle='#fff'; ctx.font=`bold ${u}px system-ui`;
-  ctx.fillText('⛽',16,8+u*1.4);
+  if (G.p.elektryczny) rysujBaterie(ctx,16+u*0.65,8+u*1.05,u*1.05,ulamek>0.22?'#5ad15a':'#ff4d4d',ulamek); else ctx.fillText('⛽',16,8+u*1.4);
   ctx.fillStyle='#333a'; ctx.fillRect(16+u*1.8,8+u*0.6,u*9.5,u*0.9);
   ctx.fillStyle= ulamek>0.5?'#5ad15a':ulamek>0.22?'#ffc233':(performance.now()%500<250?'#ff4d4d':'#a11');
   ctx.fillRect(16+u*1.8,8+u*0.6,u*9.5*ulamek,u*0.9);
@@ -2596,7 +2711,7 @@ function hud(dt){
     if (id==='skok') { tekst=(G.odnowienie>0?'Skok za '+Math.ceil(G.odnowienie)+' s':'Skok gotowy')+klaw; aktywna=G.odnowienie<=0; }
     if (id==='odrzut'){ tekst='Odrzut '+Math.round(G.energia/G.cz.odrzut.czas*100)+'%'+klaw; aktywna=G.odrzutDziala; }
     if (id==='turbo'){ tekst='Turbo '+Math.round(G.turbo*100)+'%'; aktywna=G.turbo>0.99; }
-    if (id==='opary'){ const on=G.paliwo<=0&&G.opary>0; tekst='Opary '+Math.ceil(G.opary)+' s'; aktywna=on; }
+    if (id==='opary'){ const on=G.paliwo<=0&&G.opary>0; tekst=(G.p.elektryczny?'Rezerwa ':'Opary ')+Math.ceil(G.opary)+' s'; aktywna=on; }
     const nazwy={dopalacz:'Dopalacz',ladowanie:'Równe lądowanie',salto:'Turbo po salcie'};
     if (nazwy[id]) aktywna = G.boost.czas>0 && G.boost.nazwa===nazwy[id];
     if (id==='kolko') aktywna=G.jedno>0.2;
@@ -2607,7 +2722,7 @@ function hud(dt){
     ctx.fillStyle='#fff'; ctx.fillText(tekst,8+u*1.7,y+u*1.08);
   });
   ctx.textAlign='center'; ctx.font=`bold ${u*1.4}px system-ui`;
-  if (ulamek<=0 && !G.koniec){ ctx.fillStyle='#ff6b6b'; ctx.fillText(G.opary>0?'Jazda na oparach!':'Brak paliwa!',W/2,H*0.16); }
+  if (ulamek<=0 && !G.koniec){ ctx.fillStyle='#ff6b6b'; ctx.fillText(G.p.elektryczny?(G.opary>0?'Jazda na rezerwie!':'Bateria rozładowana!'):G.opary>0?'Jazda na oparach!':'Brak paliwa!',W/2,H*0.16); }
 }
 
 // ====================================================================
@@ -2711,7 +2826,7 @@ function garaz(){
   for (const u of ULEPSZENIA){
     const lvl=ulep(id,u.id), cena=cenaUlepszenia(u,lvl), maks=lvl>=MAKS_POZIOM;
     let pasek=''; for (let i=0;i<MAKS_POZIOM;i++) pasek+=`<i class="${i<lvl?'pelny':''}"></i>`;
-    const d=element('div','ulep',`<div class="opis"><b>${(autoDef.nazwyUlepszen||{})[u.id]||u.nazwa}</b> <span class="mala">${lvl}/${MAKS_POZIOM} • ${u.opis}</span><div class="pasek">${pasek}</div></div>`);
+    const d=element('div','ulep',`<div class="opis"><b>${(autoDef.nazwyUlepszen||{})[u.id]||u.nazwa}</b> <span class="mala">${lvl}/${MAKS_POZIOM} • ${(autoDef.opisyUlepszen||{})[u.id]||u.opis}</span><div class="pasek">${pasek}</div></div>`);
     d.dataset.id=u.id;
     d.appendChild(przycisk(maks?'MAKS':'🪙 '+cena,'zloty',()=>{
       if (maks || !stac(cena)) return;
@@ -2929,7 +3044,7 @@ function klatka(teraz){
       akumulator+=dt;
       while (akumulator>=DT){ krokFizyki(); akumulator-=DT; }
       const obroty=Math.min(1,Math.abs(G.auto.kola[0].predk*G.p.promien)/G.p.vmax);
-      Dzwiek.motor(!G.koniec && G.paliwo>0, obroty, wejscie.gaz, G.p.ton);
+      Dzwiek.motor(!G.koniec && G.paliwo>0, obroty, wejscie.gaz, G.p.ton, G.p.elektryczny ? {ziemia:G.auto.kola.some(k=>k.naZiemi)} : null);
       rysuj(dt);
       if (G.koniec && G.poKoncu>1.3) pokazWynik();
     } else rysuj(0);   // nieruchomy obraz pod pauzą i wynikiem
