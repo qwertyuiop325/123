@@ -78,6 +78,9 @@
   @keyframes wyskok{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
   #obroc{position:fixed;inset:0;background:#14213d;display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;padding:30px;z-index:10}
   @media (orientation:portrait) and (pointer:coarse){#obroc{display:flex}}
+#formKod{display:flex;gap:6px;align-items:center;margin:0}
+#poleKod{font:inherit;font-size:16px;width:150px;padding:9px 12px;border-radius:12px;border:2px solid #4a5f9a;background:#141c36;color:#fff;user-select:text;-webkit-user-select:text;touch-action:auto}
+#poleKod.zly{border-color:#ff5a5a}
 </style>
 </head>
 <body>
@@ -94,6 +97,7 @@
   </div>
   <div class="rzad">
     <button id="btnMonety"></button>
+    <form id="formKod"><input id="poleKod" type="text" placeholder="Wpisz kod" aria-label="Kod" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="btnKod" class="zloty">Aktywuj</button></form>
     <button id="btnDzwiek"></button>
     <button id="btnReset" class="czerwony">Reset postępu</button>
   </div>
@@ -256,6 +260,7 @@ const ULEPSZENIA = [
 ];
 const MAKS_POZIOM = 10;
 const WZROST_CENY = 1.42;          // każdy kolejny poziom ulepszenia droższy o 42%
+const KOD_MONET = 'MironMiron2137';   // kod z menu, który odblokowuje monety bez limitu (wielkość liter bez znaczenia)
 const WARTOSC_MONETY = 5;
 const INFO_O_PALIWIE = 100;          // ile metrów przed kanistrem pojawia się informacja (0 = wyłączona)
 const PREMIA_SALTO = 150;
@@ -537,7 +542,7 @@ const KLUCZ = 'gorski-zryw-v1';
 function nowyZapis(){
   return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
            ulepszenia:{}, rekordy:{}, wyciszone:false, ostatniPoziom:'wzgorza',
-           czesci:{}, zestawy:{}, nielimitowane:true,
+           czesci:{}, zestawy:{}, nielimitowane:false, kodMonet:false,
            nagrody:{}, darmowe:{} };
 }
 let zapis = wczytaj();
@@ -553,10 +558,15 @@ function ulep(auto, co){ return (zapis.ulepszenia[auto] && zapis.ulepszenia[auto
 function cenaUlepszenia(u, lvl){ return Math.round(u.cena * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
 
 // ---------- monety ----------
-// przy włączonych nielimitowanych monetach zakupy nic nie kosztują, a stan konta się nie zmienia
-const stac = cena => zapis.nielimitowane || zapis.monety>=cena;
-function plac(cena){ if (!zapis.nielimitowane) zapis.monety-=cena; }
-const stanKonta = () => zapis.nielimitowane ? '∞' : zapis.monety;
+// monety bez limitu działają dopiero po wpisaniu kodu; zakupy nic wtedy nie kosztują, a stan konta się nie zmienia
+const bezLimitu = () => !!(zapis.kodMonet && zapis.nielimitowane);
+function wpiszKod(tekst){
+  if (tekst.trim().toLowerCase()!==KOD_MONET.toLowerCase()) return false;
+  zapis.kodMonet=true; zapis.nielimitowane=true; zapisz(); return true;
+}
+const stac = cena => bezLimitu() || zapis.monety>=cena;
+function plac(cena){ if (!bezLimitu()) zapis.monety-=cena; }
+const stanKonta = () => bezLimitu() ? '∞' : zapis.monety;
 
 // ---------- części ----------
 const czescDef = id => CZESCI.find(c=>c.id===id);
@@ -2744,7 +2754,8 @@ function odswiez(){
   document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=stanKonta());
   const t = zapis.wyciszone?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';
   $('btnDzwiek').textContent=t; $('btnDzwiek2').textContent=t;
-  $('btnMonety').textContent = zapis.nielimitowane?'∞ Monety bez limitu: wł.':'∞ Monety bez limitu: wył.';
+  $('btnMonety').style.display = zapis.kodMonet?'':'none'; $('formKod').style.display = zapis.kodMonet?'none':'';
+  $('btnMonety').textContent = bezLimitu()?'∞ Monety bez limitu: wł.':'∞ Monety bez limitu: wył.';
   if (stan==='poziomy') listaPoziomow();
   if (stan==='garaz') garaz();
   if (stan==='skrzynki') listaSkrzynek();
@@ -2979,6 +2990,12 @@ function rozpocznij(id){ Dzwiek.start(); start(id); akumulator=0; if(document.ac
 
 document.querySelectorAll('[data-ekran]').forEach(b=>b.onclick=()=>{ Dzwiek.start(); pokaz(b.dataset.ekran); });
 function przelaczDzwiek(){ Dzwiek.start(); zapis.wyciszone=!zapis.wyciszone; zapisz(); odswiez(); }
+$('formKod').onsubmit=e=>{
+  e.preventDefault(); Dzwiek.start(); const pole=$('poleKod');
+  if (wpiszKod(pole.value)){ pole.value=''; pole.blur(); Dzwiek.premia(); odswiez(); }
+  else { pole.value=''; pole.placeholder='Zły kod'; pole.classList.add('zly'); }
+};
+$('poleKod').oninput=()=>{ $('poleKod').classList.remove('zly'); $('poleKod').placeholder='Wpisz kod'; };
 $('btnMonety').onclick=()=>{ Dzwiek.start(); zapis.nielimitowane=!zapis.nielimitowane; zapisz(); odswiez(); };
 $('btnDzwiek').onclick=przelaczDzwiek; $('btnDzwiek2').onclick=przelaczDzwiek;
 $('btnReset').onclick=()=>{
@@ -3013,6 +3030,7 @@ function przyciskiAkcji(){
   });
 }
 window.addEventListener('keydown',e=>{
+  if (e.target && e.target.id==='poleKod') return;      // pisanie kodu nie steruje grą
   if (e.code==='Escape'||e.code==='KeyP'){ if (stan==='gra') pauza(); else wznow(); return; }
   if (['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code) || (stan==='gra' && ['Space','ShiftLeft','ShiftRight'].includes(e.code))){
     e.preventDefault(); Dzwiek.start(); klawisze.add(e.code); aktualizujWejscie(); }
