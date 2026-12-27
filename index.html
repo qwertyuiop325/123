@@ -273,6 +273,7 @@ const ULEPSZENIA = [
 ];
 const MAKS_POZIOM = 10;
 const WZROST_CENY = 1.42;          // każdy kolejny poziom ulepszenia droższy o 42%
+const MAKS_PREDKOSC = 100;           // najwyższa możliwa prędkość każdego auta w m/s (100 m/s = 360 km/h); wyżej fizyka mogłaby gubić zderzenia
 const KOD_MONET = 'MironMiron2137';   // kod z menu, który odblokowuje monety bez limitu (wielkość liter bez znaczenia)
 const WARTOSC_MONETY = 5;
 const INFO_O_PALIWIE = 100;          // ile metrów przed kanistrem pojawia się informacja (0 = wyłączona)
@@ -1549,7 +1550,7 @@ function krokFizyki(){
   A.vx += Fx/m*DT; A.vy += Fy/m*DT; A.w += M/A.I*DT;
   A.vx *= 1-0.015*DT;
   const v = Math.hypot(A.vx,A.vy);
-  if (v>42){ A.vx*=42/v; A.vy*=42/v; }
+  if (v>MAKS_PREDKOSC){ A.vx*=MAKS_PREDKOSC/v; A.vy*=MAKS_PREDKOSC/v; }
   A.w = Math.max(-9, Math.min(9, A.w));
   A.x += A.vx*DT + korX; A.y += A.vy*DT + korY; A.a += A.w*DT;
 
@@ -2697,11 +2698,11 @@ function rysujInfoPaliwo(u){
   ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.moveTo(w-u*1.25,u*0.45); ctx.lineTo(w-u*0.4,u); ctx.lineTo(w-u*1.25,u*1.55); ctx.fill();
   ctx.restore();
 }
-// prędkościomierz na dole pośrodku, między hamulcem a gazem; pełna skala trochę ponad prędkość maksymalną auta
+// prędkościomierz na dole pośrodku, między hamulcem a gazem; pełna skala trochę ponad prędkość maksymalną auta, a gdy części rozpędzą je bardziej, skala rośnie
 function rysujPredkosc(u, dt){
   const v=Math.hypot(G.auto.vx,G.auto.vy)*3.6;                      // m/s na km/h
   G.predkosc=G.predkosc==null?v:G.predkosc+(v-G.predkosc)*Math.min(1,dt*12);     // wygładzenie, żeby cyfry nie skakały
-  const r=u*2.7, x=W/2, y=H-u*1.5-8, skala=Math.ceil(G.p.vmax*3.6*1.25/20)*20, f=Math.min(1,G.predkosc/skala), a0=Math.PI*0.9, a1=Math.PI*2.1;
+  const r=u*2.7, x=W/2, y=H-u*1.5-8, skala=G.skalaPredk=Math.max(G.skalaPredk||0,Math.ceil(G.p.vmax*3.6*1.25/20)*20,Math.ceil(G.predkosc*1.05/20)*20), f=Math.min(1,G.predkosc/skala), a0=Math.PI*0.9, a1=Math.PI*2.1;
   ctx.save(); ctx.lineCap='round'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
   ctx.fillStyle='rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(x,y,r+u*0.55,a0,a1); ctx.closePath(); ctx.fill();
   ctx.lineWidth=u*0.42; ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.beginPath(); ctx.arc(x,y,r,a0,a1); ctx.stroke();

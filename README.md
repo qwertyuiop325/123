@@ -27,3 +27,5 @@ Surron Light Bee: wpis `surron` w `AUTA`. Pola dodatkowe: `moment` (ciąg od zer
 Monety bez limitu: odblokowuje je kod wpisany w menu (stała `KOD_MONET`).
 
 Instalacja na telefonie: `manifest.webmanifest` (nazwa, ikony, pełny ekran), `sw.js` (gra bez internetu) i pliki `ikona-*.png`. Sam `index.html` nadal działa bez nich.
+
+Najwyższa możliwa prędkość aut: `MAKS_PREDKOSC` (m/s, 100 = 360 km/h).
