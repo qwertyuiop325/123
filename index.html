@@ -176,7 +176,7 @@ const AUTA = [
     kolor:'#ffb703' },
   { id:'monster', nazwa:'Monster truck', opis:'Stabilny kolos, dużo pali', cena:11000,
     masa:1.8, sila:8.8, vmax:16, przyczepnosc:1.18, sztywnosc:80, tlumienie:12,
-    rozstaw:3.1, promien:0.86, paliwo:100, spalanie:4.9, obrot:4.2, podnoszenie:0.35, bezwladnosc:1.7,
+    rozstaw:3.1, promien:0.86, paliwo:100, spalanie:4.2, obrot:4.2, podnoszenie:0.35, bezwladnosc:1.7,
     kolor:'#3a86ff' },
   { id:'sport', nazwa:'Sportowe', opis:'Najszybsze, słabe na stromych podjazdach', cena:20000,
     masa:0.95, sila:6.3, vmax:29, przyczepnosc:0.98, sztywnosc:120, tlumienie:13,
@@ -184,7 +184,7 @@ const AUTA = [
     kolor:'#d62268' },
   { id:'czolg', nazwa:'Czołg', opis:'Gąsienice: wszędzie wjedzie, ale powoli', cena:15000,
     masa:2.8, sila:9.0, vmax:11.5, przyczepnosc:1.35, sztywnosc:100, tlumienie:14,
-    rozstaw:3.2, promien:0.5, paliwo:130, spalanie:4.4, obrot:3.0, podnoszenie:0.2, bezwladnosc:2.0,
+    rozstaw:3.2, promien:0.5, paliwo:130, spalanie:5.05, obrot:3.0, podnoszenie:0.2, bezwladnosc:2.0,
     kolor:'#6b8e3a' },
   { id:'skuter', nazwa:'Skuter śnieżny', opis:'Król śniegu i lodu, delikatny w powietrzu', cena:30000,
     masa:0.75, sila:9.2, vmax:21, przyczepnosc:1.05, sztywnosc:85, tlumienie:9.5,
@@ -195,7 +195,7 @@ const AUTA = [
     gasienica:0.25,                          // położenie przedniej rolki gąsienicy (tylna jest na końcu rozstawu)
     // na śniegu: jaka część straty przyczepności (śnieg, lód) znika, mnożnik hamowania w zaspie, dodatkowa stabilność, mnożniki spalania i obrotu w locie
     snieg:{ odzysk:0.8, lod:0.8, zaspy:0.35, stabilnosc:1, spalanie:0.75, obrot:0.4 },
-    bezSniegu:{ przyczepnosc:0.85, spalanie:1.25 },   // mnożniki na mapach bez śniegu
+    bezSniegu:{ przyczepnosc:0.95, spalanie:1, balans:{ od:0.35, sila:8 } },   // mnożniki na mapach bez śniegu i obrona przed wywrotką (jak w motocyklu)
     glowa:{ x:-0.25, y:1.22, r:0.27 },       // kierowca siedzi wyżej
     obrys:[[-1.4,-0.05],[-1.4,0.35],[-0.6,1.05],[0.25,0.95],[1.6,0.15],[1.5,-0.1],[0.3,-0.2]],
     ton:1.75,                                // wysokość dźwięku silnika
@@ -1237,7 +1237,7 @@ function start(idPoziomu, seed){
     if (czescDef(id).przycisk) akcje.push(id);
   }
   if (p.snieg && zimowy(poziom)){ p.stabilnosc+=p.snieg.stabilnosc; p.spalanie*=p.snieg.spalanie; p.obrot*=p.snieg.obrot; }
-  if (p.bezSniegu && !zimowy(poziom)){ p.przyczepnosc*=p.bezSniegu.przyczepnosc; p.spalanie*=p.bezSniegu.spalanie; }
+  if (p.bezSniegu && !zimowy(poziom)){ p.przyczepnosc*=p.bezSniegu.przyczepnosc; p.spalanie*=p.bezSniegu.spalanie; p.balans=p.bezSniegu.balans; }
   if (p.slabaGrawitacja && poziom.g<8){ const q=p.slabaGrawitacja; p.przyczepnosc*=q.przyczepnosc; p.stabilnosc+=q.stabilnosc; p.spalanie*=q.spalanie; }
   if (cz.obciaznik){ p.bezwladnosc*=cz.obciaznik.bezwladnosc; p.stabilnosc+=cz.obciaznik.stab; }
   if (cz.kontrola) p.obrot*=cz.kontrola.mnoznik;
