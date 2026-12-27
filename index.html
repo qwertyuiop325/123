@@ -520,7 +520,8 @@ const CZESCI = [
   { id:'oszczedzacz', nazwa:'Oszczędzacz paliwa', r:'epicka', opis:'Mniejsze spalanie.',
     par:{mnoznik:[0.85,0.65]}, efekt:v=>`spalanie −${proc(1-v.mnoznik)}` },
   { id:'odrzut', nazwa:'Silniki odrzutowe', r:'legendarna', opis:'Ciąg w stronę przodu auta. Energię uzupełniają kanistry.', przycisk:'ODRZUT',
-    par:{moc:[9,15],czas:[2,4.5]}, efekt:v=>`moc ${v.moc.toFixed(1)}, zapas ${v.czas.toFixed(1)} s` },
+    par:{moc:[7.5,12.5],czas:[2,4.5],limit:[1.35,1.35]},      // limit: ile razy ponad zwykłą prędkość auta działa ciąg
+    efekt:v=>`moc ${v.moc.toFixed(1)}, zapas ${v.czas.toFixed(1)} s` },
   { id:'turbo', nazwa:'Turbo', r:'legendarna', opis:'Moc i prędkość rosną, gdy długo trzymasz gaz.',
     par:{bonus:[0.25,0.6]}, efekt:v=>`do +${proc(v.bonus)} mocy` },
   { id:'opary', nazwa:'Jazda na oparach', r:'legendarna', opis:'Po skończeniu paliwa silnik działa jeszcze przez chwilę.',
@@ -1536,7 +1537,7 @@ function krokFizyki(){
       }
       if (id==='odrzut' && wcisniety && G.energia>0){
         G.energia=Math.max(0,G.energia-DT); G.odrzutDziala=true;
-        if (prz<vmax*1.7){ Fx+=c*m*G.cz.odrzut.moc*sg; Fy+=s*m*G.cz.odrzut.moc*sg; }
+        if (prz<vmax*G.cz.odrzut.limit){ Fx+=c*m*G.cz.odrzut.moc*sg; Fy+=s*m*G.cz.odrzut.moc*sg; }
         if (Math.random()<0.08) Dzwiek.grzechot();
       }
     });
