@@ -47,6 +47,7 @@ if (location.protocol.startsWith('http')){
   .pasek i{flex:1;height:8px;border-radius:2px;background:#46557c}
   .pasek i.pelny{background:#ffd166}
   .panel{background:#1f2f55;border-radius:18px;padding:16px 26px;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:280px}
+  .linia.moje{color:#ffd166}
   .linia{display:flex;justify-content:space-between;gap:30px;width:100%}
   .sterowanie{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(100px,26vmin,170px);height:clamp(80px,20vmin,120px);border-radius:22px;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.55);display:none;align-items:center;justify-content:center;font-weight:900;font-size:clamp(16px,4vmin,24px);touch-action:none}
   .sterowanie.wcisniety{background:rgba(255,209,102,.65)}
@@ -122,6 +123,12 @@ if (location.protocol.startsWith('http')){
   <div class="monety">🪙 <span class="stanMonet">0</span></div>
   <div class="karty" id="listaPoziomow"></div>
   <div class="rzad"><button data-ekran="menu">← Menu</button><button class="zloty" data-ekran="garaz">🔧 Garaż</button></div>
+</div>
+
+<div id="ekranRekordy" class="ekran">
+  <h2 id="tytulRekordow"></h2>
+  <div class="panel" id="tabelaRekordow"></div>
+  <div class="rzad"><button id="btnZRekordow">← Mapy</button></div>
 </div>
 
 <div id="ekranGaraz" class="ekran">
@@ -840,13 +847,19 @@ const SKRZYNKI = [
 const KLUCZ = 'gorski-zryw-v1';
 function nowyZapis(){
   return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
-           ulepszenia:{}, rekordy:{}, wyciszone:false, ostatniPoziom:'wzgorza',
+           ulepszenia:{}, rekordyAut:{}, wyciszone:false, ostatniPoziom:'wzgorza',
            czesci:{}, zestawy:{}, nielimitowane:false, kodMonet:false,
            nagrody:{}, darmowe:{} };
 }
 // Części usunięte z gry znikają ze starego zapisu, a gracz dostaje zwrot: za każdą kartę i za monety wydane na ulepszenia.
 const WYCOFANE = { odrzut:'legendarna' };
+let stareRekordy = false;                         // prawda tylko przy pierwszym uruchomieniu po zmianie: zapis miał jeszcze wspólne rekordy map
 let zapis = wczytaj();
+if (stareRekordy) zapisz();
+// rekordy: rekordyAut[mapa][auto] = metry
+const rekordAuta = (mapa, auto) => (zapis.rekordyAut[mapa]||{})[auto]||0;
+const rekordyMapy = mapa => Object.entries(zapis.rekordyAut[mapa]||{}).filter(([a,m])=>m>0 && AUTA.some(q=>q.id===a)).sort((a,b)=>b[1]-a[1]);      // [auto, metry] od najlepszego
+const nazwaAuta = id => (AUTA.find(a=>a.id===id)||{nazwa:id}).nazwa;
 function usunWycofane(z){
   for (const id in WYCOFANE){
     const r=WYCOFANE[id], st=z.czesci[id];
@@ -864,7 +877,9 @@ function wczytaj(){
   try{
     const d = JSON.parse(localStorage.getItem(KLUCZ));
     if (d && Array.isArray(d.auta)) {
+      if ('rekordy' in d){ delete d.rekordy; stareRekordy=true; }                       // stare rekordy znikają; nowe mają osobną nazwę, więc nic ich nie skasuje
       const z = Object.assign(nowyZapis(), d);
+      if (!z.rekordyAut || typeof z.rekordyAut!=='object') z.rekordyAut={};
       try{ return usunWycofane(JSON.parse(JSON.stringify(z))); }catch(e){ return z; }      // błąd w porządkach nie może skasować postępu
     }
   }catch(e){}
@@ -2325,7 +2340,7 @@ function start(idPoziomu, seed){
     paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0, punkty:0}, punkt:1, skrzynie:[], strefa:0, dystans:0,
     przedmioty:[], nastMoneta:25, nastKanister:110, prog:100,
     czasLotu:0, obrotLot:0, saltaLot:0, stoi:0, bezPaliwa:0, koniec:null, poKoncu:0,
-    teksty:[], czastki:[], kam:{x:4,y:0}, rekord: zapis.rekordy[idPoziomu]||0, los:losowy((seed||1)+7) };
+    teksty:[], czastki:[], kam:{x:4,y:0}, idAuta:zapis.wybraneAuto, rekord: rekordAuta(idPoziomu,zapis.wybraneAuto), los:losowy((seed||1)+7) };
   if (poziom.odcinki) G.nastKanister=teren.P.pierwszyKanister;
   G.kam.x=G.auto.x; G.kam.y=G.auto.y;
   zapis.ostatniPoziom = idPoziomu; zapisz();
@@ -2745,9 +2760,9 @@ function zakoncz(powod, wypadek){
   if (wypadek) Dzwiek.wypadek();
   const suma = G.monety + G.premie.salta + G.premie.lot + G.premie.dystans + G.premie.punkty;
   const d = Math.floor(G.dystans);
-  G.nowyRekord = d > (zapis.rekordy[G.poziom.id]||0);
+  G.nowyRekord = d > rekordAuta(G.poziom.id,G.idAuta);
   zapis.monety += suma;
-  if (G.nowyRekord) zapis.rekordy[G.poziom.id]=d;
+  if (G.nowyRekord) (zapis.rekordyAut[G.poziom.id]=zapis.rekordyAut[G.poziom.id]||{})[G.idAuta]=d;
   zapisz();
   G.suma=suma;
 }
@@ -2757,6 +2772,7 @@ function pokazWynik(){
   const w = (a,b)=>`<div class="linia"><span>${a}</span><b>${b}</b></div>`;
   $('wynik').innerHTML =
     w('Dystans', Math.floor(G.dystans)+' m') + (G.nowyRekord?'<div style="color:#8ef08e;font-weight:800">NOWY REKORD!</div>':'') +
+    w('Rekord: '+nazwaAuta(G.idAuta), rekordAuta(G.poziom.id,G.idAuta)+' m') +
     w('Zebrane monety', G.monety) + w('Premie: dystans', G.premie.dystans) +
     w('Premie: salta', G.premie.salta) + w('Premie: długie loty', G.premie.lot) +
     (G.poziom.odcinki ? w('Premie: punkty kontrolne', G.premie.punkty) : '') + G.skrzynie.map(n=>w('🎁 Darmowa skrzynka',n)).join('') +
@@ -4371,7 +4387,7 @@ function hud(dt){
 // ====================================================================
 function $(id){ return document.getElementById(id); }
 let stan='menu';
-const EKRANY={menu:'ekranMenu',poziomy:'ekranPoziomy',garaz:'ekranGaraz',pauza:'ekranPauza',wynik:'ekranWynik',skrzynki:'ekranSkrzynki'};
+const EKRANY={menu:'ekranMenu',poziomy:'ekranPoziomy',garaz:'ekranGaraz',pauza:'ekranPauza',wynik:'ekranWynik',skrzynki:'ekranSkrzynki',rekordy:'ekranRekordy'};
 
 function pokaz(nazwa){
   stan=nazwa;
@@ -4379,7 +4395,7 @@ function pokaz(nazwa){
   document.body.classList.toggle('wgrze', nazwa==='gra');
   zwolnijSterowanie();
   if (nazwa!=='gra') Dzwiek.motor(false,0,false);
-  if (['menu','poziomy','garaz','skrzynki'].includes(nazwa)){ G=null; odswiez(); }
+  if (['menu','poziomy','garaz','skrzynki','rekordy'].includes(nazwa)){ G=null; odswiez(); }
 }
 function odswiez(){
   document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=stanKonta());
@@ -4388,6 +4404,7 @@ function odswiez(){
   $('btnMonety').style.display = zapis.kodMonet?'':'none'; $('formKod').style.display = zapis.kodMonet?'none':'';
   $('btnMonety').textContent = bezLimitu()?'∞ Monety bez limitu: wł.':'∞ Monety bez limitu: wył.';
   if (stan==='poziomy') listaPoziomow();
+  if (stan==='rekordy') tabelaRekordow();
   if (stan==='garaz') garaz();
   if (stan==='skrzynki') listaSkrzynek();
 }
@@ -4395,11 +4412,21 @@ function element(tag, klasa, html){ const e=document.createElement(tag); if(klas
 function przycisk(tekst, klasa, akcja, wylaczony){
   const b=element('button',klasa,tekst); b.disabled=!!wylaczony; b.onclick=()=>{ Dzwiek.start(); akcja(); }; return b;
 }
+let mapaRekordow='wzgorza', przewPoziomow=0;
+function tabelaRekordow(){                        // wszystkie moje auta na jednej mapie, od najlepszego wyniku
+  $('tytulRekordow').textContent='🏆 '+POZIOMY.find(p=>p.id===mapaRekordow).nazwa;
+  const T=$('tabelaRekordow'); T.innerHTML='';
+  zapis.auta.filter(a=>AUTA.some(q=>q.id===a)).map(a=>[a,rekordAuta(mapaRekordow,a)]).sort((a,b)=>b[1]-a[1]).forEach(([a,m],i)=>{
+    const d=element('div','linia'+(a===zapis.wybraneAuto?' moje':''),`<span>${m?['🥇','🥈','🥉'][i]||(i+1)+'.':'–'} ${nazwaAuta(a)}</span><b>${m?m+' m':'brak rekordu'}</b>`); d.dataset.id=a; T.appendChild(d);
+  });
+}
 function listaPoziomow(){
   const L=$('listaPoziomow'); L.innerHTML='';
   for (const p of POZIOMY){
     const ma=zapis.poziomy.includes(p.id);
-    const d=element('div','karta',`<b>${p.nazwa}</b><canvas width="336" height="168"></canvas><div class="mala">Rekord: ${zapis.rekordy[p.id]||0} m</div>`);
+    const moj=rekordAuta(p.id,zapis.wybraneAuto), naj=rekordyMapy(p.id)[0];
+    const d=element('div','karta',`<b>${p.nazwa}</b><canvas width="336" height="168"></canvas><div class="mala">${nazwaAuta(zapis.wybraneAuto)}: <b>${moj?moj+' m':'brak rekordu'}</b><br>Najlepszy: ${naj?`${naj[1]} m (${nazwaAuta(naj[0])})`:'brak rekordu'}</div>`);
+    d.appendChild(przycisk('🏆 Rekordy','',()=>{ mapaRekordow=p.id; przewPoziomow=$('ekranPoziomy').scrollTop; pokaz('rekordy'); }));
     d.dataset.id=p.id;
     d.appendChild(ma ? przycisk('Jedź ▶','glowny',()=>rozpocznij(p.id))
       : przycisk('🔒 Odblokuj 🪙 '+p.cena,'zloty',()=>{
@@ -4647,6 +4674,7 @@ function pauza(){ if (stan==='gra' && G && !G.koniec) pokaz('pauza'); }
 function wznow(){ if (stan==='pauza'){ akumulator=0; if(document.activeElement) document.activeElement.blur(); pokaz('gra'); } }
 $('btnPauza').onclick=pauza;
 $('btnWznow').onclick=wznow;
+$('btnZRekordow').onclick=()=>{ pokaz('poziomy'); $('ekranPoziomy').scrollTop=przewPoziomow; };
 $('btnZakoncz').onclick=()=>{ zakoncz('Przejazd zakończony',false); pokazWynik(); };
 $('btnJeszcze').onclick=()=>rozpocznij(zapis.ostatniPoziom);
 

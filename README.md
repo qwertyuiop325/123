@@ -39,3 +39,12 @@ Mapa Zatoka Krakena: tempo trudności, strefy, nagrody i paliwo są w `ZATOKA`, 
 Rekin: wpis `rekin` w `AUTA`. Pole `plywa` ustawia pływanie: `zanurzenie` (jak głęboko siedzi w dołach z wodą), `opor`, `sruba` (ciąg na głębokiej wodzie) i `predkosc` (najszybciej na śrubie).
 
 Mapa Wielka Góra: wszystko jest w `GORA` w `index.html`. `ziarno` = kształt trasy, `stoki` = wysokość i stromizna gór na kolejnych odcinkach, `czesci` = wygląd, przyczepność i przeszkody każdej części oraz miejsca ustawione na stałe (`punkty`: jaskinie z długością, flipy, wietrzne ściany z siłą wiatru), `flipy` = kształt rampy, premia i obroty, `koniec` = lód i wiatr po 15 km. Trasa jest przy każdym przejeździe taka sama.
+
+Siedem ciężkich map (`PUSZCZA`, `PRZELECZ`, `KANION`, `HUTA`, `ORBITA`, `LUNAPARK`, `ZATOKA` w `index.html`) ma stałą trasę, taką samą przy każdym przejeździe i dla każdego auta. Ustawienia każdej z nich:
+- `ziarno` = układ trasy (inna liczba to inna trasa), `trudnosc` = jak szybko rosną przeszkody,
+- `stoki` = od którego metra, najmniejsza i największa wysokość gór, najmniejszy i największy kąt,
+- `czesci` = części trasy: wygląd, lista przeszkód i `punkty`, czyli miejsca ustawione na stałe,
+- `proba` w `punkty` = ściana, na której odpadają słabsze auta: `[przyczepność, wiatr, kąt, wysokość]`,
+- `kanistry`, `spalanie`, `ostatniKanister` = paliwo, `koniec` = lód i wiatr po 10 km.
+
+Rekordy: `rekordyAut` w zapisie gry, osobno dla każdej mapy i auta. Stare wspólne `rekordy` są usuwane przy pierwszym uruchomieniu.
