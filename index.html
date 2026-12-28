@@ -262,13 +262,14 @@ const AUTA = [
     poziomowanie:2.4,                        // w locie bez gazu i hamulca samo wraca do poziomu
     slabaGrawitacja:{ przyczepnosc:1.3, stabilnosc:0.35, spalanie:0.85 },   // premia tam, gdzie g < 8
     ton:0.75 },
-  { id:'poduszkowiec', nazwa:'Poduszkowiec', opis:'Płynie nad piachem i taśmami, słabo hamuje', cena:90000,
+  { id:'poduszkowiec', nazwa:'Poduszkowiec', opis:'Płynie nad piachem i taśmami, słabnie na stromych górach', cena:90000,
     masa:1.0, sila:8.6, vmax:20, przyczepnosc:1.0, sztywnosc:80, tlumienie:12,
     rozstaw:2.7, promien:0.62, paliwo:110, spalanie:4.4, obrot:4.4, podnoszenie:0, bezwladnosc:1.8,
     kolor:'#f4a019',
     osie:[0],
     balans:{ od:0.3, sila:6 },               // poduszka powietrzna broni się przed wywrotką
-    poduszka:{ tarcie:0.22, wLocie:0.4, wsteczny:5.5, grzaski:0.25 },   // chwyt podłoża, część ciągu w locie, siła hamowania śmigłem, mnożnik oporu błota, zasp i piachu
+    poduszka:{ tarcie:0.22, wLocie:0.4, wsteczny:5.5, grzaski:0.25,
+      stromo:{ od:0.6, pelna:0.9, strata:0.72 } },   // stromo: od jakiego kąta (radiany) śmigło słabnie, przy jakim najbardziej i jaką część ciągu wtedy traci; reszta: chwyt podłoża, część ciągu w locie, siła hamowania śmigłem, mnożnik oporu błota, zasp i piachu
     ton:1.35,
     nazwyUlepszen:{ silnik:'Śmigło', opony:'Dysze sterujące' } },
   { id:'varg', nazwa:'Stark Varg', opis:'80 KM i 938 Nm. Najmocniejszy start w grze', cena:500000,
@@ -1336,7 +1337,7 @@ class TerenOdcinkow extends Teren{
     for (const b of this.tocz) if (b.aktywna && Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
     for (const b of this.wiszace) if (b.stan===2 && Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
     for (const b of this.tlocz) if (Math.abs(b.x-x)<b.r+zasieg){ const h=this.prasaStan(b,this.czas).h; if (y>b.y+h+b.r) this.kolo(q,x,y,b.x,y,b.r,null); else this.kolo(q,x,y,b.x,b.y+h+b.r,b.r,null); }
-    for (const b of this.wahadla) if (Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
+    for (const b of this.wahadla) if (!(b.duch>0) && Math.abs(b.x-x)<b.r+zasieg) this.kolo(q,x,y,b.x,b.y,b.r,b);
     return q;
   }
   // --- stany maszyn w chwili t (sekundy przejazdu) ---
@@ -1395,6 +1396,7 @@ class TerenOdcinkow extends Teren{
       const n=q.i1-q.i0; for (let j=1;j<n;j++) this.h[q.i0+j]=q.y+q.a*Math.min(1,j/5,(n-j)/5)*(1-Math.cos((j*KROK+q.v*(t-(q.t0||0)))/q.fala*Math.PI*2)); }
     for (const q of this.wahadla) if (blisko(q.px)){
       const a=this.wahadloKat(q,t), b=this.wahadloKat(q,t+DT);
+      q.duch=Math.max(0,(q.duch||0)-DT); q.nosi=Math.hypot(A.x-q.x,A.y-q.y)<q.r+0.6 ? (q.nosi||0)+DT : 0; if (q.nosi>1.2){ q.duch=1.5; q.nosi=0; }      // kula ugrzęzła między kołami i nosi auto: niech spadnie na trasę
       q.x=q.px+Math.sin(a)*q.dl; q.y=q.py-Math.cos(a)*q.dl; q.vx=(Math.sin(b)-Math.sin(a))*q.dl/DT; q.vy=(Math.cos(a)-Math.cos(b))*q.dl/DT;
     }
     for (const q of this.tlocz) if (blisko(q.x)){ const f=this.prasaStan(q,t).faza; if (f===3&&q.bylo===2) Dzwiek.prasa(); q.bylo=f; }
@@ -2523,6 +2525,7 @@ function krokFizyki(){
   if (p.poduszka && zywy && (gaz!==ham)){
     const prz=A.vx*c+A.vy*s, czesc=naZiemi?1:p.poduszka.wLocie;
     let f=gaz ? sila*Math.max(0,Math.min(1,(vmax-prz)/(vmax*0.4))) : paliwoJest ? -p.poduszka.wsteczny*(p.przyczepnosc)*Math.max(0,Math.min(1,(6+prz)/3)) : 0;
+    if (gaz && naZiemi) f*=1-p.poduszka.stromo.strata*Math.max(0,Math.min(1,(A.a-p.poduszka.stromo.od)/(p.poduszka.stromo.pelna-p.poduszka.stromo.od)));      // na stromym podjeździe powietrze ucieka spod poduszki
     Fx+=c*m*f*czesc; Fy+=s*m*f*czesc;
   }
   // jeździec motocykla i poduszka powietrzna same bronią się przed wywrotką względem drogi
