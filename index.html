@@ -316,6 +316,8 @@ const ULEPSZENIA = [
   { id:'zbiornik',   nazwa:'Zbiornik',    opis:'Ilość paliwa',              cena:250 },
 ];
 const MAKS_POZIOM = 10;
+// mnożnik cen ulepszeń zależny od ceny auta: im droższe auto, tym droższe ulepszenia (Łazik 0.25, auto za 45 000 = 1, za 150 000 = 2.75)
+const DROZYZNA = cenaAuta => 0.25+cenaAuta/60000;
 const WZROST_CENY = 1.42;          // każdy kolejny poziom ulepszenia droższy o 42%
 const MAKS_PREDKOSC = 100;           // najwyższa możliwa prędkość każdego auta w m/s (100 m/s = 360 km/h); wyżej fizyka mogłaby gubić zderzenia
 const KOD_MONET = 'MironMiron2137';   // kod z menu, który odblokowuje monety bez limitu (wielkość liter bez znaczenia)
@@ -953,7 +955,7 @@ function wczytaj(){
 }
 function zapisz(){ try{ localStorage.setItem(KLUCZ, JSON.stringify(zapis)); }catch(e){} }
 function ulep(auto, co){ return (zapis.ulepszenia[auto] && zapis.ulepszenia[auto][co]) || 0; }
-function cenaUlepszenia(u, lvl){ return Math.round(u.cena * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
+function cenaUlepszenia(u, lvl, auto){ return Math.round(u.cena * DROZYZNA(AUTA.find(a=>a.id===auto).cena) * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
 
 // ---------- monety ----------
 // monety bez limitu działają dopiero po wpisaniu kodu; zakupy nic wtedy nie kosztują, a stan konta się nie zmienia
@@ -4608,7 +4610,7 @@ function garaz(){
   const U=$('listaUlepszen'); U.innerHTML='';
   const id=zapis.wybraneAuto, autoDef=AUTA.find(a=>a.id===id);
   for (const u of ULEPSZENIA){
-    const lvl=ulep(id,u.id), cena=cenaUlepszenia(u,lvl), maks=lvl>=MAKS_POZIOM;
+    const lvl=ulep(id,u.id), cena=cenaUlepszenia(u,lvl,id), maks=lvl>=MAKS_POZIOM;
     let pasek=''; for (let i=0;i<MAKS_POZIOM;i++) pasek+=`<i class="${i<lvl?'pelny':''}"></i>`;
     const d=element('div','ulep',`<div class="opis"><b>${(autoDef.nazwyUlepszen||{})[u.id]||u.nazwa}</b> <span class="mala">${lvl}/${MAKS_POZIOM} • ${(autoDef.opisyUlepszen||{})[u.id]||u.opis}</span><div class="pasek">${pasek}</div></div>`);
     d.dataset.id=u.id;
