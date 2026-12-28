@@ -353,7 +353,7 @@ const POZIOMY = [
     niebo:['#060b24','#1d3a63'], tlo:['#2b4a75','#1c3254'], grunt:'#33496b', wierzch:'#eef7ff', styl:'przelecz', widok:0.8 },
   { id:'kanion', nazwa:'Przeklęty Kanion', cena:80000, g:9.8, tarcie:0.8, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:2, burza:'226,170,104',
-    niebo:['#5a1f2e','#f08a4b'], tlo:['#a8492f','#7a2f26'], grunt:'#8c3f26', wierzch:'#e8a45c', styl:'kanion' },
+    niebo:['#5a1f2e','#f08a4b'], tlo:['#a8492f','#7a2f26'], grunt:'#8c3f26', wierzch:'#e8a45c', styl:'kanion', widok:0.8 },
   { id:'huta', nazwa:'Piekielna Huta', cena:120000, g:9.8, tarcie:0.85, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:3,
     niebo:['#120d14','#5c2413'], tlo:['#33262c','#211a20'], grunt:'#2c2d35', wierzch:'#8b93a3', styl:'huta' },
@@ -410,7 +410,7 @@ const PUSZCZA = {
   kombinacje: [0, 0.1, 0.55],     // szansa, że przeszkody następują prawie bez przerwy
   ostrzezenie: [16, 22, 30],      // ile metrów przed znakiem pojawia się napis
   kanistry: [90, 310, 390],      // odstęp kanistrów: coraz rzadziej
-  pierwszyKanister: 150, ostatniKanister: 14000,     // dalej kanistrów już nie ma
+  pierwszyKanister: 150, ostatniKanister:14000, kanisterWyzej:9,     // dalej kanistrów już nie ma
   spalanie: 1.3,                  // błoto: większe zużycie paliwa na całej mapie
   podwojnaOd: 1000, podwojnaSzansa: 0.4,   // dwie przepaście z wysepką
   punktCo: 250, premiaPunktu: k => 250*k,
@@ -459,7 +459,7 @@ const PRZELECZ = {                             // opis pól trasy jest przy PUSZ
   ],
   koniec: { od:10000, lodOd:15000, lod:0.4, wiatr:[0.1,5.5] },
   przerwa: [12, 12, 5], kombinacje: [0, 0.1, 0.55], ostrzezenie: [16, 22, 30],
-  kanistry: [75, 285, 330], pierwszyKanister: 150, ostatniKanister: 14000, spalanie: 1.6,
+  kanistry: [75, 285, 330], pierwszyKanister: 150, ostatniKanister:14000, kanisterWyzej:9, spalanie: 1.6,
   podwojnaOd: 1000, podwojnaSzansa: 0.45,
   lod: 0.57,                      // przyczepność lodu względem śniegu (0.7 × 0.57 ≈ 0.4)
   punktCo: 250, premiaPunktu: k => 300*k,
@@ -482,17 +482,33 @@ const ODCINKI_LODU = {
 };
 // ---------------- PRZEKLĘTY KANION, PIEKIELNA HUTA, CZARNA DZIURA ----------------
 // każda kolejna mapa startuje trudniej i szybciej dochodzi do maksimum
-const KANION = {
-  trudnosc: [[0,0.15],[200,0.75],[600,1.25],[1000,1.6],[2000,1.95],[5000,2]],
+const KANION = {                               // opis pól trasy jest przy PUSZCZA
+  trudnosc: [[0,0.2],[1000,0.65],[3000,1.1],[6000,1.5],[10000,1.85],[13000,2]],
   strefy: [
-    { od:0,    nazwa:'',                       moneta:30 },
-    { od:200,  nazwa:'Strefa trudna!',         moneta:30 },
-    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:45 },
-    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:70 },
-    { od:2000, nazwa:'PRZEKLEŃSTWO KANIONU!',  moneta:100 },
+    { od:0,     nazwa:'',                       moneta:30 },
+    { od:1000,  nazwa:'Strefa trudna!',         moneta:45 },
+    { od:3000,  nazwa:'Strefa bardzo trudna!',  moneta:70 },
+    { od:6000,  nazwa:'Strefa ekstremalna!',    moneta:100 },
+    { od:10000, nazwa:'PRZEKLEŃSTWO KANIONU!',  moneta:150 },
   ],
-  przerwa:[12,11,5], kombinacje:[0,0.15,0.55], ostrzezenie:[8,11,20],
-  kanistry:[230,230,260], pierwszyKanister:260, spalanie:1.5,
+  ziarno: 5516, sliskie:'Sypki piach, ślisko!', sliskieKol:'#f0c878',
+  stoki: [[0,13,20,31,40],[2000,21,35,41,50],[6000,32,60,46,58],[10000,38,72,48,62]],
+  rozped: 51, maksKat: 62,
+  okolica: [[0,0],[1500,60],[3000,20],[4600,110],[6300,150],[8200,30],[10000,-60],[16000,250]],
+  formy: { gSzczyt:2, gDolina:3, gZbocze:2, gSiodlo:2, gZjazd:2, gPolki:3, gPodwojny:2, gSciana:3, gUskok:1, gNawis:3 },
+  naZboczu: ['gejzery','chodnik','zamiec'],
+  czesci: [
+    { od:0,     id:'wawoz',    nazwa:'Czerwony wąwóz', grunt:null, wierzch:'#e8a45c', niebo:null, ozdoba:'stare', slisko:1, lista:{piaski:2,przepasc:2,wawoz:1,osuwisko:1,sciana:1}, punkty:[[750,'luki',1]] },
+    { od:1500,  id:'luki',     nazwa:'Kraina łuków', grunt:'#a85a30', wierzch:'#f2b872', niebo:'rgba(255,190,90,.3)', ozdoba:'iglica', slisko:1, lista:{most:2,przepasc:2,glazy:2,gejzery:1}, punkty:[[2000,'proba',[0.68,0,40,20]],[2400,'luki',2]] },
+    { od:3000,  id:'kopalnia', nazwa:'Stara kopalnia złota', grunt:'#5d4230', wierzch:'#d9a441', niebo:'rgba(70,35,20,.45)', ozdoba:'kopalnia', slisko:1, lista:{chodnik:3,osuwisko:2,glazy:1,most:1}, punkty:[[3050,'sztolnia',1],[3950,'proba',[0.62,0,47,30]],[4250,'sztolnia',2]] },
+    { od:4600,  id:'gran',     nazwa:'Grań sępów', grunt:'#7a3b2a', wierzch:'#f0c08a', niebo:'rgba(120,190,220,.35)', ozdoba:'sepy', slisko:1, lista:{przepasc:3,sciana:2,most:2,zamiec:1}, punkty:[[4700,'gran',1],[5500,'gran',2],[6050,'proba',[1,2.5,50,36]]] },
+    { od:6300,  id:'swiatynie', nazwa:'Zaginione świątynie', grunt:'#8a7348', wierzch:'#dcc88a', niebo:'rgba(60,110,70,.35)', ozdoba:'totemy', slisko:1, lista:{piaski:3,chodnik:2,gejzery:2,wawoz:1}, punkty:[[6350,'swiatynia',1],[7250,'luki',3],[7900,'proba',[0.45,0.6,50,40]],[8050,'swiatynia',2]] },
+    { od:8200,  id:'burza',    nazwa:'Piaskowa burza', grunt:'#b57a42', wierzch:'#f6d79a', niebo:'rgba(226,160,80,.5)', ozdoba:'kosci', slisko:0.92, lista:{zamiec:3,piaski:2,glazy:2,osuwisko:1}, punkty:[[8900,'gran',3],[9750,'proba',[0.85,2.9,51,42]]] },
+    { od:10000, id:'klatwa',   nazwa:'Dolina klątwy', grunt:'#3d1f3a', wierzch:'#b05aa8', niebo:'rgba(70,10,70,.5)', ozdoba:'klatwa', slisko:0.9, lista:{sciana:3,przepasc:2,gejzery:2,glazy:2,most:1,osuwisko:1}, punkty:[[10150,'swiatynia',3],[11200,'gran',4]] },
+  ],
+  koniec: { od:10000, lodOd:15000, lod:0.45, wiatr:[0.3,5.5] },
+  przerwa:[12,11,5], kombinacje:[0,0.15,0.55], ostrzezenie:[16,22,30],
+  kanistry:[0,280,350], minKanister:80, pierwszyKanister:150, ostatniKanister:14000, kanisterWyzej:9, spalanie:1.5,
   podwojnaOd:1000, podwojnaSzansa:0.4,
   punktCo:250, premiaPunktu:k=>400*k, nagrody:{ 500:'epicka', 1000:'legendarna', 2000:'legendarna' },
 };
@@ -501,12 +517,14 @@ const ODCINKI_KANIONU = {
   piaski:   { nazwa:'Ruchome piaski',   dlugosc:[10,20,34], tempo:[0.5,0.8,1.05], opor:[0.25,0.45,0.75], glebokosc:[2.4,2.4,2.2], znak:true },
   glazy:    { nazwa:'Toczące się głazy', ile:[1,3,7], promien:[0.4,0.6,1.1], stromizna:[0.22,0.33,0.42], masa:[0.35,0.4,0.7], predkosc:[8,9,13], odstep:[7,7,4], znak:true },
   osuwisko: { nazwa:'Spadające skały',  ile:[2,4,10], odstep:[7,5.5,4], promien:[0.3,0.42,0.65], drzenie:[1.2,1,0.75], znak:true },
-  przepasc: { nazwa:'Rozpadlina',       szerokosc:[4.5,8,13.8], spadek:[0.6,1.1,1.6], rozbieg:[22,18,14], znak:true },
+  przepasc: { nazwa:'Rozpadlina',       szerokosc:[4.5,8,12.5], spadek:[0.6,1.1,1.8], rozbieg:[22,25,32], znak:true },
   most:     { nazwa:'Linowy most',      dlugosc:[11,20,38], ugiecie:[0.4,0.7,1.3], zapas:[2.4,1.5,0.95], tempo:[3,4.8,9], znak:true },
   gejzery:  { nazwa:'Gejzery',          ile:[1,3,6], odstep:[10,9,7.5], okres:[4.4,3.8,3.2], sila:[15,20,26], znak:true },
   wawoz:    { nazwa:'Suchy wąwóz',      glebokosc:[4,8,15], zjazd:[0.6,0.9,1.25], podjazd:[0.55,0.85,1.05] },
   chodnik:  { nazwa:'Zawalony chodnik', dlugosc:[9,20,38], luz:[1.3,0.75,0.42], garb:[0.3,0.8,1.15], srodek:[0.12,0.14,0.28], znak:true },
   zamiec:   { nazwa:'Burza piaskowa',   dlugosc:[20,36,60], wiatr:[2.2,4.6,7.5], fala:[0.2,0.7,1.4] },
+  // miejsca szczególne (wersja 1-4 z listy punkty)
+  luki:{nazwa:'Skalne łuki',miejsce:true}, sztolnia:{nazwa:'Sztolnia z torami',miejsce:true}, gran:{nazwa:'Wąska grań! Skacz ze słupa na słup',miejsce:true}, swiatynia:{nazwa:'Zaginiona świątynia',miejsce:true}, proba:{nazwa:'Zdradliwe zbocze!',miejsce:true},
 };
 const HUTA = {
   trudnosc: [[0,0.2],[200,0.85],[600,1.35],[1000,1.7],[2000,2],[5000,2]],
@@ -1412,6 +1430,11 @@ const Gorzyste = Baza => class extends Baza{
     const [sl,wi,kat,H]=w; this.stok(6,30,14,14); this.zbocze(24,0); const x0=this.x; this.stok(H,kat,13,7); if (sl<1) this.mokre.push({x0:x0+3,x1:this.x-1,s:sl}); if (wi) this.wiatry.push({x0,x1:this.x+2,sila:wi,stala:true});
     this.zbocze(7,0); this.monetyNa(6); this.wDol(H,Math.min(48,kat));
   }
+  // rząd słupów nad przepaścią: krótki rozbieg, próg i skok na następny słup
+  wyspy(n, dlugosc, przerwa, prog, spadek){
+    for (let i=0;i<n;i++){ this.zbocze(Math.max(2,dlugosc-4),0); this.kat(prog,7); this.zbocze(1.5,this.nach); const x=this.x, y=this.y, sz=Math.round(przerwa(i)*2)/2; this.dol(sz,spadek); for (let j=0;j<3;j++) this.moneta(x+sz*(j+0.5)/3,y+1.7); this.nach=0; }
+    this.zbocze(dlugosc,0);
+  }
   gUskok(s,p){ this.uskok(s); this.zbocze(Math.min(20,6+s.H*0.3),0); p('dolina'); }
   gNawis(s,p){ this.nawis(s); this.zbocze(Math.min(22,8+s.H*0.3),0); p('dolina'); }
   // --- pościg: coś jedzie za autem aż do końca odcinka; x0 i x1 to początek i koniec ---
@@ -1503,7 +1526,7 @@ const Gorzyste = Baza => class extends Baza{
   }
   // --- zapytania ---
   // kanister na początku podjazdu: tam auto jedzie po ziemi i nad nim nie przeleci
-  miejsceKanistra(x){ this.generuj(x+500); const q=this.podjazdy.find(q=>q>=x-20 && q>this.ostKanister+90); return this.ostKanister=q||Math.max(x,this.ostKanister+90); }
+  miejsceKanistra(x){ this.generuj(x+500); const m=this.P.minKanister||90, q=this.podjazdy.find(q=>q>=x-20 && q>this.ostKanister+m); this.ostKanister=q||Math.max(x,this.ostKanister+m); return this.ostKanister+(q&&this.P.kanisterWyzej||0); }   // kanisterWyzej: tyle metrów w głąb podjazdu, żeby nie dało się nad nim przelecieć
   sliskosc(x){
     const K=this.P.koniec, b=this.czesc(x).slisko, m=this.mokre.find(q=>x>q.x0&&x<q.x1), w=m?m.s||0.7:1, l=super.sliskosc(x); if (x<K.od) return b*w*l;
     return (b+(K.lod-b)*Math.min(1,(x-K.od)/(K.lodOd-K.od)))*l*(m&&m.s||1);
@@ -1620,6 +1643,21 @@ class TerenMaszyn extends TerenOdcinkow{
     return super.bezpieczneX(x);
   }
   przed(id){ if (id==='przepasc' && ['piaski','zamiec','tloki','tasma'].includes(this.poprzedni)) this.zbocze(9,0); }
+}
+class TerenKanionu extends Gorzyste(TerenMaszyn){
+  luki(s,k,m){                                  // droga prowadzi po grzbietach naturalnych łuków skalnych
+    for (let i=0;i<1+m;i++){ const H=8+m*2.5+this.los(0,5), x=this.x, y=this.y; this.stok(H,Math.min(s.kat+3,this.P.rozped),10,9+i); this.monetyNa(3); this.stok(-H,Math.min(s.kat+3,56),9,11); this.ozdoby.push({typ:'luk',x,x1:this.x,y}); this.zbocze(this.los(3,8),0); }
+    this.wDol(12+m*4,s.minKat);
+  }
+  sztolnia(s,k,m){                              // kopalnia: tory, belki i wagoniki
+    this.zbocze(6,0); this.jama(s,k,60+m*35,null,{styl:'kopalnia',klocki:['zjazd','podjazd','prog','komora','zwezenie','stalaktyty','garby']}); const q=this.stropy[this.stropy.length-1]; this.ozdoby.push({typ:'tory',x:q.x0,x1:q.x1,nora:q}); this.gore(s.H,s.kat); this.wDol(s.H,s.minKat);
+  }
+  gran(s,k,m){                                  // słupy skalne nad przepaścią
+    this.gore(s.H*0.7,s.kat); this.zbocze(14,0); this.wyspy(1+m,15+k*2,()=>this.los(3.5,4.5)+k*3.5,15,0.9); this.wDol(s.H*0.8,s.minKat);
+  }
+  swiatynia(s,k,m){                             // niskie, kamienne korytarze i progi
+    this.gore(s.H*0.5,s.kat); this.jama(s,k,60+m*30,null,{styl:'swiatynia',klocki:['zwezenie','prog','garby','podjazd','zwezenie','komora','zjazd']}); this.wDol(s.H,s.minKat);
+  }
 }
 class TerenHuty extends TerenMaszyn{ get rodzajDolu(){ return 'surowka'; } }
 class TerenOrbity extends TerenMaszyn{ get rodzajDolu(){ return 'pustka'; } }
@@ -2023,7 +2061,7 @@ class TerenGory extends Gorzyste(TerenOdcinkow){
   jaskinia(s,k,dl){ this.jama(s,k,dl); }
   flip(s,k,w){ this.flipJ(s,k,w); }
 }
-const KLASY_TRAS = { puszcza:TerenPuszczy, przelecz:TerenPrzeleczy, kanion:TerenMaszyn, huta:TerenHuty, orbita:TerenOrbity, lunapark:TerenLunaparku, zatoka:TerenZatoki, gora:TerenGory };
+const KLASY_TRAS = { puszcza:TerenPuszczy, przelecz:TerenPrzeleczy, kanion:TerenKanionu, huta:TerenHuty, orbita:TerenOrbity, lunapark:TerenLunaparku, zatoka:TerenZatoki, gora:TerenGory };
 const TEKST_DOLU = { wawoz:'Kuba Korba spadł w przepaść!', woda:'Kuba Korba wpadł do morza!', zapadnia:'Kuba Korba wpadł w zapadnię!', surowka:'Kuba Korba wpadł do płynnej surówki!', pustka:'Kuba Korba odleciał w kosmos!' };
 
 // ====================================================================
@@ -3001,7 +3039,7 @@ function rysujMaszyny(X, Y, wid, t, ktora){
     if (ktora===3){ c.fillStyle='#ffb84a'; c.fillRect(x-r*0.9,y-r*0.16,r*1.8,r*0.32); c.fillStyle=t*3%2<1?'#ff3355':'#5a1020'; c.beginPath(); c.arc(x,y,r*0.2,0,7); c.fill(); }
   }
   for (let i=Math.floor(G.kam.x/7)-4;i<G.kam.x/7+7;i++){          // ozdoby przy drodze
-    const x=i*7+szum(i*2.7,9)*3, h=0.5+Math.abs(szum(i*1.9,14))*0.7; if (x<1||T.wDole(x,1.2)||T.bagnoW(x)||T.sekcje.some(q=>x>q.x0-1&&x<q.x1+1)) continue; const y=T.wys(x);
+    const x=i*7+szum(i*2.7,9)*3, h=0.5+Math.abs(szum(i*1.9,14))*0.7; if (x<1||T.wDole(x,1.2)||T.bagnoW(x)||T.czesc&&(T.czesc(x).ozdoba!=='stare'||T.stropW(x))||T.sekcje.some(q=>x>q.x0-1&&x<q.x1+1)) continue; const y=T.wys(x);
     if (ktora===1){ if (i%3){ c.strokeStyle='#4f7a44'; c.lineCap='round'; c.lineWidth=S*0.17; c.beginPath(); c.moveTo(X(x),Y(y)); c.lineTo(X(x),Y(y+h*1.5)); c.moveTo(X(x),Y(y+h*0.6)); c.lineTo(X(x+0.35),Y(y+h*0.6)); c.lineTo(X(x+0.35),Y(y+h)); c.stroke(); c.lineCap='butt'; }
       else { c.fillStyle='#efe2c8'; c.beginPath(); c.arc(X(x),Y(y+0.22),S*0.22,0,7); c.fill(); c.fillRect(X(x-0.12),Y(y+0.1),S*0.3,S*0.12); c.fillStyle='#4f2216'; c.beginPath(); c.arc(X(x+0.08),Y(y+0.24),S*0.06,0,7); c.fill(); } }
     else if (ktora===2){ c.fillStyle='#4a4f5c'; c.fillRect(X(x)-S*0.05,Y(y+h+0.5),S*0.1,S*(h+0.5)); poswiata(X(x),Y(y+h+0.5),S*0.9,'255,150,50',0.6); c.fillStyle='#ffd9a0'; c.beginPath(); c.arc(X(x),Y(y+h+0.5),S*0.13,0,7); c.fill(); }
@@ -3011,6 +3049,12 @@ function rysujMaszyny(X, Y, wid, t, ktora){
 // ---------- wielka góra ----------
 // ozdoby przy drodze w poszczególnych częściach map: (c, x, y, numer, losowa 0-1, czas); wymiary w S
 const ROSLINY = {
+  sepy(c,a,y,i,r,t){ if (i%3===1){ c.fillStyle='#efe2c8'; c.beginPath(); c.arc(a,y-S*0.22,S*0.24,0,7); c.fill(); c.fillRect(a-S*0.14,y-S*0.12,S*0.32,S*0.14); c.fillStyle='#3b1a12'; c.beginPath(); c.arc(a+S*0.08,y-S*0.24,S*0.06,0,7); c.fill(); return; } const h=S*(1.6+r*1.6); c.strokeStyle='#3a2018'; c.lineWidth=S*0.16; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.1,y-h); c.moveTo(a+S*0.05,y-h*0.6); c.lineTo(a+S*1.1,y-h*0.95); c.moveTo(a+S*0.05,y-h*0.45); c.lineTo(a-S*0.7,y-h*0.8); c.stroke();
+    if (i%3===0){ const x=a+S*0.95, yy=y-h*0.95-S*0.25; c.fillStyle='#1f1618'; c.beginPath(); c.ellipse(x,yy,S*0.24,S*0.4,0.25,0,7); c.fill(); c.fillStyle='#d98a7a'; c.beginPath(); c.arc(x-S*0.12,yy-S*0.42,S*0.12,0,7); c.fill(); c.fillStyle='#f0c050'; c.beginPath(); c.moveTo(x-S*0.2,yy-S*0.47); c.lineTo(x-S*0.42,yy-S*0.34); c.lineTo(x-S*0.18,yy-S*0.36); c.fill(); } },
+  totemy(c,a,y,i,r,t){ if (i%3===0){ const h=S*(2.4+r*1.8), w=S*0.5; c.fillStyle='#b8a066'; c.strokeStyle='#5a4a28'; c.lineWidth=2; c.fillRect(a-w,y-h,w*2,h+4); c.strokeRect(a-w,y-h,w*2,h+4); c.fillStyle='#8a7544'; c.fillRect(a-w*1.35,y-h-S*0.25,w*2.7,S*0.3); c.fillStyle='#3b3016'; for (const d of [0.22,0.6]){ const yy=y-h*(1-d); c.fillRect(a-w*0.65,yy,w*0.42,S*0.16); c.fillRect(a+w*0.23,yy,w*0.42,S*0.16); c.fillRect(a-w*0.45,yy+S*0.38,w*0.9,S*0.13); } if (i%2===0){ c.fillStyle='#7dffb0'; c.fillRect(a-w*0.55,y-h*0.78,w*0.22,S*0.1); c.fillRect(a+w*0.33,y-h*0.78,w*0.22,S*0.1); } }
+    else if (i%3===1){ c.fillStyle='#a8925a'; c.save(); c.translate(a,y); c.rotate(0.2-r*0.4); c.fillRect(-S*0.9,-S*0.35,S*1.8,S*0.45); c.fillStyle='rgba(60,45,20,.35)'; for (let j=-2;j<3;j++) c.fillRect(j*S*0.35,-S*0.35,S*0.05,S*0.45); c.restore(); } else { c.fillStyle='#4f7a44'; for (let j=-2;j<3;j++){ c.beginPath(); c.ellipse(a+j*S*0.22,y-S*(0.35+r*0.3),S*0.09,S*(0.4+r*0.3),j*0.35,0,7); c.fill(); } } },
+  kosci(c,a,y,i,r,t){ if (i%3===0){ c.strokeStyle='#f4ead0'; c.lineCap='round'; for (let j=0;j<4;j++){ const h=S*(1.6+Math.sin(j*0.9+0.4)*1.2+r), x=a+(j-1.5)*S*0.75; c.lineWidth=S*0.17; c.beginPath(); c.moveTo(x-S*0.1,y+4); c.quadraticCurveTo(x-S*0.75,y-h*0.7,x+S*0.25,y-h); c.stroke(); } c.lineCap='butt'; } else if (i%3===1){ c.fillStyle='#d9a868'; c.beginPath(); c.moveTo(a-S*1.3,y+4); c.quadraticCurveTo(a-S*0.2,y-S*(0.8+r*0.6),a+S*0.5,y-S*0.25); c.lineTo(a+S*1.2,y+4); c.fill(); } },
+  klatwa(c,a,y,i,r,t){ const h=S*(1.5+r*1.2); if (i%2){ c.strokeStyle='#241026'; c.lineWidth=S*0.13; c.beginPath(); c.moveTo(a,y+4); c.quadraticCurveTo(a+S*0.4,y-h*0.6,a-S*0.15,y-h); c.moveTo(a+S*0.18,y-h*0.5); c.lineTo(a+S*0.75,y-h*0.8); c.stroke(); return; } poswiata(a,y-h,S*1.5,'190,90,255',0.5+0.2*Math.sin(t*3+i)); c.fillStyle='#5a3a24'; c.fillRect(a-S*0.07,y-h,S*0.14,h+4); c.fillStyle='#efe2c8'; c.beginPath(); c.arc(a,y-h-S*0.1,S*0.3,0,7); c.fill(); c.fillRect(a-S*0.17,y-h+S*0.08,S*0.34,S*0.2); c.fillStyle='#b05aff'; c.beginPath(); c.arc(a-S*0.11,y-h-S*0.1,S*0.08,0,7); c.arc(a+S*0.11,y-h-S*0.1,S*0.08,0,7); c.fill(); },
   krysztalL(c,a,y,i,r,t){ krysztal(a,y+3,S*(0.8+r*1.5),-1,i%3?'#9fe8ff':'#b9b4ff'); if (i%3===0) poswiata(a,y-S*0.8,S*2.2,'120,220,255',0.4); },
   wyciag(c,a,y,i,r,t){ if (i%4===0){ const h=S*5.2; c.fillStyle='#38435c'; c.fillRect(a-S*0.14,y-h,S*0.28,h+4); c.fillRect(a-S*1.1,y-h,S*2.2,S*0.2); c.strokeStyle='#1d2434'; c.lineWidth=2; c.beginPath(); c.moveTo(a-S*14,y-h+S*0.6); c.quadraticCurveTo(a-S*7,y-h+S*1.4,a,y-h); c.quadraticCurveTo(a+S*7,y-h+S*1.4,a+S*14,y-h+S*0.6); c.stroke();
       const gx=a-S*0.9, gy=y-h+S*0.15; c.fillStyle='#c94b4b'; prostokat(c,gx-S*0.6,gy+S*0.7,S*1.2,S*1.1,S*0.2); c.fill(); c.fillStyle='#bfe6ff'; c.fillRect(gx-S*0.42,gy+S*0.9,S*0.84,S*0.4); c.strokeStyle='#1d2434'; c.beginPath(); c.moveTo(gx,gy); c.lineTo(gx,gy+S*0.7); c.stroke(); }
@@ -3037,6 +3081,11 @@ const ROSLINY = {
 };
 // większe elementy ustawione na trasie: (c, element, X, Y, czas, teren)
 const OZDOBY = {
+  luk(c,q,X,Y,t,T){ const a=q.x+(q.x1-q.x)*0.2, b=q.x1-(q.x1-q.x)*0.2, sz=b-a, g=c.createLinearGradient(0,Y(q.y+12),0,Y(q.y-4)); g.addColorStop(0,'#c25b3f'); g.addColorStop(1,'#f0a055'); c.beginPath(); c.moveTo(X(a),Y(q.y-5)); for (let i=0;i<=20;i++){ const x=a+sz*i/20; c.lineTo(X(x),Y(Math.min(T.wys(x)-2.6,q.y-5+(T.wys((a+b)/2)-q.y+2.4)*Math.sqrt(Math.max(0,1-(i/10-1)**2))))); } c.lineTo(X(b),Y(q.y-5)); c.closePath(); c.fillStyle=g; c.fill(); c.strokeStyle='rgba(60,20,12,.55)'; c.lineWidth=S*0.22; c.stroke();
+    c.fillStyle='rgba(120,45,30,.55)'; c.beginPath(); c.moveTo(X(a+sz*0.25),Y(q.y-5)); c.lineTo(X(a+sz*0.36),Y(q.y-0.5)); c.lineTo(X(a+sz*0.5),Y(q.y-0.8)); c.lineTo(X(a+sz*0.68),Y(q.y-5)); c.fill(); },
+  tory(c,q,X,Y,t,T){ const x0=Math.max(q.x,G.kam.x-W/S*0.5), x1=Math.min(q.x1,G.kam.x+W/S); c.fillStyle='#7a5530'; for (let x=Math.ceil(x0/1.1)*1.1;x<x1;x+=1.1) c.fillRect(X(x)-S*0.12,Y(T.wys(x)-0.02),S*0.24,S*0.2); c.strokeStyle='#b9c0cc'; c.lineWidth=S*0.09; c.beginPath(); for (let x=x0;x<=x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)+0.03)); c.stroke();
+    for (let i=Math.ceil(q.x/9);i*9<q.x1-2;i++){ const x=i*9, y=T.wys(x), g=T.stropWys(q.nora,x); if (x<x0-2||x>x1+2||x<q.x+2) continue; c.fillStyle='#6e4c2c'; c.strokeStyle='#2b1c10'; c.lineWidth=1.5; c.fillRect(X(x)-S*0.14,Y(g),S*0.28,Y(y)-Y(g)); c.strokeRect(X(x)-S*0.14,Y(g),S*0.28,Y(y)-Y(g)); c.fillRect(X(x)-S*1.1,Y(g)-S*0.05,S*2.2,S*0.24);
+      if (i%3===0){ const w=x+4, k=T.wys(w)+0.35; c.save(); c.translate(X(w),Y(k)); c.rotate(-Math.atan((T.wys(w+1)-T.wys(w-1))/2)); c.globalAlpha=0.75; c.fillStyle='#4a4f5c'; c.beginPath(); c.moveTo(-S*0.8,-S*0.9); c.lineTo(S*0.8,-S*0.9); c.lineTo(S*0.6,0); c.lineTo(-S*0.6,0); c.fill(); c.fillStyle='#ffcf4a'; for (const d of [-0.45,-0.1,0.3]){ c.beginPath(); c.arc(d*S,-S*0.95,S*0.24,0,7); c.fill(); } c.fillStyle='#22252d'; for (const d of [-0.4,0.4]){ c.beginPath(); c.arc(d*S,S*0.08,S*0.2,0,7); c.fill(); } c.restore(); } } },
   prog(c,q,X,Y,t,T){ c.fillStyle='#5b4632'; for (let x=q.x+3;x<q.x1;x+=4){ c.fillRect(X(x)-S*0.1,Y(T.wys(x)-0.3),S*0.2,S*3); } c.strokeStyle='#e63946'; c.lineWidth=S*0.14; for (const d of [0.42]){ c.beginPath(); for (let x=q.x;x<=q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-d)); c.stroke(); } c.strokeStyle='#7fd4f5'; c.lineWidth=2.5; c.beginPath(); for (let x=q.x;x<=q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)+0.05)); c.stroke();
     const x=X(q.x1), y=Y(T.wys(q.x1)); c.fillStyle='#38435c'; c.fillRect(x-S*2.6,y-S*4.2,S*0.16,S*4.2); c.fillStyle='#e63946'; prostokat(c,x-S*4.2,y-S*5,S*3.4,S*1,S*0.15); c.fill(); c.fillStyle='#fff'; c.font=`900 ${S*0.68}px system-ui`; c.textAlign='center'; c.fillText('SKOK!',x-S*2.5,y-S*4.26); },
   wodospad(c,q,X,Y,t,T){ for (let x=q.x+3,i=0;x<q.x1-3;x+=0.9,i++){ const a=T.wys(x), k=(T.wys(x+1)-T.wys(x-1))/2; if (k<0.3) continue; const dl=2.4+Math.abs(szum(i*1.7,5))*4; c.fillStyle=i%3?'rgba(150,226,250,.85)':'rgba(230,250,255,.9)'; c.beginPath(); c.moveTo(X(x-0.45),Y(a-0.05)); c.lineTo(X(x+0.45),Y(a+k*0.4)); c.lineTo(X(x+0.1),Y(a-dl)); c.fill(); } },
@@ -3055,6 +3104,10 @@ const GONCY = {
 };
 // wygląd wnętrz: kol = skała, wn = wnętrze, brzeg = krawędź stropu, blask = kolor światła, swiatlo = lampy
 const STYLE_JASKIN = {
+  kopalnia:{ kol:'#5b4028', wn:'#1f150d', plama:'#2e2014', brzeg:'#a58055', zab:'#7a5a3a', blask:'255,185,80',
+    swiatlo(c,x,y,gora,i,t){ if (gora){ c.strokeStyle='#15100a'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+S*0.55); c.stroke(); c.fillStyle='#ffdf8a'; c.beginPath(); c.arc(x,y+S*0.72,S*0.2,0,7); c.fill(); } else { c.fillStyle='#ffcf4a'; for (const [d,h] of [[-0.3,0.2],[0,0.34],[0.28,0.18]]){ c.beginPath(); c.moveTo(x+(d-0.16)*S,y); c.lineTo(x+d*S,y-h*S*1.4); c.lineTo(x+(d+0.16)*S,y); c.fill(); } } } },
+  swiatynia:{ kol:'#97804c', wn:'#2a2213', plama:'#3a2f1a', brzeg:'#e0cc8c', zab:'#b8a066', blask:'255,140,50', cegly:true, tlo(c,x,y,i,r){ c.fillStyle='rgba(150,125,70,.28)'; c.fillRect(x-S*0.55,y-S*5,S*1.1,S*5.4); c.fillRect(x-S*0.8,y-S*5,S*1.6,S*0.4); if (i%2){ c.fillStyle='rgba(125,255,176,.4)'; c.beginPath(); c.ellipse(x,y-S*2.6,S*0.3,S*0.15,0,0,7); c.fill(); } },
+    swiatlo(c,x,y,gora,i,t){ const yy=gora?y+S*0.55:y-S*1.1; c.fillStyle='#4a3820'; c.fillRect(x-S*0.08,yy,S*0.16,S*(gora?0.6:1.15)); c.fillStyle='#ff8a2e'; c.beginPath(); c.ellipse(x,yy-S*0.12,S*0.17,S*(0.36+0.07*Math.sin(t*13+i)),0,0,7); c.fill(); c.fillStyle='#ffe58a'; c.beginPath(); c.ellipse(x,yy-S*0.05,S*0.09,S*0.2,0,0,7); c.fill(); } },
   lod:{ kol:'#4a9cc9', wn:'#0f3352', plama:'#17486e', brzeg:'#dff8ff', zab:'#a9e8fb', blask:'110,215,255',
     swiatlo(c,x,y,gora,i,t){ if (gora) for (const [d,h] of [[-0.35,0.7],[0,1.25],[0.32,0.55]]) rysujSopel(x+d*S,y+h*S,S*0.14,h*S+4); else krysztal(x,y,S*0.8,-1,i%2?'#bdf1ff':'#a9b8ff'); } },
   drzewo:{ kol:'#4a2f1b', wn:'#24150b', plama:'#331f11', brzeg:'#8a5c34', zab:'#7a5232', blask:'150,235,120', pion:1.7, tlo(c,x,y,i,r){ c.strokeStyle='rgba(120,80,45,.35)'; c.lineWidth=S*0.14; for (const q of [0.5,1,1.6,2.3]){ c.beginPath(); c.ellipse(x,y-S*2.4,S*q*0.8,S*q,0.2,0,7); c.stroke(); } },
