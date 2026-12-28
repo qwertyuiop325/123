@@ -50,3 +50,5 @@ Siedem ciężkich map (`PUSZCZA`, `PRZELECZ`, `KANION`, `HUTA`, `ORBITA`, `LUNAP
 Rekordy: `rekordyAut` w zapisie gry, osobno dla każdej mapy i auta. Stare wspólne `rekordy` są usuwane przy pierwszym uruchomieniu.
 
 Reset monet: przy pierwszym uruchomieniu nowej wersji każdy zapis dostaje `MONETY_PO_RESECIE` monet, a monety bez limitu się wyłączają. Żeby zrobić to jeszcze raz, zwiększ `NR_RESETU` o 1.
+
+Premie za dystans i za punkty kontrolne są jednorazowe: płacą tylko za metry dalej niż rekord danego auta na danej mapie (`G.rekord` w `logikaTrasy` i `logika`).

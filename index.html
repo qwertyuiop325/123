@@ -2356,7 +2356,7 @@ function logikaTrasy(){
   const T=G.teren, P=T.P;
   while (G.auto.x-4 >= G.punkt*P.punktCo){
     const m=G.punkt*P.punktCo, n=P.premiaPunktu(G.punkt);
-    G.premie.punkty+=n; G.punkt++; napis('Punkt kontrolny '+m+' m! +'+n,'#8ef08e'); Dzwiek.premia();
+    G.punkt++; if (m>G.rekord){ G.premie.punkty+=n; napis('Punkt kontrolny '+m+' m! +'+n,'#8ef08e'); Dzwiek.premia(); }      // premia tylko raz: za metry dalej niż rekord tego auta na tej mapie
     const sk=P.nagrody[m], klucz=G.poziom.id+m;
     if (sk && !zapis.nagrody[klucz]){          // oznaczenie i skrzynka w jednym zapisie
       zapis.nagrody[klucz]=true; zapis.darmowe[sk]=(zapis.darmowe[sk]||0)+1; zapisz();
@@ -2700,7 +2700,8 @@ function logika(naZiemi, dotyk, gaz){
   G.dystans = Math.max(G.dystans, A.x-4);
   while (G.dystans >= G.prog){
     const n = PREMIA_DYSTANS(Math.round(G.prog/100));
-    G.premie.dystans += n; napis(G.prog+' m! +'+n); Dzwiek.premia(); G.prog += 100;
+    if (G.prog>G.rekord){ G.premie.dystans += n; napis(G.prog+' m! +'+n); Dzwiek.premia(); }      // jak wyżej: tylko poza rekordem
+    G.prog += 100;
   }
   // lot i salta
   if (naZiemi===0 && !dotyk){
