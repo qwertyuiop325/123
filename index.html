@@ -350,7 +350,7 @@ const POZIOMY = [
     niebo:['#0a1626','#24485a'], tlo:['#15303a','#0f232b'], grunt:'#3d2b20', wierzch:'#6fa352', styl:'puszcza', widok:0.8 },
   { id:'przelecz', nazwa:'Lodowa Przełęcz', cena:60000, g:9.8, tarcie:0.7, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, snieg:true,
-    niebo:['#060b24','#1d3a63'], tlo:['#2b4a75','#1c3254'], grunt:'#33496b', wierzch:'#eef7ff', styl:'przelecz' },
+    niebo:['#060b24','#1d3a63'], tlo:['#2b4a75','#1c3254'], grunt:'#33496b', wierzch:'#eef7ff', styl:'przelecz', widok:0.8 },
   { id:'kanion', nazwa:'Przeklęty Kanion', cena:80000, g:9.8, tarcie:0.8, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:2, burza:'226,170,104',
     niebo:['#5a1f2e','#f08a4b'], tlo:['#a8492f','#7a2f26'], grunt:'#8c3f26', wierzch:'#e8a45c', styl:'kanion' },
@@ -433,17 +433,33 @@ const ODCINKI = {
 };
 
 // ---------------- LODOWA PRZEŁĘCZ: TRUDNOŚĆ ----------------
-const PRZELECZ = {
-  trudnosc: [[0,0.1],[200,0.6],[600,1.2],[1000,1.55],[2000,1.9],[5000,2]],   // tempo wzrostu, jak w PUSZCZA
+const PRZELECZ = {                             // opis pól trasy jest przy PUSZCZA
+  trudnosc: [[0,0.15],[1000,0.6],[3000,1.05],[6000,1.45],[10000,1.8],[13000,2]],
   strefy: [
-    { od:0,    nazwa:'',                       moneta:20 },
-    { od:200,  nazwa:'Strefa trudna!',         moneta:20 },
-    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:35 },
-    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:55 },
-    { od:2000, nazwa:'LODOWY KOSZMAR!',        moneta:80 },
+    { od:0,     nazwa:'',                       moneta:20 },
+    { od:1000,  nazwa:'Strefa trudna!',         moneta:35 },
+    { od:3000,  nazwa:'Strefa bardzo trudna!',  moneta:55 },
+    { od:6000,  nazwa:'Strefa ekstremalna!',    moneta:80 },
+    { od:10000, nazwa:'LODOWY KOSZMAR!',        moneta:120 },
   ],
-  przerwa: [12, 12, 5], kombinacje: [0, 0.1, 0.55], ostrzezenie: [8, 10, 20],
-  kanistry: [230, 230, 265], pierwszyKanister: 285, spalanie: 1.6,
+  ziarno: 9031, sliskie:'Goły lód, ślisko!', sliskieKol:'#3cc4f0',
+  stoki: [[0,12,19,28,36],[2000,20,32,36,45],[6000,28,52,42,51],[10000,36,65,44,56]],      // śnieg jest śliski, więc kąty są mniejsze niż w Puszczy
+  rozped: 45, maksKat: 56,
+  okolica: [[0,0],[1400,-30],[2800,-70],[4400,20],[6200,110],[8300,60],[10000,130],[16000,420]],
+  formy: { gSzczyt:3, gDolina:3, gZbocze:3, gSiodlo:2, gZjazd:3, gPolki:1, gPodwojny:3, gSciana:2, gUskok:2, gNawis:1 },
+  naZboczu: ['muldy','jaskinia','zamiec'],
+  czesci: [
+    { od:0,     id:'las',      nazwa:'Zaśnieżony las', grunt:null, wierzch:'#eef7ff', niebo:null, ozdoba:'swierkS', slisko:1, lista:{muldy:2,szczelina:2,zaspy:1,kule:1,sciana:1}, punkty:[[800,'mamucia',1]] },
+    { od:1400,  id:'jezioro',  nazwa:'Zamarznięte jeziora', grunt:'#2d6f93', wierzch:'#c8f4ff', niebo:'rgba(60,190,220,.28)', ozdoba:'lod', slisko:0.95, lista:{tafla:3,muldy:1,zamiec:1,szczelina:2}, punkty:[[1850,'proba',[0.66,0,36,20]],[2300,'wodospad',1]] },
+    { od:2800,  id:'wnetrze',  nazwa:'Serce lodowca', grunt:'#3f8fbf', wierzch:'#e8fbff', niebo:'rgba(20,60,130,.45)', ozdoba:'krysztalL', slisko:0.95, lista:{jaskinia:2,sople:2,sciana:1,muldy:1}, punkty:[[2850,'grota',1],[3700,'proba',[0.62,0,42,30]],[4000,'grota',2]] },
+    { od:4400,  id:'osrodek',  nazwa:'Opuszczony ośrodek narciarski', grunt:'#46597a', wierzch:'#ffffff', niebo:'rgba(255,170,190,.2)', ozdoba:'wyciag', slisko:1, lista:{skocznia:3,kule:2,muldy:2,zaspy:1}, punkty:[[4500,'mamucia',2],[5200,'lawina',1],[5900,'proba',[0.46,0,46,36]]] },
+    { od:6200,  id:'zawieja',  nazwa:'Biała zawieja', grunt:'#5f7390', wierzch:'#f4f9ff', niebo:'rgba(190,210,230,.42)', ozdoba:'balwany', slisko:0.95, lista:{zamiec:3,zaspy:2,szczelina:2,tafla:1,sople:1}, punkty:[[6700,'wodospad',2],[7600,'proba',[0.38,0,47,40]],[7900,'lawina',2]] },
+    { od:8300,  id:'wyprawa',  nazwa:'Ostatni obóz', grunt:'#3a4a68', wierzch:'#d5e4f5', niebo:'rgba(30,25,70,.45)', ozdoba:'oboz', slisko:0.95, lista:{sciana:2,kule:2,sople:2,skocznia:1,tafla:1}, punkty:[[8700,'mamucia',3],[9400,'grota',3],[9750,'proba',[0.29,0,48,42]]] },
+    { od:10000, id:'otchlan',  nazwa:'Lodowa otchłań', grunt:'#1d3f6b', wierzch:'#7fe0ff', niebo:'rgba(8,14,60,.5)', ozdoba:'kolceL', slisko:0.85, lista:{sciana:3,szczelina:3,sople:2,tafla:2,kule:1}, punkty:[[10200,'lawina',3],[11400,'wodospad',3]] },
+  ],
+  koniec: { od:10000, lodOd:15000, lod:0.4, wiatr:[0.1,5.5] },
+  przerwa: [12, 12, 5], kombinacje: [0, 0.1, 0.55], ostrzezenie: [16, 22, 30],
+  kanistry: [75, 285, 330], pierwszyKanister: 150, ostatniKanister: 14000, spalanie: 1.6,
   podwojnaOd: 1000, podwojnaSzansa: 0.45,
   lod: 0.57,                      // przyczepność lodu względem śniegu (0.7 × 0.57 ≈ 0.4)
   punktCo: 250, premiaPunktu: k => 300*k,
@@ -452,7 +468,7 @@ const PRZELECZ = {
 // wartości [łatwa wersja, pełna trudność, maksimum]
 const ODCINKI_LODU = {
   sciana:   { nazwa:'Oblodzona ściana',    stromizna:[0.5,0.85,1.25], wysokosc:[5,12,24], rozbieg:[16,16,12], lod:[0.2,0.35,0.5] },
-  szczelina:{ nazwa:'Szczelina lodowcowa', szerokosc:[4,7.5,13.5], spadek:[0.6,1.1,1.6], rozbieg:[22,19,15], znak:true },
+  szczelina:{ nazwa:'Szczelina lodowcowa', szerokosc:[4,7.5,12.5], spadek:[0.6,1.1,1.8], rozbieg:[22,25,32], znak:true },
   tafla:    { nazwa:'Pękający lód',        dlugosc:[10,18,34], ugiecie:[0.12,0.2,0.35], wytrzymalosc:[2.2,1.4,0.75], zapas:[2.6,1.6,0.9], tempo:[3,4.5,9], znak:true },
   sople:    { nazwa:'Spadające sople',     ile:[2,5,12], odstep:[7,5,3.4], promien:[0.26,0.4,0.65], drzenie:[1.1,0.85,0.6], znak:true },
   kule:     { nazwa:'Śnieżne kule',        ile:[1,3,7], promien:[0.5,0.8,1.5], wzrost:[0.02,0.035,0.07], stromizna:[0.22,0.32,0.46], masa:[0.25,0.35,0.8], predkosc:[8,9,15], odstep:[7,7,4], znak:true },
@@ -461,6 +477,8 @@ const ODCINKI_LODU = {
   jaskinia: { nazwa:'Lodowa jaskinia',     dlugosc:[9,18,36], luz:[1.4,0.75,0.38], garb:[0.3,0.8,1.2], srodek:[0.12,0.12,0.24], sople:[0.4,0.8,1.5], znak:true },
   zamiec:   { nazwa:'Zamieć',              dlugosc:[18,32,55], wiatr:[2,4.5,8], fala:[0.2,0.7,1.4] },
   skocznia: { nazwa:'Skocznia narciarska', stromizna:[0.35,0.55,0.85], dlugosc:[14,25,42], spadek:[0.8,2,4.2], ladowanie:[18,28,46] },
+  // miejsca szczególne (wersja 1-3 z listy punkty)
+  grota:{nazwa:'Wielka lodowa grota',miejsce:true}, lawina:{nazwa:'LAWINA! Nie zwalniaj!',miejsce:true}, mamucia:{nazwa:'Wielka skocznia',miejsce:true}, wodospad:{nazwa:'Zamarznięty wodospad',miejsce:true}, proba:{nazwa:'Oblodzona skarpa!',miejsce:true},
 };
 // ---------------- PRZEKLĘTY KANION, PIEKIELNA HUTA, CZARNA DZIURA ----------------
 // każda kolejna mapa startuje trudniej i szybciej dochodzi do maksimum
@@ -1552,7 +1570,24 @@ class TerenPuszczy extends Gorzyste(TerenOdcinkow){
   }
 }
 
-class TerenPrzeleczy extends TerenOdcinkow{
+class TerenPrzeleczy extends Gorzyste(TerenOdcinkow){
+  grota(s,k,m){                                 // długa jaskinia w litym lodzie
+    this.zbocze(6,0); this.jama(s,k,70+m*35,null,{styl:'lod',klocki:['podjazd','zjazd','mokro','stalaktyty','komora','garby','zwezenie','stalaktyty']}); this.gore(s.H,s.kat); this.wDol(s.H,s.minKat);
+  }
+  lawina(s,k,m){                                // lawina goni auto przez cały długi zjazd
+    this.gore(s.H,s.kat); this.zbocze(8,0); this.monetyNa(4); const x0=this.x+4;
+    for (let i=0;i<2+m;i++){ this.stok(-this.los(9,14),this.los(20,27),14,18); const a=0.3+k*0.35, n=2+Math.floor(this.r()*2); this.wstaw(n*11,x=>a*(1-Math.cos(x/11*Math.PI*2))-x*0.12); this.nach=-0.12; this.monetyNa(3); if (i%2) this.stok(this.los(3,5),24,12,10); }
+    this.poscig('lawina','LAWINA!','Lawina zasypała Kubę Korbę!',x0,this.x,8.5+m*1.8,30-m*2); this.zjazdH=10; this.zbocze(22,0.05);
+  }
+  mamucia(s,k,m){                               // długi rozbieg, próg i lądowanie na stoku
+    const H=20+m*6; this.gore(H,Math.min(s.kat,this.P.rozped)); this.zbocze(7,0); const x0=this.x; this.stok(-H*0.72,33+m*2,14,22); this.kat(7+m*2,30); const x=this.x, y=this.y; this.ozdoby.push({typ:'prog',x:x0,x1:x});
+    for (let i=0;i<9;i++) this.moneta(x+2+i*2.6,y+1.9+i*0.22-i*i*0.13);
+    this.h.push(y-1.2,y-2.4); this.nach=-0.5; this.zbocze(14+m*3,-0.42,0.1); this.stok(-10-m*4,33,40,34); this.zjazdH=12+m*4; this.poZjezdzie=this.x; this.zbocze(10,0);
+  }
+  wodospad(s,k,m){                              // lodowe progi zamarzniętego wodospadu: strome ścianki z gołego lodu i krótkie półki
+    this.zbocze(10,0); const x0=this.x, y0=this.y, n=3+m; for (let i=0;i<n;i++){ const a=this.x; this.stok(5.5+k*3,Math.min(38+k*12,this.P.rozped+2),i?9:13,5); this.mokre.push({x0:a+3,x1:this.x-2,s:0.75-k*0.17}); this.zbocze(this.los(8,11),0); this.monetyNa(2); }
+    this.ozdoby.push({typ:'wodospad',x:x0,x1:this.x,y:y0}); this.wDol(this.y-y0,s.minKat);
+  }
   przed(id){ if (id==='szczelina' && ['zaspy','muldy','zamiec'].includes(this.poprzedni)) this.zbocze(9,0); }
   lod(x0, x1){ this.lody.push({x0,x1}); }
   sciana(w){
@@ -2675,7 +2710,7 @@ function rysujLody(X, Y, wid, t){
     rysujSopel(X(q.x)+(q.stan===1?Math.sin(t*55)*3:0), Y(q.y-q.r), q.r*S*1.05, Math.max(q.dl,1.9)*S);
   }
   for (let i=Math.floor(G.kam.x/11)-3;i<G.kam.x/11+4;i++){       // lodowe kryształy
-    const x=i*11+szum(i*2.7,9)*3; if (x<1||T.wDole(x,1.5)||T.bagnoW(x)) continue; const y=T.wys(x);
+    const x=i*11+szum(i*2.7,9)*3; if (x<1||T.wDole(x,1.5)||T.bagnoW(x)||T.stropW(x)) continue; const y=T.wys(x);
     for (const [d,h] of [[-0.18,0.4],[0,0.7],[0.2,0.35]]){ ctx.fillStyle='rgba(130,215,255,.75)'; ctx.beginPath(); ctx.moveTo(X(x+d-0.1),Y(y)); ctx.lineTo(X(x+d*1.6),Y(y+h)); ctx.lineTo(X(x+d+0.1),Y(y)); ctx.fill(); }
   }
 }
@@ -2976,6 +3011,16 @@ function rysujMaszyny(X, Y, wid, t, ktora){
 // ---------- wielka góra ----------
 // ozdoby przy drodze w poszczególnych częściach map: (c, x, y, numer, losowa 0-1, czas); wymiary w S
 const ROSLINY = {
+  krysztalL(c,a,y,i,r,t){ krysztal(a,y+3,S*(0.8+r*1.5),-1,i%3?'#9fe8ff':'#b9b4ff'); if (i%3===0) poswiata(a,y-S*0.8,S*2.2,'120,220,255',0.4); },
+  wyciag(c,a,y,i,r,t){ if (i%4===0){ const h=S*5.2; c.fillStyle='#38435c'; c.fillRect(a-S*0.14,y-h,S*0.28,h+4); c.fillRect(a-S*1.1,y-h,S*2.2,S*0.2); c.strokeStyle='#1d2434'; c.lineWidth=2; c.beginPath(); c.moveTo(a-S*14,y-h+S*0.6); c.quadraticCurveTo(a-S*7,y-h+S*1.4,a,y-h); c.quadraticCurveTo(a+S*7,y-h+S*1.4,a+S*14,y-h+S*0.6); c.stroke();
+      const gx=a-S*0.9, gy=y-h+S*0.15; c.fillStyle='#c94b4b'; prostokat(c,gx-S*0.6,gy+S*0.7,S*1.2,S*1.1,S*0.2); c.fill(); c.fillStyle='#bfe6ff'; c.fillRect(gx-S*0.42,gy+S*0.9,S*0.84,S*0.4); c.strokeStyle='#1d2434'; c.beginPath(); c.moveTo(gx,gy); c.lineTo(gx,gy+S*0.7); c.stroke(); }
+    else if (i%2){ c.strokeStyle=i%4===1?'#e63946':'#3f7fe0'; c.lineWidth=S*0.09; c.beginPath(); c.moveTo(a,y+3); c.lineTo(a+S*0.08,y-S*1.5); c.stroke(); c.fillStyle=c.strokeStyle; c.beginPath(); c.moveTo(a+S*0.08,y-S*1.5); c.lineTo(a+S*0.75,y-S*(1.3+0.06*Math.sin(t*6+i))); c.lineTo(a+S*0.06,y-S*1.05); c.fill(); } },
+  balwany(c,a,y,i,r,t){ if (i%3){ c.fillStyle='#fff'; c.beginPath(); c.ellipse(a,y+3,S*(1+r),S*(0.45+r*0.5),0,Math.PI,0); c.fill(); return; } const k=S*(0.8+r*0.5); c.fillStyle='#fff'; c.strokeStyle='#9fb8d0'; c.lineWidth=2; for (const [d,q] of [[0.4,0.5],[1.08,0.36],[1.62,0.26]]){ c.beginPath(); c.arc(a,y-k*d,k*q,0,7); c.fill(); c.stroke(); }
+    c.fillStyle='#1d2433'; c.fillRect(a-k*0.3,y-k*1.9,k*0.6,k*0.07); c.fillRect(a-k*0.19,y-k*2.2,k*0.38,k*0.32); c.beginPath(); c.arc(a-k*0.09,y-k*1.68,k*0.035,0,7); c.arc(a+k*0.09,y-k*1.68,k*0.035,0,7); c.fill(); c.fillStyle='#ff8a2e'; c.beginPath(); c.moveTo(a,y-k*1.64); c.lineTo(a-k*0.35,y-k*1.56); c.lineTo(a,y-k*1.54); c.fill(); c.strokeStyle='#5a4230'; c.lineWidth=k*0.06; c.beginPath(); c.moveTo(a-k*0.33,y-k*1.15); c.lineTo(a-k*0.85,y-k*1.5); c.moveTo(a+k*0.33,y-k*1.15); c.lineTo(a+k*0.85,y-k*1.4); c.stroke(); },
+  oboz(c,a,y,i,r,t){ if (i%3===0){ const k=['#e07a3f','#4fa06a','#c94b6a'][(i/3&3)%3]; poswiata(a,y-S*0.7,S*2,'255,190,90',0.4); c.fillStyle=k; c.beginPath(); c.moveTo(a-S*1.4,y+4); c.lineTo(a-S*0.1,y-S*1.7); c.lineTo(a+S*1.3,y+4); c.fill(); c.fillStyle='rgba(255,225,150,.85)'; c.beginPath(); c.moveTo(a-S*0.35,y+4); c.lineTo(a-S*0.1,y-S*1.1); c.lineTo(a+S*0.25,y+4); c.fill(); c.fillStyle='rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(a-S*0.45,y-S*1.22); c.lineTo(a-S*0.1,y-S*1.7); c.lineTo(a+S*0.27,y-S*1.2); c.fill(); }
+    else if (i%3===1){ c.strokeStyle='#6b4a30'; c.lineWidth=S*0.09; c.beginPath(); c.moveTo(a-S*0.3,y+3); c.lineTo(a-S*0.12,y-S*1.6); c.moveTo(a+S*0.1,y+3); c.lineTo(a+S*0.02,y-S*1.6); c.stroke(); c.fillStyle='#d8dee8'; c.fillRect(a-S*0.42,y-S*0.3,S*0.84,S*0.33); }
+    else { c.fillStyle='#8794a8'; for (const [d,w] of [[0,0.5],[0.4,0.38],[0.72,0.28],[0.98,0.18]]){ c.beginPath(); c.ellipse(a,y-S*(0.15+d),S*w,S*0.2,0,0,7); c.fill(); } } },
+  kolceL(c,a,y,i,r,t){ const h=S*(1.8+r*4); c.fillStyle='#2f86b8'; c.beginPath(); c.moveTo(a-S*0.7,y+4); c.lineTo(a+S*(r-0.5)*1.5,y-h); c.lineTo(a+S*0.6,y+4); c.fill(); c.fillStyle='rgba(190,245,255,.75)'; c.beginPath(); c.moveTo(a-S*0.4,y+4); c.lineTo(a+S*(r-0.5)*1.5,y-h); c.lineTo(a-S*0.02,y+4); c.fill(); if (i%4===0) poswiata(a,y-h*0.5,S*2.4,'80,190,255',0.45); },
   grzybska(c,a,y,i,r,t){ const h=S*(1+r*2.6), k=i%3?'150,110,255':'90,235,220', w=h*0.62; poswiata(a,y-h,w*2,k,0.45); c.fillStyle='#d9d4ea'; c.beginPath(); c.moveTo(a-h*0.1,y+4); c.quadraticCurveTo(a-h*0.02,y-h*0.5,a-h*0.07,y-h); c.lineTo(a+h*0.07,y-h); c.quadraticCurveTo(a+h*0.05,y-h*0.5,a+h*0.12,y+4); c.fill();
     c.fillStyle=`rgb(${k})`; c.beginPath(); c.moveTo(a-w,y-h*0.92); c.quadraticCurveTo(a-w*0.8,y-h*1.6,a,y-h*1.62); c.quadraticCurveTo(a+w*0.8,y-h*1.6,a+w,y-h*0.92); c.quadraticCurveTo(a,y-h*1.12,a-w,y-h*0.92); c.fill(); c.fillStyle='rgba(255,255,255,.6)'; for (const [u,v] of [[-0.45,1.15],[0.05,1.4],[0.45,1.18]]){ c.beginPath(); c.ellipse(a+w*u,y-h*v,w*0.13,w*0.1,0,0,7); c.fill(); } },
   pajeczyny(c,a,y,i,r,t){ const h=S*(2.4+r*2.6); c.strokeStyle='#1d1824'; c.lineWidth=S*0.2; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.2,y-h); c.moveTo(a+S*0.1,y-h*0.55); c.lineTo(a+S*1.7,y-h*0.95); c.stroke(); if (i%2) return;
@@ -2992,6 +3037,9 @@ const ROSLINY = {
 };
 // większe elementy ustawione na trasie: (c, element, X, Y, czas, teren)
 const OZDOBY = {
+  prog(c,q,X,Y,t,T){ c.fillStyle='#5b4632'; for (let x=q.x+3;x<q.x1;x+=4){ c.fillRect(X(x)-S*0.1,Y(T.wys(x)-0.3),S*0.2,S*3); } c.strokeStyle='#e63946'; c.lineWidth=S*0.14; for (const d of [0.42]){ c.beginPath(); for (let x=q.x;x<=q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-d)); c.stroke(); } c.strokeStyle='#7fd4f5'; c.lineWidth=2.5; c.beginPath(); for (let x=q.x;x<=q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)+0.05)); c.stroke();
+    const x=X(q.x1), y=Y(T.wys(q.x1)); c.fillStyle='#38435c'; c.fillRect(x-S*2.6,y-S*4.2,S*0.16,S*4.2); c.fillStyle='#e63946'; prostokat(c,x-S*4.2,y-S*5,S*3.4,S*1,S*0.15); c.fill(); c.fillStyle='#fff'; c.font=`900 ${S*0.68}px system-ui`; c.textAlign='center'; c.fillText('SKOK!',x-S*2.5,y-S*4.26); },
+  wodospad(c,q,X,Y,t,T){ for (let x=q.x+3,i=0;x<q.x1-3;x+=0.9,i++){ const a=T.wys(x), k=(T.wys(x+1)-T.wys(x-1))/2; if (k<0.3) continue; const dl=2.4+Math.abs(szum(i*1.7,5))*4; c.fillStyle=i%3?'rgba(150,226,250,.85)':'rgba(230,250,255,.9)'; c.beginPath(); c.moveTo(X(x-0.45),Y(a-0.05)); c.lineTo(X(x+0.45),Y(a+k*0.4)); c.lineTo(X(x+0.1),Y(a-dl)); c.fill(); } },
   korzenie(c,q,X,Y,t,T){ c.lineCap='round'; for (const [d,k] of [[0.55,'#2a1a10'],[0.36,'#7a5232']]){ c.strokeStyle=k; c.lineWidth=S*d; c.beginPath(); for (let x=q.x;x<=q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.12)); c.stroke(); }
     for (let x=q.x+4;x<q.x1;x+=4){ const y=T.wys(x); c.strokeStyle='#5c3d25'; c.lineWidth=S*0.3; c.beginPath(); c.moveTo(X(x),Y(y-0.2)); c.quadraticCurveTo(X(x+1.5),Y(y-2),X(x+0.4),Y(y-4.5)); c.stroke(); c.lineWidth=S*0.16; c.beginPath(); c.moveTo(X(x+1),Y(y-1.5)); c.lineTo(X(x+2.4),Y(y-4)); c.stroke(); } c.lineCap='butt'; },
   kloda(c,q,X,Y,t,T){ const n=(d,k,g)=>{ c.strokeStyle=k; c.lineWidth=S*g; c.beginPath(); for (let x=q.x-2;x<=q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-d)); c.stroke(); }; n(0.85,'#23160d',1.75); n(0.85,'#7b5434',1.5); n(0.5,'#94694a',0.25); n(1.2,'#5f3f26',0.18); const x=X(q.x1), y=Y(T.wys(q.x1)-0.85);
@@ -3000,8 +3048,15 @@ const OZDOBY = {
   pajak(c,q,X,Y,t,T){ const y0=T.stropWys(q.nora,q.x), x=X(q.x), y=Y(y0-0.15), r=S*0.7; poswiata(x,y,S*2.6,'255,60,60',0.5); c.strokeStyle='#6a4a72'; c.lineWidth=S*0.14; c.beginPath(); for (const z of [-1,1]) for (let j=0;j<4;j++){ const b=0.25+j*0.42, u=Math.sin(t*3+j+z)*S*0.1; c.moveTo(x,y); c.quadraticCurveTo(x+z*S*(0.8+j*0.2),y+S*(1-j*0.55)+u,x+z*S*(1.8-j*0.2),y-S*0.3+u*0.5); } c.stroke();
     c.fillStyle='#2c1a36'; c.beginPath(); c.ellipse(x,y,r*1.25,r*0.85,0,0,7); c.fill(); c.fillStyle='#c62f3c'; c.beginPath(); c.moveTo(x-r*0.2,y-r*0.3); c.lineTo(x+r*0.2,y+r*0.2); c.lineTo(x-r*0.2,y+r*0.2); c.lineTo(x+r*0.2,y-r*0.3); c.fill(); c.fillStyle='#ff5a4a'; for (const [u,v] of [[-0.5,0.35],[-0.75,0.15],[-0.3,0.55],[-0.6,0.55]]){ c.beginPath(); c.arc(x+r*u,y+r*v,S*0.07,0,7); c.fill(); } },
 };
+// ścigające żywioły: (c, pościg, X, Y, czas, teren)
+const GONCY = {
+  lawina(c,q,X,Y,t,T){ if (q.stan===2 && q.x>=q.stop) return; for (let j=26;j>=0;j--){ const x=q.x-j*0.9, y=T.wysZnaku(Math.max(0,x)), r=1+Math.min(4.5,j*0.33)+Math.sin(t*9+j*2)*0.25, k=235-j*2; if (X(x)<-S*5) continue; c.fillStyle=`rgba(${k-14},${k},255,.92)`; c.beginPath(); c.arc(X(x),Y(y+r*0.55),S*r*0.8,0,7); c.fill(); }
+    for (let j=0;j<14;j++){ const f=(t*1.8+j*0.137)%1, x=q.x+f*2.6-1; c.fillStyle=`rgba(255,255,255,${0.8*(1-f)})`; c.beginPath(); c.arc(X(x),Y(T.wysZnaku(Math.max(0,x))+0.4+Math.sin(j*5)*0.9+f*1.6),S*(0.25+f*0.4),0,7); c.fill(); } },
+};
 // wygląd wnętrz: kol = skała, wn = wnętrze, brzeg = krawędź stropu, blask = kolor światła, swiatlo = lampy
 const STYLE_JASKIN = {
+  lod:{ kol:'#4a9cc9', wn:'#0f3352', plama:'#17486e', brzeg:'#dff8ff', zab:'#a9e8fb', blask:'110,215,255',
+    swiatlo(c,x,y,gora,i,t){ if (gora) for (const [d,h] of [[-0.35,0.7],[0,1.25],[0.32,0.55]]) rysujSopel(x+d*S,y+h*S,S*0.14,h*S+4); else krysztal(x,y,S*0.8,-1,i%2?'#bdf1ff':'#a9b8ff'); } },
   drzewo:{ kol:'#4a2f1b', wn:'#24150b', plama:'#331f11', brzeg:'#8a5c34', zab:'#7a5232', blask:'150,235,120', pion:1.7, tlo(c,x,y,i,r){ c.strokeStyle='rgba(120,80,45,.35)'; c.lineWidth=S*0.14; for (const q of [0.5,1,1.6,2.3]){ c.beginPath(); c.ellipse(x,y-S*2.4,S*q*0.8,S*q,0.2,0,7); c.stroke(); } },
     swiatlo(c,x,y,gora,i,t){ if (gora){ c.strokeStyle='#7aa84a'; c.lineWidth=S*0.08; c.beginPath(); for (const d of [-0.3,0,0.35]){ c.moveTo(x+d*S,y-3); c.quadraticCurveTo(x+d*S+Math.sin(t+i)*S*0.2,y+S*0.6,x+d*S,y+S*(0.9+d)); } c.stroke(); } else { c.fillStyle='#e9e4d2'; c.fillRect(x-S*0.05,y-S*0.4,S*0.1,S*0.4+4); c.fillStyle='#9dff7a'; c.beginPath(); c.arc(x,y-S*0.38,S*0.28,Math.PI,0); c.fill(); } } },
   nora:{ kol:'#2b2530', wn:'#0f0b14', plama:'#1d1724', brzeg:'#6d6580', zab:'#4a4356', blask:'255,70,70',
@@ -3044,6 +3099,7 @@ function rysujCzesci(X, Y, x0, x1, wid, t){
   }
   for (const q of T.stropy) if (wid(q.x0-3,q.x1+3)) rysujJaskinie(q,X,Y,x0,x1,t);
   for (const q of T.ozdoby) if (q.nora && wid(q.x-4,q.x1+4)) rysujOzdobeGory(q,X,Y,t);      // to, co stoi wewnątrz jaskini
+  for (const q of T.goncy) if (q.stan) GONCY[q.typ](c,q,X,Y,t,T);      // to, co goni auto
   for (const f of T.flipy) if (wid(f.x-8,f.x+4)){ const x=X(f.x+0.8), y=Y(T.h[Math.round((f.x+0.8)/KROK)]); c.strokeStyle=t*4%2<1?'#ffcf4a':'#ff7a3c'; c.lineWidth=S*0.32; odc(f.x-5,f.x+0.8); c.stroke();      // świecąca krawędź rampy i strzałka obrotu
     c.lineWidth=S*0.2; c.beginPath(); c.arc(x+S*2.6,y-S*4.4,S*1.1,0.6,-0.9+Math.PI*2-1.2); c.stroke(); c.fillStyle=c.strokeStyle; c.font=`900 ${S*0.8}px system-ui`; c.textAlign='center'; c.fillText(f.F.obroty>1?'2×':'FLIP',x+S*2.6,y-S*4.1); }
 }
