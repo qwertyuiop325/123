@@ -834,10 +834,10 @@ const MAKS_PREMIA_PRZYCZEPNOSCI = 1.75;   // górna granica dla kolców razem z 
 const MIEJSCA_NA_CZESCI = 3;
 const MAKS_CZESC = { pospolita:10, rzadka:7, epicka:5, legendarna:4 };      // ile poziomów ma część; na ostatnim zawsze pełna moc z CZESCI
 const maksCzesci = id => MAKS_CZESC[czescDef(id).r];
-// karty potrzebne na przejście z poziomu 1→2, 2→3 itd.; razem tyle samo co dawniej, gdy każda część miała 10 poziomów
+// karty potrzebne na przejście z poziomu 1→2, 2→3 itd.; za każdy poziom tyle samo co dawniej, gdy każda część miała 10 poziomów
 const KARTY_NA_ULEPSZENIE = {
-  pospolita:[2,3,4,6,8,10,12,15,20], rzadka:[3,5,7,9,12,15],
-  epicka:[4,7,11,15], legendarna:[4,7,11],
+  pospolita:[2,3,4,6,8,10,12,15,20], rzadka:[1,2,3,4,5,6],
+  epicka:[1,1,2,3], legendarna:[1,1,1],
 };
 const MONETY_NA_ULEPSZENIE = { pospolita:100, rzadka:550, epicka:2400, legendarna:7600 };  // rośnie o 35% na poziom
 const MONETY_ZA_NADMIAR = { pospolita:30, rzadka:90, epicka:250, legendarna:700 };     // za kartę maks. części
