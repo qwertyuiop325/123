@@ -301,12 +301,12 @@ const AUTA = [
       stroj:{ spodnie:'#1a1d26', bluza:'#d23a32', rekaw:'#9c2620', kask:'#f7f8fb', pas:'#d23a32', szyba:'#ffb347' } },
     ton:0.72,
     nazwyUlepszen:{ zbiornik:'Bateria' }, opisyUlepszen:{ zbiornik:'Pojemność baterii' } },
-  { id:'smok', nazwa:'Smok', opis:'Szybuje na skrzydłach i miękko ląduje. Hamulec w locie składa skrzydła', cena:120000,
+  { id:'smok', nazwa:'Smok', opis:'Rozkłada skrzydła na przycisk i szybuje. Potem muszą odpocząć', cena:120000,
     masa:1.2, sila:8.7, vmax:20.5, przyczepnosc:1.1, sztywnosc:95, tlumienie:13,
     rozstaw:2.9, promien:0.58, paliwo:110, spalanie:4.4, obrot:4.6, podnoszenie:0.4, bezwladnosc:1.6,
     kolor:'#7b3fc4', skala:46,
-    // szybowanie przy opadaniu: jaką część ciężaru niosą skrzydła, po ilu sekundach lotu się rozkładają, od jakiej prędkości (m/s) niosą w pełni
-    szybuje:{ nosnosc:0.42, po:0.2, pelnaOd:10 },
+    // skrzydła na przycisk: jaką część ciężaru niosą przy opadaniu, od jakiej prędkości (m/s) niosą w pełni, na ile sekund się rozkładają i ile potem trzeba czekać
+    szybuje:{ nosnosc:0.6, pelnaOd:10, czas:3, odnowienie:8 },
     poziomowanie:1.6,
     ton:0.65 },
   { id:'rekin', nazwa:'Rekin', opis:'Amfibia z zębami: pływa po wodzie i nie boi się przypływu', cena:150000,
@@ -2387,6 +2387,7 @@ const Dzwiek = {
   lod(){ this.ton(1500+Math.random()*900,0.13,'triangle',0.07,380); },
   paliwo(){ this.ton(660,0.1,'sine',0.05); setTimeout(()=>this.ton(880,0.14,'sine',0.05),120); },
   trzask(){ this.ton(130+Math.random()*50,0.12,'sawtooth',0.09,50); },
+  skrzydla(){ this.ton(300,0.25,'triangle',0.16,140); setTimeout(()=>this.ton(260,0.25,'triangle',0.12,120),160); },
   skok(){ this.ton(220,0.2,'sine',0.18,700); },
   ratunek(){ this.ton(150,0.15,'square',0.12); setTimeout(()=>this.ton(600,0.25,'triangle',0.12),120); },
   grzechot(){ this.ton(110+Math.random()*60,0.07,'square',0.07); },
@@ -2437,7 +2438,7 @@ function start(idPoziomu, seed){
   const ziarno = seed || (Math.random()*1e9|0);
   const teren = poziom.odcinki ? new KLASY_TRAS[poziom.id](poziom, ziarno, p) : new Teren(poziom, ziarno);
   teren.generuj(100);
-  const cz={}, akcje=[];
+  const cz={}, akcje=p.szybuje?['smok']:[];            // Smok ma swój przycisk zawsze, części zajmują następny
   for (const id of zestaw(p.id)){
     cz[id]=wartosci(id, stanCzesci(id).lvl);
     if (czescDef(id).przycisk) akcje.push(id);
@@ -2449,7 +2450,7 @@ function start(idPoziomu, seed){
   if (cz.obciaznik){ p.bezwladnosc*=cz.obciaznik.bezwladnosc; p.stabilnosc+=cz.obciaznik.stab; }
   if (cz.kontrola) p.obrot*=cz.kontrola.mnoznik;
   G = { cz, akcje, bylo:[false,false], uzyciaKlatki: cz.klatka?Math.floor(cz.klatka.uzycia+0.01):0, nietyk:0,
-    odnowienie:0, turbo:0,
+    odnowienie:0, smokCzas:0, smokOdnowienie:0, turbo:0,
     opary: cz.opary?cz.opary.czas:0, boost:{czas:0, moc:0, nazwa:''}, dopalony:false, jedno:0, lotKol:0,
     poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
     paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0, punkty:0}, punkt:1, skrzynie:[], strefa:0, dystans:0,
@@ -2675,10 +2676,12 @@ function krokFizyki(){
   if (zywy){
     const prz = A.vx*c + A.vy*s;               // prędkość wzdłuż auta
     let nosi = G.cz.skrzydla && naZiemi===0 ? G.cz.skrzydla.nosnosc*Math.min(1,Math.abs(A.vx)/12) : 0;
-    if (p.szybuje){                                     // skrzydła Smoka: tylko gdy opada, hamulec je składa; razem z częścią Skrzydła niosą najwyżej 65% ciężaru
-      const roz = naZiemi===0 && !ham && G.czasLotu>p.szybuje.po ? 1 : 0;
+    if (p.szybuje){                                     // skrzydła Smoka: niosą tylko, gdy opada; razem z częścią Skrzydła najwyżej 70% ciężaru
+      const roz = G.smokCzas>0 ? 1 : 0;
+      if (roz && (G.smokCzas-=DT)<=0){ G.smokCzas=0; G.smokOdnowienie=p.szybuje.odnowienie; }
+      else if (!roz) G.smokOdnowienie=Math.max(0,G.smokOdnowienie-DT);
       G.skrzydla=(G.skrzydla||0)+(roz-(G.skrzydla||0))*Math.min(1,DT*9);
-      if (naZiemi===0 && g>0 && A.vy<0) nosi=Math.max(nosi,Math.min(0.65,nosi+p.szybuje.nosnosc*G.skrzydla*Math.min(1,Math.abs(A.vx)/p.szybuje.pelnaOd)));
+      if (naZiemi===0 && g>0 && A.vy<0) nosi=Math.max(nosi,Math.min(0.7,nosi+p.szybuje.nosnosc*G.skrzydla*Math.min(1,Math.abs(A.vx)/p.szybuje.pelnaOd)));
     }
     Fy += m*g*nosi;
     if (G.boost.czas>0){
@@ -2693,6 +2696,10 @@ function krokFizyki(){
     G.akcje.forEach((id,i)=>{
       const wcisniety = i ? wejscie.a2 : wejscie.a1, nowy = wcisniety && !G.bylo[i];
       G.bylo[i]=wcisniety;
+      if (id==='smok' && nowy){                          // pierwszy raz rozkłada skrzydła, drugi raz składa je wcześniej
+        if (G.smokCzas>0){ G.smokCzas=0; G.smokOdnowienie=p.szybuje.odnowienie; }
+        else if (G.smokOdnowienie<=0){ G.smokCzas=p.szybuje.czas; Dzwiek.skrzydla(); }
+      }
       if (id==='skok' && nowy && G.odnowienie<=0 && (naZiemi>0 || G.dotykal)){
         const ux = gora.y>0.3?gora.x:0, uy = gora.y>0.3?gora.y:1, v=G.cz.skok.sila*Math.sqrt(sg);
         A.vx+=ux*v; A.vy+=uy*v; G.odnowienie=G.cz.skok.odnowienie; Dzwiek.skok();
@@ -4538,10 +4545,14 @@ function hud(dt){
       if (k.miarka!=null) ctx.fillRect(W/2-sz/2+6,y+u*1.7,(sz-12)*k.miarka,u*0.35); ctx.font=`bold ${u*1.4}px system-ui`; }
   }
   // założone części i ich stan
-  const lista=Object.keys(G.cz);
+  const lista=[...(G.p.szybuje?['smok']:[]),...Object.keys(G.cz)];
   lista.forEach((id,i)=>{
     const y=16+u*5.3+i*u*1.9, nr=G.akcje.indexOf(id), klaw=czyDotyk?'':nr===0?' [spacja]':nr===1?' [Shift]':'';
-    let tekst=czescDef(id).nazwa, aktywna=false;
+    let tekst=id==='smok'?'':czescDef(id).nazwa, aktywna=false;
+    if (id==='smok'){
+      tekst=(G.smokCzas>0?'Skrzydła: '+G.smokCzas.toFixed(1).replace('.',',')+' s':G.smokOdnowienie>0?'Skrzydła za '+Math.ceil(G.smokOdnowienie)+' s':'Skrzydła gotowe')+klaw; aktywna=G.smokCzas>0||G.smokOdnowienie<=0;
+      if (czyDotyk) $(nr?'btnAkcja2':'btnAkcja1').style.opacity=aktywna?'':0.4;
+    }
     if (id==='klatka') tekst='Klatka ×'+G.uzyciaKlatki;
     if (id==='skok') { tekst=(G.odnowienie>0?'Skok za '+Math.ceil(G.odnowienie)+' s':'Skok gotowy')+klaw; aktywna=G.odnowienie<=0; }
     if (id==='turbo'){ tekst='Turbo '+Math.round(G.turbo*100)+'%'; aktywna=G.turbo>0.99; }
@@ -4552,7 +4563,7 @@ function hud(dt){
     ctx.textAlign='left'; ctx.font=`bold ${u*0.8}px system-ui`;
     ctx.fillStyle=aktywna?'rgba(255,190,40,.75)':'rgba(0,0,0,.4)';
     prostokat(ctx,8,y,u*2+ctx.measureText(tekst).width,u*1.6,7); ctx.fill();
-    ctx.save(); ctx.translate(8+u*0.85,y+u*0.8); ctx.scale(u*1.3,u*1.3); rysujIkone(ctx,id); ctx.restore();
+    ctx.save(); ctx.translate(8+u*0.85,y+u*0.8); ctx.scale(u*1.3,u*1.3); rysujIkone(ctx,id==='smok'?'skrzydla':id); ctx.restore();
     ctx.fillStyle='#fff'; ctx.fillText(tekst,8+u*1.7,y+u*1.08);
   });
   ctx.textAlign='center'; ctx.font=`bold ${u*1.4}px system-ui`;
@@ -4896,7 +4907,7 @@ function przyciskiAkcji(){
   ['btnAkcja1','btnAkcja2'].forEach((id,i)=>{
     const c = G && G.akcje[i];
     $(id).classList.toggle('dotyk', czyDotyk && !!c);
-    $(id).textContent = c ? czescDef(c).przycisk : '';
+    $(id).textContent = c ? (c==='smok'?'LOT':czescDef(c).przycisk) : ''; $(id).style.opacity='';
   });
 }
 window.addEventListener('keydown',e=>{

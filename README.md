@@ -64,4 +64,4 @@ Nick i globalna tabela rekordów: nick jest w menu, a tabela w 🏆 Rekordy → 
 
 Ceny ulepszeń zależą od ceny auta: mnożnik `DROZYZNA`, cena pierwszego poziomu w `ULEPSZENIA`, wzrost na poziom w `WZROST_CENY`.
 
-Smok: wpis `smok` w `AUTA`. Pole `szybuje` ustawia skrzydła: `nosnosc` (jaką część ciężaru niosą przy opadaniu), `po` (po ilu sekundach lotu się rozkładają) i `pelnaOd` (od jakiej prędkości niosą w pełni). Hamulec w locie składa skrzydła.
+Smok: wpis `smok` w `AUTA`. Pole `szybuje` ustawia skrzydła na przycisk: `nosnosc` (jaką część ciężaru niosą przy opadaniu), `pelnaOd` (od jakiej prędkości niosą w pełni), `czas` (na ile sekund się rozkładają) i `odnowienie` (ile sekund trzeba potem czekać).
