@@ -356,7 +356,7 @@ const POZIOMY = [
     niebo:['#5a1f2e','#f08a4b'], tlo:['#a8492f','#7a2f26'], grunt:'#8c3f26', wierzch:'#e8a45c', styl:'kanion', widok:0.8 },
   { id:'huta', nazwa:'Piekielna Huta', cena:120000, g:9.8, tarcie:0.85, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:3,
-    niebo:['#120d14','#5c2413'], tlo:['#33262c','#211a20'], grunt:'#2c2d35', wierzch:'#8b93a3', styl:'huta' },
+    niebo:['#120d14','#5c2413'], tlo:['#33262c','#211a20'], grunt:'#2c2d35', wierzch:'#8b93a3', styl:'huta', widok:0.8 },
   { id:'orbita', nazwa:'Czarna Dziura', cena:200000, g:6, tarcie:0.85, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:4,
     niebo:['#04030c','#1c0f3d'], tlo:['#2c2358','#1a1538'], grunt:'#232845', wierzch:'#6fe3ff', styl:'orbita' },
@@ -526,18 +526,34 @@ const ODCINKI_KANIONU = {
   // miejsca szczególne (wersja 1-4 z listy punkty)
   luki:{nazwa:'Skalne łuki',miejsce:true}, sztolnia:{nazwa:'Sztolnia z torami',miejsce:true}, gran:{nazwa:'Wąska grań! Skacz ze słupa na słup',miejsce:true}, swiatynia:{nazwa:'Zaginiona świątynia',miejsce:true}, proba:{nazwa:'Zdradliwe zbocze!',miejsce:true},
 };
-const HUTA = {
-  trudnosc: [[0,0.2],[200,0.85],[600,1.35],[1000,1.7],[2000,2],[5000,2]],
+const HUTA = {                                 // opis pól trasy jest przy PUSZCZA
+  trudnosc: [[0,0.2],[1000,0.65],[3000,1.1],[6000,1.5],[10000,1.85],[13000,2]],
   strefy: [
-    { od:0,    nazwa:'',                       moneta:40 },
-    { od:200,  nazwa:'Strefa trudna!',         moneta:40 },
-    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:60 },
-    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:90 },
-    { od:2000, nazwa:'PIEKŁO NA ZIEMI!',       moneta:130 },
+    { od:0,     nazwa:'',                       moneta:40 },
+    { od:1000,  nazwa:'Strefa trudna!',         moneta:60 },
+    { od:3000,  nazwa:'Strefa bardzo trudna!',  moneta:90 },
+    { od:6000,  nazwa:'Strefa ekstremalna!',    moneta:130 },
+    { od:10000, nazwa:'PIEKŁO NA ZIEMI!',       moneta:190 },
   ],
-  przerwa:[12,10,5], kombinacje:[0,0.2,0.6], ostrzezenie:[9,12,20],
-  kanistry:[225,225,250], pierwszyKanister:250, spalanie:1.55,
-  podwojnaOd:800, podwojnaSzansa:0.45,
+  ziarno: 2207, sliskie:'Sypki żużel, ślisko!', sliskieKol:'#8a7f86',
+  stoki: [[0,13,20,31,40],[2000,23,36,41,50],[6000,38,62,46,58],[10000,44,74,49,62]],
+  rozped: 51, maksKat: 62,
+  okolica: [[0,0],[1400,40],[2800,-40],[4500,60],[6000,180],[8200,60],[10000,-80],[16000,240]],
+  formy: { gSzczyt:2, gDolina:3, gZbocze:2, gSiodlo:3, gZjazd:3, gPolki:2, gPodwojny:3, gSciana:3, gUskok:2, gNawis:1 },
+  naZboczu: ['tasma','tloki','schody'],
+  czesci: [
+    { od:0,     id:'hala',     nazwa:'Stara walcownia', grunt:null, wierzch:'#8b93a3', niebo:null, ozdoba:'stare', slisko:1, lista:{tasma:2,prasy:1,klody:2,schody:1,przepasc:1}, punkty:[[750,'halda',1]] },
+    { od:1400,  id:'rury',     nazwa:'Labirynt rur', grunt:'#3a4650', wierzch:'#c98a4a', niebo:'rgba(60,120,130,.3)', ozdoba:'rury', slisko:1, lista:{tunel:2,klody:2,przepasc:2,winda:1}, punkty:[[1450,'rura',1],[2300,'proba',[0.68,0,42,22]]] },
+    { od:2800,  id:'piec',     nazwa:'Wnętrze pieca', grunt:'#4a1d17', wierzch:'#ff8a3a', niebo:'rgba(255,90,20,.32)', ozdoba:'zar', slisko:1, lista:{ogien:3,tloki:2,tasma:1,przepasc:2}, punkty:[[2850,'piec',1],[3750,'proba',[0.6,0,48,30]],[4050,'piec',2]] },
+    { od:4500,  id:'haldy',    nazwa:'Hałdy żużla', grunt:'#3b353c', wierzch:'#9a8f98', niebo:'rgba(110,100,110,.4)', ozdoba:'zuzel', slisko:0.92, lista:{klody:3,schody:2,wahadlo:1,przepasc:1}, punkty:[[4550,'halda',2],[5700,'proba',[0.56,0.8,51,36]]] },
+    { od:6000,  id:'dzwigi',   nazwa:'Plac suwnic', grunt:'#2f3a4f', wierzch:'#ffd23f', niebo:'rgba(40,70,130,.4)', ozdoba:'dzwigi', slisko:1, lista:{winda:2,wahadlo:3,prasy:2,tasma:2}, punkty:[[6050,'suwnica',1],[7000,'rura',1.5],[7750,'proba',[0.46,0.9,52,40]],[7950,'suwnica',2]] },
+    { od:8200,  id:'odlewnia', nazwa:'Wielka odlewnia', grunt:'#54412c', wierzch:'#ffb03a', niebo:'rgba(200,120,20,.35)', ozdoba:'formy', slisko:0.95, lista:{tloki:2,ogien:2,prasy:2,przepasc:2,tunel:1}, punkty:[[8700,'halda',3],[9750,'proba',[0.36,1.5,54,42]]] },
+    { od:10000, id:'rdzen',    nazwa:'Serce piekła', grunt:'#26090c', wierzch:'#ff3a2a', niebo:'rgba(150,0,10,.45)', ozdoba:'plomienie', slisko:0.9, lista:{przepasc:3,wahadlo:2,ogien:2,tasma:2,klody:1,schody:1,winda:1}, punkty:[[10150,'piec',3],[11000,'suwnica',3],[11800,'rura',2]] },
+  ],
+  koniec: { od:10000, lodOd:15000, lod:0.45, wiatr:[0.3,5.5] },
+  przerwa:[12,11,5], kombinacje:[0,0.15,0.55], ostrzezenie:[16,22,30],
+  kanistry:[0,255,345], minKanister:80, lukaKanistra:45, pierwszyKanister:150, ostatniKanister:14000, kanisterWyzej:9, spalanie:1.55,
+  podwojnaOd:1000, podwojnaSzansa:0.4,
   punktCo:250, premiaPunktu:k=>550*k, nagrody:{ 500:'epicka', 1000:'legendarna', 2000:'legendarna' },
 };
 const ODCINKI_HUTY = {
@@ -547,10 +563,12 @@ const ODCINKI_HUTY = {
   wahadlo:  { nazwa:'Kula wyburzeniowa',  ile:[1,1,3], odstep:[19,19,19], okres:[9,8.2,7.6], promien:[0.6,0.85,1.2], znak:true },
   winda:    { nazwa:'Ruchome platformy',  ile:[1,1,3], wychylenie:[0.8,1.5,2.4], okres:[7.4,6.8,6.2], znak:true },
   tloki:    { nazwa:'Falujące tłoki',     dlugosc:[14,26,42], garb:[0.15,0.36,0.52], predkosc:[1.2,2.6,4] },
-  przepasc: { nazwa:'Kadź z surówką',     szerokosc:[4.5,8,13.8], spadek:[0.6,1.1,1.6], rozbieg:[22,18,14], znak:true },
+  przepasc: { nazwa:'Kadź z surówką',     szerokosc:[4.5,8,12.5], spadek:[0.6,1.1,1.8], rozbieg:[22,25,32], znak:true },
   klody:    { nazwa:'Toczące się rury',   ile:[1,3,7], promien:[0.4,0.55,1.0], stromizna:[0.22,0.33,0.42], masa:[0.3,0.35,0.65], predkosc:[8,9,13], odstep:[7,7,4], znak:true },
   tunel:    { nazwa:'Ciasna rura',        dlugosc:[9,20,38], luz:[1.3,0.75,0.42], garb:[0.3,0.8,1.15], srodek:[0.12,0.14,0.28], znak:true },
   schody:   { nazwa:'Stalowe schody',     stopnie:[4,9,15], prog:[0.24,0.44,0.75], stopien:[2.5,2.4,1.5] },
+  // miejsca szczególne (wersja 1-3 z listy punkty)
+  halda:{nazwa:'Wielka hałda żużla',miejsce:true}, piec:{nazwa:'Wnętrze pieca',miejsce:true}, rura:{nazwa:'Flip z rury!',miejsce:true}, suwnica:{nazwa:'Suwnica! Podjedź pod magnes',miejsce:true}, proba:{nazwa:'Zatłuszczona rampa!',miejsce:true},
 };
 const ORBITA = {
   trudnosc: [[0,0.45],[200,1.35],[600,1.8],[1000,2],[5000,2]],
@@ -1526,7 +1544,10 @@ const Gorzyste = Baza => class extends Baza{
   }
   // --- zapytania ---
   // kanister na początku podjazdu: tam auto jedzie po ziemi i nad nim nie przeleci
-  miejsceKanistra(x){ this.generuj(x+500); const m=this.P.minKanister||90, q=this.podjazdy.find(q=>q>=x-20 && q>this.ostKanister+m); this.ostKanister=q||Math.max(x,this.ostKanister+m); return this.ostKanister+(q&&this.P.kanisterWyzej||0); }   // kanisterWyzej: tyle metrów w głąb podjazdu, żeby nie dało się nad nim przelecieć
+  miejsceKanistra(x){ this.generuj(x+500); const m=this.P.minKanister||90, q=this.podjazdy.find(q=>q>=x-20 && q>this.ostKanister+m);
+    if (this.P.lukaKanistra && (q||1e9)>x+this.P.lukaKanistra) for (let y=Math.max(x,this.ostKanister+m);y<x+400;y+=2)      // daleko do następnego podjazdu: kanister staje po drodze w spokojnym miejscu
+      if (Math.abs(this.wys(y+3)-this.wys(y-3))<1.5 && [8,14,20].every(d=>Math.abs(this.wys(y-d)-this.wys(y))<2) && !this.doly.some(d=>y>d.x0-4&&y<d.x1+18) && !this.flipy.some(f=>y>f.x-12&&y<f.x1+12) && !this.suwnice.some(f=>y>f.x0-2&&y<f.xk+6)) return this.ostKanister=y;
+    this.ostKanister=q||Math.max(x,this.ostKanister+m); return this.ostKanister+(q&&this.P.kanisterWyzej||0); }   // kanisterWyzej: tyle metrów w głąb podjazdu, żeby nie dało się nad nim przelecieć
   sliskosc(x){
     const K=this.P.koniec, b=this.czesc(x).slisko, m=this.mokre.find(q=>x>q.x0&&x<q.x1), w=m?m.s||0.7:1, l=super.sliskosc(x); if (x<K.od) return b*w*l;
     return (b+(K.lod-b)*Math.min(1,(x-K.od)/(K.lodOd-K.od)))*l*(m&&m.s||1);
@@ -1553,6 +1574,12 @@ const Gorzyste = Baza => class extends Baza{
   }
   krok(A, m, g){
     this.zegary(A); super.krok(A,m,g); if (!G || G.koniec) return; this.ruchGoncow(A);
+    for (const q of this.suwnice) if (q.czas>=0 ? q.czas<q.ile : A.x>q.x0+3 && A.x<q.x1){      // suwnica trzyma auto i prowadzi je po stałym torze
+      if (q.czas<0){ q.czas=0; q.xs=A.x; q.ys=A.y; q.as=A.a; q.yk=this.wys(q.xk)+G.p.promien+0.75; Dzwiek.trzask(); napis('Magnes trzyma!','#ffd23f'); }
+      q.czas=Math.min(q.ile,q.czas+DT); const g=u=>u*u*(3-2*u), u=q.czas/q.ile, f=g(Math.max(0,Math.min(1,(u-0.14)/0.72))), px=A.x, py=A.y; A.x=q.xs+(q.xk-q.xs)*f; A.y=q.ys+(q.yk-q.ys)*f+q.h*Math.min(g(Math.min(1,u/0.3)),g(Math.min(1,(1-u)/0.3)));
+      A.vx=(A.x-px)/DT; A.vy=(A.y-py)/DT; A.a=q.as*(1-Math.min(1,u*4)); A.w=0; if (q.czas>=q.ile){ A.vx=5; A.vy=0; }
+      q.ax=A.x; q.ay=A.y; this.wisi=0; return;
+    }
     const lot=!A.kola.some(k=>k.naZiemi), wolno=Math.hypot(A.vx,A.vy)<0.9;
     if (!lot && Math.abs(A.a)>Math.PI) A.a-=Math.round(A.a/Math.PI/2)*Math.PI*2;      // po flipie kąt liczymy od nowa, żeby działał balans motocykli
     // auto zawieszone brzuchem na krawędzi albo oparte o ścianę nad jaskinią dostaje pchnięcie, żeby nie utknęło
@@ -1564,7 +1591,7 @@ const Gorzyste = Baza => class extends Baza{
       if (lot && !G.dotykal){                    // prąd powietrza z jaskini nie pozwala wyhamować obrotu, zanim auto zrobi pełny flip
         f.stan=1; f.obr+=A.w*DT; f.styk=0; if (f.obr<f.cel){ if (A.w<f.F.prad) A.w=Math.min(f.F.prad,A.w+60*DT); else if (!wejscie.gaz) A.w+=(f.F.prad-A.w)*Math.min(1,3*DT); }      // bez gazu obrót słabnie i auto spada na dach
       } else if (f.stan===1 && (f.styk+=DT)>0.25 && A.kola[0].naZiemi && A.kola[1].naZiemi){
-        f.stan=2; if (f.obr>f.cel-0.5){ G.premie.salta+=f.F.premia; napis((f.F.obroty>1?'PODWÓJNY FLIP':'FLIP')+' Z JASKINI! +'+f.F.premia,'#ffcf4a'); Dzwiek.strefa(); }
+        f.stan=2; if (f.obr>f.cel-0.5){ G.premie.salta+=f.F.premia; napis((f.F.obroty>1?'PODWÓJNY FLIP':'FLIP')+' '+({rura:'Z RURY',klaun:'Z PASZCZY KLAUNA'}[f.styl]||'Z JASKINI')+'! +'+f.F.premia,'#ffcf4a'); Dzwiek.strefa(); }
       }
     }
     if (A.x>this.czyszczenie){                   // długi przejazd: zapominamy to, co zostało daleko w tyle
@@ -1659,7 +1686,19 @@ class TerenKanionu extends Gorzyste(TerenMaszyn){
     this.gore(s.H*0.5,s.kat); this.jama(s,k,60+m*30,null,{styl:'swiatynia',klocki:['zwezenie','prog','garby','podjazd','zwezenie','komora','zjazd']}); this.wDol(s.H,s.minKat);
   }
 }
-class TerenHuty extends TerenMaszyn{ get rodzajDolu(){ return 'surowka'; } }
+class TerenHuty extends Gorzyste(TerenMaszyn){
+  get rodzajDolu(){ return 'surowka'; }
+  halda(s,k,m){                                 // wysoka sypka góra: trzy coraz bardziej strome stopnie i długi zjazd
+    const H=[0,38,56,76][m], ile=1+m, x0=this.x; for (let i=0;i<=ile;i++){ const a=this.x; this.stok(H/(ile+1),Math.min(s.kat*(0.8+i*0.05),46),i?14:18,12); this.mokre.push({x0:a+4,x1:this.x,s:0.86-k*0.1}); this.monetyNa(3); this.zbocze(this.los(12,16),0); }
+    this.ozdoby.push({typ:'halda',x:x0,x1:this.x}); this.stok(-H*0.85,Math.min(s.kat+4,52),14,24); this.poZjezdzie=this.x; this.zjazdH=H*0.4; this.zbocze(10,0);
+  }
+  piec(s,k,m){ this.gore(s.H*0.6,s.kat); this.jama(s,k,60+m*30,null,{styl:'piec',klocki:['tasma','podjazd','zjazd','prog','stalaktyty','garby','zwezenie','tasma','komora']}); this.wDol(s.H,s.minKat); }
+  rura(s,k,w){ this.wDol(6,28); this.flipJ(s,k,w,{styl:'rura',klocki:['zwezenie','garby','podjazd','zjazd','prog']}); }
+  suwnica(s,k,m){                               // magnes łapie auto i przenosi je nad jeziorem surówki
+    this.gore(s.H*0.5,s.kat); this.zbocze(22,0); const x0=this.x-9, d=this.dol(26+m*9,-2-m), x1=this.x; this.zbocze(12,0); this.suwnice.push({x0,x1,xk:x1+5,h:7+m*1.5,czas:-1,ile:4.6+m*0.8}); for (let i=0;i<8;i++) this.moneta(d.x0+2+i*(x1-d.x0-4)/8,this.y+6+m*1.4);
+    this.wDol(s.H*0.8,s.minKat);
+  }
+}
 class TerenOrbity extends TerenMaszyn{ get rodzajDolu(){ return 'pustka'; } }
 // Lunapark: dziesięć własnych przeszkód
 class TerenLunaparku extends TerenMaszyn{
@@ -2535,10 +2574,11 @@ function logika(naZiemi, dotyk, gaz){
     .map(([x,y,r])=>[A.x+x*c-y*s, A.y+x*s+y*c, r]);
   for (const q of G.przedmioty){
     if (q.zebrany || Math.abs(q.x-A.x)>9) continue;
-    if (G.cz.magnes){
+    const zLotu=q.typ==='k' && G.teren.P && G.teren.P.kanisterWyzej && Math.abs(q.x-A.x)<5 && A.y>q.y;      // na ciężkich mapach kanister podlatuje do auta, które leci nad nim
+    if (G.cz.magnes || zLotu || q.zLotu){
       const dx=A.x-q.x, dy=A.y-q.y, d=Math.hypot(dx,dy);
-      if (d < G.cz.magnes.zasieg) q.ciagnie=true;
-      if (q.ciagnie && d>0.05){ const k=Math.min(d, (18+Math.hypot(A.vx,A.vy))*DT); q.x+=dx/d*k; q.y+=dy/d*k; }
+      if (zLotu) q.zLotu=q.ciagnie=true; else if (G.cz.magnes && d < G.cz.magnes.zasieg) q.ciagnie=true;
+      if (q.ciagnie && d>0.05){ const k=Math.min(d, ((q.zLotu?34:18)+Math.hypot(A.vx,A.vy))*DT); q.x+=dx/d*k; q.y+=dy/d*k; }
     }
     if (!strefy.some(([x,y,r])=>(q.x-x)**2+(q.y-y)**2 < r*r)) continue;
     q.zebrany=true;
@@ -3049,6 +3089,16 @@ function rysujMaszyny(X, Y, wid, t, ktora){
 // ---------- wielka góra ----------
 // ozdoby przy drodze w poszczególnych częściach map: (c, x, y, numer, losowa 0-1, czas); wymiary w S
 const ROSLINY = {
+  rury(c,a,y,i,r,t){ const h=S*(1.4+r*2.6), k=['#b8743a','#5f8a94','#8c96a6'][i&2?1:i&1?2:0]; c.strokeStyle='#1b2228'; c.lineWidth=S*0.62; const sc=()=>{ c.beginPath(); c.moveTo(a,y+4); c.lineTo(a,y-h); if (i%2) c.lineTo(a+S*2.4,y-h); c.stroke(); }; c.lineJoin='round'; sc(); c.strokeStyle=k; c.lineWidth=S*0.5; sc(); c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=S*0.1; sc();
+    if (i%3===0){ c.strokeStyle='#d8372e'; c.lineWidth=S*0.09; c.beginPath(); c.arc(a,y-h*0.55,S*0.42,0,7); c.moveTo(a-S*0.42,y-h*0.55); c.lineTo(a+S*0.42,y-h*0.55); c.moveTo(a,y-h*0.55-S*0.42); c.lineTo(a,y-h*0.55+S*0.42); c.stroke(); }
+    if (i%4===1){ for (let j=0;j<4;j++){ const f=(t*0.5+j/4+r)%1; c.fillStyle=`rgba(210,225,230,${0.35*(1-f)})`; c.beginPath(); c.arc(a+S*2.5+f*S*0.6,y-h-f*S*2,S*(0.2+f*0.6),0,7); c.fill(); } } },
+  zar(c,a,y,i,r,t){ const m=0.5+0.3*Math.sin(t*3+i); poswiata(a,y-S*0.2,S*2.4,'255,110,30',m); for (const [d,q] of [[-0.6,0.4],[0,0.6],[0.55,0.36],[0.2,0.3]]){ c.fillStyle='#2b0f0b'; c.beginPath(); c.arc(a+d*S,y-S*q*0.5,S*q*(0.8+r*0.4),0,7); c.fill(); c.fillStyle=`rgba(255,${120+i%3*30},40,${m})`; c.beginPath(); c.arc(a+d*S,y-S*q*0.4,S*q*0.42,0,7); c.fill(); } if (i%3===0) for (let j=0;j<4;j++){ const f=(t*0.7+j*0.27+r)%1; c.fillStyle=`rgba(255,190,80,${1-f})`; c.fillRect(a+Math.sin(j*4+f*5)*S*0.6,y-f*S*4,3,3); } },
+  zuzel(c,a,y,i,r,t){ if (i%4===0){ c.fillStyle='#4c434b'; c.fillRect(a-S*0.9,y-S*1.1,S*1.8,S*0.8); c.strokeStyle='#ffb03a'; c.lineWidth=2; c.strokeRect(a-S*0.9,y-S*1.1,S*1.8,S*0.8); c.fillStyle='#6b5f69'; c.beginPath(); c.moveTo(a-S*0.8,y-S*1.1); c.quadraticCurveTo(a,y-S*1.9,a+S*0.8,y-S*1.1); c.fill(); c.fillStyle='#15131a'; for (const d of [-0.5,0.5]){ c.beginPath(); c.arc(a+d*S,y-S*0.2,S*0.24,0,7); c.fill(); } return; } c.fillStyle=i%2?'#5a5059':'#463f48'; c.beginPath(); c.moveTo(a-S*(0.7+r),y+4); c.lineTo(a-S*0.3,y-S*(0.5+r*0.9)); c.lineTo(a+S*0.3,y-S*(0.35+r*0.7)); c.lineTo(a+S*(0.7+r*0.6),y+4); c.fill(); },
+  dzwigi(c,a,y,i,r,t){ if (i%3){ c.fillStyle='#ffd23f'; c.fillRect(a-S*0.5,y-S*0.75,S,S*0.16); c.fillStyle='#1b2230'; for (let j=0;j<4;j++) c.fillRect(a-S*0.5+j*S*0.28,y-S*0.75,S*0.13,S*0.16); c.fillStyle='#59637a'; c.fillRect(a-S*0.4,y-S*0.6,S*0.1,S*0.65); c.fillRect(a+S*0.3,y-S*0.6,S*0.1,S*0.65); if (i%2){ const m=Math.sin(t*5+i)>0; c.fillStyle=m?'#ff5a2a':'#7a2a1a'; c.beginPath(); c.arc(a,y-S*0.85,S*0.12,0,7); c.fill(); if (m) poswiata(a,y-S*0.85,S,'255,100,40',0.6); } return; }
+    const h=S*(4+r*2.2); c.strokeStyle='#d9a520'; c.lineWidth=S*0.1; c.beginPath(); c.moveTo(a-S*0.35,y+4); c.lineTo(a-S*0.35,y-h); c.moveTo(a+S*0.35,y+4); c.lineTo(a+S*0.35,y-h); for (let q=0;q<h;q+=S*0.7){ c.moveTo(a-S*0.35,y-q); c.lineTo(a+S*0.35,y-q-S*0.7); } c.moveTo(a-S*1.4,y-h); c.lineTo(a+S*3,y-h); c.moveTo(a,y-h-S*0.9); c.lineTo(a+S*3,y-h); c.moveTo(a,y-h-S*0.9); c.lineTo(a-S*1.4,y-h); c.stroke(); const hx=a+S*(1.4+Math.sin(t*0.5+i)), hy=y-h+S*(1+0.4*Math.sin(t*0.7+i)); c.strokeStyle='#1b2230'; c.lineWidth=2; c.beginPath(); c.moveTo(hx,y-h); c.lineTo(hx,hy); c.stroke(); c.fillStyle='#8c96a6'; c.fillRect(hx-S*0.35,hy,S*0.7,S*0.35); },
+  formy(c,a,y,i,r,t){ if (i%3===0){ poswiata(a,y-S*0.9,S*2,'255,160,40',0.5); c.fillStyle='#6b5236'; c.beginPath(); c.moveTo(a-S*0.95,y-S*1.2); c.lineTo(a+S*0.95,y-S*1.2); c.lineTo(a+S*0.6,y+4); c.lineTo(a-S*0.6,y+4); c.fill(); c.fillStyle='#ffd23f'; c.beginPath(); c.ellipse(a,y-S*1.2,S*0.95,S*0.2,0,0,7); c.fill(); c.fillStyle='#ff8a2a'; c.beginPath(); c.ellipse(a+Math.sin(t*2+i)*S*0.2,y-S*1.2,S*0.5,S*0.1,0,0,7); c.fill(); }
+    else { for (let j=0;j<2+(i&1);j++){ const w=S*(1.1-j*0.25), yy=y-S*(0.1+j*0.36); c.fillStyle=['#ffcf4a','#ff9a3a','#d86a2a'][(i+j)%3]; c.beginPath(); c.moveTo(a-w*0.5,yy); c.lineTo(a-w*0.38,yy-S*0.32); c.lineTo(a+w*0.38,yy-S*0.32); c.lineTo(a+w*0.5,yy); c.fill(); c.strokeStyle='rgba(60,20,0,.5)'; c.lineWidth=1.5; c.stroke(); } } },
+  plomienie(c,a,y,i,r,t){ if (i%2){ c.fillStyle='#14060a'; c.beginPath(); c.moveTo(a-S*0.6,y+4); c.lineTo(a+S*(r-0.5),y-S*(1.4+r*2.4)); c.lineTo(a+S*0.55,y+4); c.fill(); c.strokeStyle='#ff4a1a'; c.lineWidth=2; c.beginPath(); c.moveTo(a-S*0.2,y); c.lineTo(a+S*0.05,y-S*0.7); c.lineTo(a-S*0.08,y-S*1.2); c.stroke(); return; } const h=S*(1+r*1.3+0.25*Math.sin(t*9+i)); poswiata(a,y-h*0.5,S*2.4,'255,80,20',0.55); for (const [k,q] of [['#ff3a1a',1],['#ff9a2a',0.66],['#ffe58a',0.34]]){ c.fillStyle=k; c.beginPath(); c.moveTo(a-S*0.5*q,y+3); c.quadraticCurveTo(a-S*0.55*q,y-h*q*0.5,a+Math.sin(t*7+i)*S*0.15,y-h*q); c.quadraticCurveTo(a+S*0.55*q,y-h*q*0.45,a+S*0.5*q,y+3); c.fill(); } },
   sepy(c,a,y,i,r,t){ if (i%3===1){ c.fillStyle='#efe2c8'; c.beginPath(); c.arc(a,y-S*0.22,S*0.24,0,7); c.fill(); c.fillRect(a-S*0.14,y-S*0.12,S*0.32,S*0.14); c.fillStyle='#3b1a12'; c.beginPath(); c.arc(a+S*0.08,y-S*0.24,S*0.06,0,7); c.fill(); return; } const h=S*(1.6+r*1.6); c.strokeStyle='#3a2018'; c.lineWidth=S*0.16; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.1,y-h); c.moveTo(a+S*0.05,y-h*0.6); c.lineTo(a+S*1.1,y-h*0.95); c.moveTo(a+S*0.05,y-h*0.45); c.lineTo(a-S*0.7,y-h*0.8); c.stroke();
     if (i%3===0){ const x=a+S*0.95, yy=y-h*0.95-S*0.25; c.fillStyle='#1f1618'; c.beginPath(); c.ellipse(x,yy,S*0.24,S*0.4,0.25,0,7); c.fill(); c.fillStyle='#d98a7a'; c.beginPath(); c.arc(x-S*0.12,yy-S*0.42,S*0.12,0,7); c.fill(); c.fillStyle='#f0c050'; c.beginPath(); c.moveTo(x-S*0.2,yy-S*0.47); c.lineTo(x-S*0.42,yy-S*0.34); c.lineTo(x-S*0.18,yy-S*0.36); c.fill(); } },
   totemy(c,a,y,i,r,t){ if (i%3===0){ const h=S*(2.4+r*1.8), w=S*0.5; c.fillStyle='#b8a066'; c.strokeStyle='#5a4a28'; c.lineWidth=2; c.fillRect(a-w,y-h,w*2,h+4); c.strokeRect(a-w,y-h,w*2,h+4); c.fillStyle='#8a7544'; c.fillRect(a-w*1.35,y-h-S*0.25,w*2.7,S*0.3); c.fillStyle='#3b3016'; for (const d of [0.22,0.6]){ const yy=y-h*(1-d); c.fillRect(a-w*0.65,yy,w*0.42,S*0.16); c.fillRect(a+w*0.23,yy,w*0.42,S*0.16); c.fillRect(a-w*0.45,yy+S*0.38,w*0.9,S*0.13); } if (i%2===0){ c.fillStyle='#7dffb0'; c.fillRect(a-w*0.55,y-h*0.78,w*0.22,S*0.1); c.fillRect(a+w*0.33,y-h*0.78,w*0.22,S*0.1); } }
@@ -3081,6 +3131,7 @@ const ROSLINY = {
 };
 // większe elementy ustawione na trasie: (c, element, X, Y, czas, teren)
 const OZDOBY = {
+  halda(c,q,X,Y,t,T){ for (let i=Math.ceil(q.x/2.3);i*2.3<q.x1;i++){ const x=i*2.3, r=Math.abs(szum(i*1.7,31)); if (X(x)<-40||X(x)>W+40) continue; const y=Y(T.wys(x)-0.5-r*3); c.fillStyle=r>0.75?`rgba(255,110,40,${0.5+0.3*Math.sin(t*2+i)})`:r>0.4?'#6b606a':'#2a252c'; c.beginPath(); c.arc(X(x),y,S*(0.14+r*0.22),0,7); c.fill(); } },
   luk(c,q,X,Y,t,T){ const a=q.x+(q.x1-q.x)*0.2, b=q.x1-(q.x1-q.x)*0.2, sz=b-a, g=c.createLinearGradient(0,Y(q.y+12),0,Y(q.y-4)); g.addColorStop(0,'#c25b3f'); g.addColorStop(1,'#f0a055'); c.beginPath(); c.moveTo(X(a),Y(q.y-5)); for (let i=0;i<=20;i++){ const x=a+sz*i/20; c.lineTo(X(x),Y(Math.min(T.wys(x)-2.6,q.y-5+(T.wys((a+b)/2)-q.y+2.4)*Math.sqrt(Math.max(0,1-(i/10-1)**2))))); } c.lineTo(X(b),Y(q.y-5)); c.closePath(); c.fillStyle=g; c.fill(); c.strokeStyle='rgba(60,20,12,.55)'; c.lineWidth=S*0.22; c.stroke();
     c.fillStyle='rgba(120,45,30,.55)'; c.beginPath(); c.moveTo(X(a+sz*0.25),Y(q.y-5)); c.lineTo(X(a+sz*0.36),Y(q.y-0.5)); c.lineTo(X(a+sz*0.5),Y(q.y-0.8)); c.lineTo(X(a+sz*0.68),Y(q.y-5)); c.fill(); },
   tory(c,q,X,Y,t,T){ const x0=Math.max(q.x,G.kam.x-W/S*0.5), x1=Math.min(q.x1,G.kam.x+W/S); c.fillStyle='#7a5530'; for (let x=Math.ceil(x0/1.1)*1.1;x<x1;x+=1.1) c.fillRect(X(x)-S*0.12,Y(T.wys(x)-0.02),S*0.24,S*0.2); c.strokeStyle='#b9c0cc'; c.lineWidth=S*0.09; c.beginPath(); for (let x=x0;x<=x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)+0.03)); c.stroke();
@@ -3104,6 +3155,10 @@ const GONCY = {
 };
 // wygląd wnętrz: kol = skała, wn = wnętrze, brzeg = krawędź stropu, blask = kolor światła, swiatlo = lampy
 const STYLE_JASKIN = {
+  piec:{ kol:'#7a3524', wn:'#2a0c06', plama:'#4a160a', brzeg:'#ff9a4a', zab:'#a04a2a', blask:'255,120,30', cegly:true, tlo(c,x,y,i,r){ c.fillStyle='rgba(255,110,30,.16)'; c.beginPath(); c.arc(x,y-S*1.6,S*1.3,Math.PI,0); c.lineTo(x+S*1.3,y); c.lineTo(x-S*1.3,y); c.fill(); c.fillStyle='rgba(255,190,80,.2)'; c.beginPath(); c.arc(x,y-S*1.2,S*0.7,Math.PI,0); c.lineTo(x+S*0.7,y); c.lineTo(x-S*0.7,y); c.fill(); },
+    swiatlo(c,x,y,gora,i,t){ if (gora){ c.fillStyle='#ffb04a'; const f=(t*0.6+i*0.37)%1; c.beginPath(); c.ellipse(x,y+S*0.12,S*0.22,S*0.16,0,0,7); c.fill(); c.beginPath(); c.arc(x,y+S*(0.2+f*2),S*0.09*(1-f*0.5),0,7); c.fill(); } else { const h=S*(0.8+0.2*Math.sin(t*9+i)); for (const [k,q] of [['#ff4a1a',1],['#ffa23a',0.65],['#ffe58a',0.35]]){ c.fillStyle=k; c.beginPath(); c.moveTo(x-S*0.38*q,y); c.quadraticCurveTo(x-S*0.3*q,y-h*q*0.6,x+Math.sin(t*8+i)*S*0.1,y-h*q); c.quadraticCurveTo(x+S*0.4*q,y-h*q*0.5,x+S*0.38*q,y); c.fill(); } } } },
+  rura:{ kol:'#55606e', wn:'#171c23', plama:'#222a34', brzeg:'#b7c3d4', zab:'#8a96a8', blask:'120,220,255', pion:2.2, tlo(c,x,y,i,r){ c.strokeStyle='rgba(150,170,195,.22)'; c.lineWidth=S*0.3; c.beginPath(); c.moveTo(x,y-S*7); c.lineTo(x,y+S*2); c.stroke(); },
+    swiatlo(c,x,y,gora,i,t){ const k=i%2?'#ffd23f':'#8fe8ff'; c.fillStyle='#2a323d'; c.fillRect(x-S*0.35,gora?y-3:y-S*0.16,S*0.7,S*0.18); c.fillStyle=k; c.fillRect(x-S*0.25,gora?y+S*0.12:y-S*0.26,S*0.5,S*0.12); } },
   kopalnia:{ kol:'#5b4028', wn:'#1f150d', plama:'#2e2014', brzeg:'#a58055', zab:'#7a5a3a', blask:'255,185,80',
     swiatlo(c,x,y,gora,i,t){ if (gora){ c.strokeStyle='#15100a'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+S*0.55); c.stroke(); c.fillStyle='#ffdf8a'; c.beginPath(); c.arc(x,y+S*0.72,S*0.2,0,7); c.fill(); } else { c.fillStyle='#ffcf4a'; for (const [d,h] of [[-0.3,0.2],[0,0.34],[0.28,0.18]]){ c.beginPath(); c.moveTo(x+(d-0.16)*S,y); c.lineTo(x+d*S,y-h*S*1.4); c.lineTo(x+(d+0.16)*S,y); c.fill(); } } } },
   swiatynia:{ kol:'#97804c', wn:'#2a2213', plama:'#3a2f1a', brzeg:'#e0cc8c', zab:'#b8a066', blask:'255,140,50', cegly:true, tlo(c,x,y,i,r){ c.fillStyle='rgba(150,125,70,.28)'; c.fillRect(x-S*0.55,y-S*5,S*1.1,S*5.4); c.fillRect(x-S*0.8,y-S*5,S*1.6,S*0.4); if (i%2){ c.fillStyle='rgba(125,255,176,.4)'; c.beginPath(); c.ellipse(x,y-S*2.6,S*0.3,S*0.15,0,0,7); c.fill(); } },
@@ -3152,6 +3207,11 @@ function rysujCzesci(X, Y, x0, x1, wid, t){
   }
   for (const q of T.stropy) if (wid(q.x0-3,q.x1+3)) rysujJaskinie(q,X,Y,x0,x1,t);
   for (const q of T.ozdoby) if (q.nora && wid(q.x-4,q.x1+4)) rysujOzdobeGory(q,X,Y,t);      // to, co stoi wewnątrz jaskini
+  for (const q of T.suwnice) if (wid(q.x0-6,q.xk+6)){            // tor suwnicy, wózek, liny i magnes
+    const g=Math.max(T.wys(q.x0),T.wys(q.xk))+q.h+8, wiezie=q.czas>=0&&q.czas<q.ile, mx=q.czas<0?q.x0+7:wiezie?q.ax:q.xk, my=wiezie?q.ay+1.75:T.wys(q.czas<0?q.x0+7:q.xk)+5.6;
+    c.fillStyle='#39445c'; for (const x of [q.x0-3,q.xk+5]){ const y=T.wys(x); c.fillRect(X(x)-S*0.28,Y(g),S*0.56,Y(y)-Y(g)+4); c.fillStyle='#39445c'; } c.fillStyle='#ffd23f'; c.fillRect(X(q.x0-4),Y(g+0.45),X(q.xk+6)-X(q.x0-4),S*0.5); c.fillStyle='#1b2230'; for (let x=q.x0-4;x<q.xk+5;x+=2.4) c.fillRect(X(x),Y(g+0.45),S*0.7,S*0.5);
+    c.strokeStyle='#cfd6e2'; c.lineWidth=2.5; c.beginPath(); for (const d of [-0.5,0.5]){ c.moveTo(X(mx+d),Y(g)); c.lineTo(X(mx+d),Y(my)); } c.stroke(); c.fillStyle='#8c96a6'; prostokat(c,X(mx)-S,Y(g+0.1),S*2,S*0.7,S*0.12); c.fill(); poswiata(X(mx),Y(my-0.6),S*(wiezie?2.6:2),wiezie?'120,200,255':'255,210,63',0.45+0.2*Math.sin(t*8)); c.fillStyle='#d8372e'; prostokat(c,X(mx)-S*1.3,Y(my),S*2.6,S*0.42,S*0.1); c.fill(); c.fillStyle='#dfe6f0'; c.fillRect(X(mx)-S*1.3,Y(my-0.4),S*0.6,S*0.2); c.fillRect(X(mx)+S*0.7,Y(my-0.4),S*0.6,S*0.2);
+  }
   for (const q of T.goncy) if (q.stan) GONCY[q.typ](c,q,X,Y,t,T);      // to, co goni auto
   for (const f of T.flipy) if (wid(f.x-8,f.x+4)){ const x=X(f.x+0.8), y=Y(T.h[Math.round((f.x+0.8)/KROK)]); c.strokeStyle=t*4%2<1?'#ffcf4a':'#ff7a3c'; c.lineWidth=S*0.32; odc(f.x-5,f.x+0.8); c.stroke();      // świecąca krawędź rampy i strzałka obrotu
     c.lineWidth=S*0.2; c.beginPath(); c.arc(x+S*2.6,y-S*4.4,S*1.1,0.6,-0.9+Math.PI*2-1.2); c.stroke(); c.fillStyle=c.strokeStyle; c.font=`900 ${S*0.8}px system-ui`; c.textAlign='center'; c.fillText(f.F.obroty>1?'2×':'FLIP',x+S*2.6,y-S*4.1); }
