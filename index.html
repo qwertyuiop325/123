@@ -103,7 +103,7 @@ if (location.protocol.startsWith('http')){
 <div id="ekranMenu" class="ekran">
   <h1>GÓRSKI ZRYW</h1>
   <div class="mala">Kuba Korba kontra pagórki. Jak daleko dojedziesz?</div>
-  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="monety">🪙 <span class="stanMonet">0</span> &nbsp;💎 <span class="stanGemow">0</span></div>
   <button class="glowny" data-ekran="poziomy">▶ Graj</button>
   <button id="btnNick"></button>
   <form id="formNick"><input id="poleNick" type="text" placeholder="Twój nick" aria-label="Nick" maxlength="15" autocomplete="off" autocorrect="off" spellcheck="false"><button class="zloty">Zapisz</button></form>
@@ -123,7 +123,7 @@ if (location.protocol.startsWith('http')){
 
 <div id="ekranPoziomy" class="ekran">
   <h2>Wybierz poziom</h2>
-  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="monety">🪙 <span class="stanMonet">0</span> &nbsp;💎 <span class="stanGemow">0</span></div>
   <div class="karty" id="listaPoziomow"></div>
   <div class="rzad"><button data-ekran="menu">← Menu</button><button class="zloty" data-ekran="garaz">🔧 Garaż</button></div>
 </div>
@@ -137,7 +137,7 @@ if (location.protocol.startsWith('http')){
 
 <div id="ekranGaraz" class="ekran">
   <h2>Garaż</h2>
-  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="monety">🪙 <span class="stanMonet">0</span> &nbsp;💎 <span class="stanGemow">0</span></div>
   <div class="karty" id="listaAut"></div>
   <div class="rzad zakladki"><button id="zakUlepszenia">Ulepszenia</button><button id="zakCzesci">Części</button></div>
   <div class="ulepszenia" id="listaUlepszen"></div>
@@ -151,9 +151,9 @@ if (location.protocol.startsWith('http')){
 
 <div id="ekranSkrzynki" class="ekran">
   <h2>Skrzynki z częściami</h2>
-  <div class="monety">🪙 <span class="stanMonet">0</span></div>
+  <div class="monety">🪙 <span class="stanMonet">0</span> &nbsp;💎 <span class="stanGemow">0</span></div>
   <div class="karty" id="listaSkrzynek"></div>
-  <div class="mala">Tylko za monety zdobyte w grze.</div>
+  <div class="mala">Gemy 💎 zbierasz na trasie: przy każdym stosie monet leży jeden.</div>
   <div class="rzad"><button data-ekran="menu">← Menu</button><button class="zloty" data-ekran="garaz">🔧 Garaż</button></div>
 </div>
 
@@ -798,7 +798,7 @@ const RZADKOSCI = {
 };
 // par: [wartość na 1. poziomie, wartość na 10. poziomie]
 const CZESCI = [
-  { id:'magnes', nazwa:'Magnes', r:'pospolita', opis:'Przyciąga monety i kanistry.',
+  { id:'magnes', nazwa:'Magnes', r:'pospolita', opis:'Przyciąga monety, gemy i kanistry.',
     par:{zasieg:[2.6,6]}, efekt:v=>`zasięg ${v.zasieg.toFixed(1)} m` },
   { id:'opony_zimowe', nazwa:'Opony zimowe', r:'pospolita', opis:'Lepsza przyczepność na śniegu i lodzie, a w błocie Mrocznej Puszczy o połowę mniejszy efekt.',
     par:{mnoznik:[1.12,1.45]}, efekt:v=>`przyczepność +${proc(v.mnoznik-1)}` },
@@ -832,23 +832,24 @@ const CZESCI = [
 function proc(x){ return Math.round(x*100)+'%'; }
 const MAKS_PREMIA_PRZYCZEPNOSCI = 1.75;   // górna granica dla kolców razem z oponami zimowymi
 const MIEJSCA_NA_CZESCI = 3;
-const MAKS_CZESC = 10;
-// karty i monety potrzebne na przejście z poziomu 1→2, 2→3, ... 9→10
+const MAKS_CZESC = { pospolita:10, rzadka:7, epicka:5, legendarna:4 };      // ile poziomów ma część; na ostatnim zawsze pełna moc z CZESCI
+const maksCzesci = id => MAKS_CZESC[czescDef(id).r];
+// karty potrzebne na przejście z poziomu 1→2, 2→3 itd.; razem tyle samo co dawniej, gdy każda część miała 10 poziomów
 const KARTY_NA_ULEPSZENIE = {
-  pospolita:[2,3,4,6,8,10,12,15,20], rzadka:[1,2,3,4,5,6,8,10,12],
-  epicka:[1,1,2,3,4,5,6,7,8], legendarna:[1,1,1,2,2,3,3,4,5],
+  pospolita:[2,3,4,6,8,10,12,15,20], rzadka:[3,5,7,9,12,15],
+  epicka:[4,7,11,15], legendarna:[4,7,11],
 };
-const MONETY_NA_ULEPSZENIE = { pospolita:100, rzadka:200, epicka:400, legendarna:800 };  // rośnie o 35% na poziom
+const MONETY_NA_ULEPSZENIE = { pospolita:100, rzadka:550, epicka:2400, legendarna:7600 };  // rośnie o 35% na poziom
 const MONETY_ZA_NADMIAR = { pospolita:30, rzadka:90, epicka:250, legendarna:700 };     // za kartę maks. części
-// szanse dotyczą każdej karty; „gwarancja”: jedna karta ma co najmniej taką rzadkość
+// cena w gemach; szanse dotyczą każdej karty; „gwarancja”: jedna karta ma co najmniej taką rzadkość
 const SKRZYNKI = [
-  { id:'zwykla', nazwa:'Zwykła', cena:500, karty:3, gwarancja:null, kolor:'#a9743f',
+  { id:'zwykla', nazwa:'Zwykła', cena:25, karty:3, gwarancja:null, kolor:'#a9743f',
     szanse:{pospolita:80, rzadka:17, epicka:2.8, legendarna:0.2} },
-  { id:'rzadka', nazwa:'Rzadka', cena:1500, karty:5, gwarancja:'rzadka', kolor:'#2f7fd0',
+  { id:'rzadka', nazwa:'Rzadka', cena:50, karty:5, gwarancja:'rzadka', kolor:'#2f7fd0',
     szanse:{pospolita:62, rzadka:31, epicka:6.4, legendarna:0.6} },
-  { id:'epicka', nazwa:'Epicka', cena:4000, karty:8, gwarancja:'epicka', kolor:'#8a3fc4',
+  { id:'epicka', nazwa:'Epicka', cena:100, karty:8, gwarancja:'epicka', kolor:'#8a3fc4',
     szanse:{pospolita:45, rzadka:37, epicka:16.5, legendarna:1.5} },
-  { id:'legendarna', nazwa:'Legendarna', cena:10000, karty:12, gwarancja:'legendarna', kolor:'#d99000',
+  { id:'legendarna', nazwa:'Legendarna', cena:250, karty:12, gwarancja:'legendarna', kolor:'#d99000',
     szanse:{pospolita:30, rzadka:38, epicka:26, legendarna:6} },
 ];
 
@@ -862,10 +863,11 @@ function nowyZapis(){
   return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
            ulepszenia:{}, rekordyAut:{}, wyciszone:false, ostatniPoziom:'wzgorza',
            czesci:{}, zestawy:{}, nielimitowane:false, kodMonet:false,
-           nagrody:{}, darmowe:{}, resetMonet:NR_RESETU };
+           nagrody:{}, darmowe:{}, resetMonet:NR_RESETU, gemy:0, poziomyCzesci:2 };
 }
 // Części usunięte z gry znikają ze starego zapisu, a gracz dostaje zwrot: za każdą kartę i za monety wydane na ulepszenia.
 const WYCOFANE = { odrzut:'legendarna' };
+const STARE_KARTY = { legendarna:[1,1,1,2,2,3,3,4,5] }, STARE_MONETY = { legendarna:800 };      // dawne koszty poziomów, tylko do zwrotu za wycofane części
 let doZapisu = false;                         // prawda tylko przy pierwszym uruchomieniu po zmianie, która poprawia stary zapis (rekordy, monety)
 let zapis = wczytaj();
 if (doZapisu) zapisz();
@@ -932,12 +934,21 @@ function usunWycofane(z){
     const r=WYCOFANE[id], st=z.czesci[id];
     if (st){
       let karty=1+(st.karty||0), monety=0;
-      for (let l=1;l<st.lvl;l++){ karty+=KARTY_NA_ULEPSZENIE[r][l-1]; monety+=cenaUlepszeniaCzesci(r,l); }
+      for (let l=1;l<st.lvl;l++){ karty+=STARE_KARTY[r][l-1]; monety+=Math.round(STARE_MONETY[r]*Math.pow(1.35,l-1)/10)*10; }
       z.monety+=karty*MONETY_ZA_NADMIAR[r]+monety; delete z.czesci[id];
     }
     for (const a in z.zestawy) z.zestawy[a]=(z.zestawy[a]||[]).filter(x=>x!==id);
   }
   return z;
+}
+// jednorazowo: dawne poziomy 1–10 na nową skalę danej rzadkości, z zaokrągleniem w górę, żeby żadna część nie osłabła
+function przeliczPoziomy(z){
+  for (const c of CZESCI){
+    const st=z.czesci[c.id], maks=MAKS_CZESC[c.r]; if (!st) continue;
+    st.lvl=Math.min(maks,1+Math.ceil((st.lvl-1)*(maks-1)/9-1e-9));
+    if (st.lvl>=maks){ z.monety+=(st.karty||0)*MONETY_ZA_NADMIAR[c.r]; st.karty=0; }
+  }
+  z.poziomyCzesci=2; doZapisu=true;
 }
 function cenaUlepszeniaCzesci(r, lvl){ return Math.round(MONETY_NA_ULEPSZENIE[r]*Math.pow(1.35,lvl-1)/10)*10; }
 function wczytaj(){
@@ -947,6 +958,7 @@ function wczytaj(){
       if ('rekordy' in d){ delete d.rekordy; doZapisu=true; }                       // stare rekordy znikają; nowe mają osobną nazwę, więc nic ich nie skasuje
       const z = Object.assign(nowyZapis(), d);
       if (!z.rekordyAut || typeof z.rekordyAut!=='object') z.rekordyAut={};
+      if (!d.poziomyCzesci) z.czesci=JSON.parse(JSON.stringify(z.czesci||{})), przeliczPoziomy(z);
       const reset=(d.resetMonet||0)<NR_RESETU, wyrownaj=q=>{ if (reset){ q.monety=MONETY_PO_RESECIE; q.nielimitowane=false; q.resetMonet=NR_RESETU; doZapisu=true; } return q; };      // po zwrotach za wycofane części, żeby wyszło równo
       try{ return wyrownaj(usunWycofane(JSON.parse(JSON.stringify(z)))); }catch(e){ return wyrownaj(z); }      // błąd w porządkach nie może skasować postępu
     }
@@ -972,7 +984,7 @@ const stanKonta = () => bezLimitu() ? '∞' : zapis.monety;
 const czescDef = id => CZESCI.find(c=>c.id===id);
 function stanCzesci(id){ return zapis.czesci[id] || null; }             // {lvl, karty}
 function wartosci(id, lvl){
-  const t=(lvl-1)/(MAKS_CZESC-1), v={};
+  const t=Math.min(1,(lvl-1)/(maksCzesci(id)-1)), v={};
   for (const k in czescDef(id).par){ const [a,b]=czescDef(id).par[k]; v[k]=a+(b-a)*t; }
   return v;
 }
@@ -987,7 +999,7 @@ function zaloz(auto, id){
 function zdejmij(auto, id){ zapis.zestawy[auto]=zestaw(auto).filter(x=>x!==id); zapisz(); }
 function kosztCzesci(id){
   const c=czescDef(id), st=stanCzesci(id);
-  if (!st || st.lvl>=MAKS_CZESC) return null;
+  if (!st || st.lvl>=maksCzesci(id)) return null;
   return { karty:KARTY_NA_ULEPSZENIE[c.r][st.lvl-1],
            monety:cenaUlepszeniaCzesci(c.r,st.lvl) };
 }
@@ -995,7 +1007,7 @@ function ulepszCzesc(id){
   const k=kosztCzesci(id), st=stanCzesci(id);
   if (!k || st.karty<k.karty || !stac(k.monety)) return false;
   plac(k.monety); st.karty-=k.karty; st.lvl++;
-  if (st.lvl>=MAKS_CZESC){ zapis.monety+=st.karty*MONETY_ZA_NADMIAR[czescDef(id).r]; st.karty=0; }
+  if (st.lvl>=maksCzesci(id)){ zapis.monety+=st.karty*MONETY_ZA_NADMIAR[czescDef(id).r]; st.karty=0; }
   zapisz(); return true;
 }
 function losujRzadkosc(szanse, odRzadkosci, los){
@@ -1015,16 +1027,16 @@ function losujSkrzynke(sk, los=Math.random){
   }
   return karty;
 }
-// pobiera monety, przyznaje karty i zapisuje — przed animacją
+// pobiera gemy, przyznaje karty i zapisuje — przed animacją
 function otworzSkrzynke(idSkrzynki){
   const sk=SKRZYNKI.find(x=>x.id===idSkrzynki);
   if (zapis.darmowe[sk.id]>0) zapis.darmowe[sk.id]--;
-  else { if (!stac(sk.cena)) return null; plac(sk.cena); }
+  else { if (zapis.gemy<sk.cena) return null; zapis.gemy-=sk.cena; }
   const karty=losujSkrzynke(sk);
   for (const k of karty){
     const st=zapis.czesci[k.id];
     if (!st){ zapis.czesci[k.id]={lvl:1,karty:0}; k.nowa=true; }
-    else if (st.lvl>=MAKS_CZESC){ k.monety=MONETY_ZA_NADMIAR[k.r]; zapis.monety+=k.monety; }
+    else if (st.lvl>=maksCzesci(k.id)){ k.monety=MONETY_ZA_NADMIAR[k.r]; zapis.monety+=k.monety; }
     else st.karty++;
   }
   zapisz();
@@ -2342,6 +2354,7 @@ const Dzwiek = {
     g.gain.setValueAtTime(gl||0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+czas);
     o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+czas);
   },
+  gem(){ this.ton(1320,0.12,'triangle',0.09,1980); },
   moneta(){ this.ton(990,0.09,'square',0.05,1500); },
   kanister(){ this.ton(300,0.3,'triangle',0.15,900); },
   premia(){ this.ton(520,0.12,'square',0.06); setTimeout(()=>this.ton(780,0.2,'square',0.06),110); },
@@ -2430,7 +2443,7 @@ function start(idPoziomu, seed){
     opary: cz.opary?cz.opary.czas:0, boost:{czas:0, moc:0, nazwa:''}, dopalony:false, jedno:0, lotKol:0,
     poziom, p, teren, auto:noweAuto(p,teren), punkty:punktyNadwozia(p),
     paliwo:p.paliwo, monety:0, premie:{salta:0, lot:0, dystans:0, punkty:0}, punkt:1, skrzynie:[], strefa:0, dystans:0,
-    przedmioty:[], nastMoneta:25, nastKanister:110, prog:100,
+    gemy:0, przedmioty:[], nastMoneta:25, nastKanister:110, prog:100,
     czasLotu:0, obrotLot:0, saltaLot:0, stoi:0, bezPaliwa:0, koniec:null, poKoncu:0,
     teksty:[], czastki:[], kam:{x:4,y:0}, idAuta:zapis.wybraneAuto, rekord: rekordAuta(idPoziomu,zapis.wybraneAuto), los:losowy((seed||1)+7) };
   if (poziom.odcinki) G.nastKanister=teren.P.pierwszyKanister;
@@ -2461,11 +2474,12 @@ function przedmiotyTrasy(){
   const T=G.teren, r=G.los, P=T.P, ax=G.auto.x;
   T.generuj(ax+70);
   while (G.nastMoneta < ax+45){
-    const n=3+(r()*3|0);
+    const n=3+(r()*3|0); let ost=null;
     for (let i=0;i<n;i++){
       const x=G.nastMoneta+i*1.6;
-      if (!T.wDole(x,0.5)) G.przedmioty.push({typ:'m',x,y:T.wys(x)+1.1});
+      if (!T.wDole(x,0.5)) G.przedmioty.push(ost={typ:'m',x,y:T.wys(x)+1.1});
     }
+    if (ost) polozGem(ost);
     G.nastMoneta+=n*1.6+22+r()*20;
   }
   while (G.nastKanister < ax+INFO_O_PALIWIE+75){      // znany z wyprzedzeniem dla informacji o paliwie
@@ -2474,11 +2488,22 @@ function przedmiotyTrasy(){
     G.nastKanister+=wartoscTrudnosci(P.kanistry,trudnoscTrasy(P,x));
     if (P.ostatniKanister && G.nastKanister>P.ostatniKanister) G.nastKanister=Infinity;
   }
-  if (T.nowe.length){ G.przedmioty.push(...T.nowe); T.nowe=[]; }
+  if (T.nowe.length){
+    const N=T.nowe; T.nowe=[]; G.przedmioty.push(...N);
+    let ile=0; for (let i=0;i<N.length;i++){                 // stos = co najmniej 2 monety, jedna blisko drugiej
+      ile++; if (i<N.length-1 && Math.abs(N[i+1].x-N[i].x)<3.2) continue;
+      if (ile>1) polozGem(N[i]); ile=0;
+    }
+  }
   for (const q of G.przedmioty) if (q.typ==='m' && !q.w) q.w=P.strefy[strefaTrasy(P,q.x-4)].moneta;
   G.przedmioty=G.przedmioty.filter(q=>q.x>ax-40);
 }
 
+// jeden gem na stos monet: leży tuż za ostatnią monetą, na tej samej wysokości nad ziemią (nad przepaścią: na wysokości ostatniej monety)
+function polozGem(m){
+  const T=G.teren, x=m.x+1.6, dziura=T.wDole && (T.wDole(x,0.5)||T.wDole(m.x,0.5));
+  G.przedmioty.push({typ:'g', x, y: dziura ? m.y : T.wys(x)+Math.max(0.9,m.y-T.wys(m.x))});
+}
 function przedmioty(){
   if (G.poziom.odcinki) return przedmiotyTrasy();
   const ax=G.auto.x, T=G.teren, r=G.los;
@@ -2488,6 +2513,7 @@ function przedmioty(){
       const x=G.nastMoneta+i*1.6;
       G.przedmioty.push({typ:'m', x, y:T.wys(x)+wys+Math.sin(i/(n-1)*Math.PI)*0.8});
     }
+    polozGem(G.przedmioty[G.przedmioty.length-1]);
     G.nastMoneta += n*1.6 + 18 + r()*18;
   }
   while (G.nastKanister < ax+60){
@@ -2779,6 +2805,7 @@ function logika(naZiemi, dotyk, gaz){
     if (!strefy.some(([x,y,r])=>(q.x-x)**2+(q.y-y)**2 < r*r)) continue;
     q.zebrany=true;
     if (q.typ==='m'){ G.monety+=q.w||WARTOSC_MONETY; Dzwiek.moneta(); }
+    else if (q.typ==='g'){ G.gemy++; Dzwiek.gem(); }
     else {
       G.paliwo=p.paliwo; G.bezPaliwa=0; G.stoi=0; Dzwiek.kanister(); napis(p.elektryczny?'Naładowano!':'Zatankowano!','#8ef08e');
       if (G.cz.opary) G.opary=G.cz.opary.czas;
@@ -2855,7 +2882,7 @@ function zakoncz(powod, wypadek){
   const suma = G.monety + G.premie.salta + G.premie.lot + G.premie.dystans + G.premie.punkty;
   const d = Math.floor(G.dystans);
   G.nowyRekord = d > rekordAuta(G.poziom.id,G.idAuta);
-  zapis.monety += suma;
+  zapis.monety += suma; zapis.gemy += G.gemy;
   if (G.nowyRekord) (zapis.rekordyAut[G.poziom.id]=zapis.rekordyAut[G.poziom.id]||{})[G.idAuta]=d;
   zapisz();
   G.suma=suma;
@@ -2871,7 +2898,7 @@ function pokazWynik(){
     w('Zebrane monety', G.monety) + w('Premie: dystans', G.premie.dystans) +
     w('Premie: salta', G.premie.salta) + w('Premie: długie loty', G.premie.lot) +
     (G.poziom.odcinki ? w('Premie: punkty kontrolne', G.premie.punkty) : '') + G.skrzynie.map(n=>w('🎁 Darmowa skrzynka',n)).join('') +
-    w('Razem','🪙 '+G.suma) + w('Masz teraz','🪙 '+stanKonta());
+    w('Razem','🪙 '+G.suma) + w('Zebrane gemy','💎 '+G.gemy) + w('Masz teraz','🪙 '+stanKonta()+' &nbsp;💎 '+zapis.gemy);
   pokaz('wynik');
 }
 
@@ -4336,6 +4363,11 @@ function rysuj(dt){
       const sz=Math.abs(Math.cos(t*3+q.x))*0.8+0.2;
       ctx.fillStyle=q.w>=60?'#c77dff':q.w>=40?'#ff6b4a':q.w>=25?'#ff9f2e':'#ffca28'; ctx.strokeStyle='#a86c00'; ctx.lineWidth=S*0.07;
       ctx.beginPath(); ctx.ellipse(x,y,S*0.34*sz,S*0.34,0,0,7); ctx.fill(); ctx.stroke();
+    } else if (q.typ==='g'){
+      const a=S*0.42, yy=y+Math.sin(t*3+q.x)*S*0.06, P=[[-0.6,-0.7],[0.6,-0.7],[1,-0.15],[0,1],[-1,-0.15]];
+      ctx.beginPath(); P.forEach(([u,v],i)=>ctx[i?'lineTo':'moveTo'](x+u*a,yy+v*a)); ctx.closePath();
+      ctx.fillStyle='#35d0f2'; ctx.fill(); ctx.strokeStyle='#0b5f86'; ctx.lineWidth=S*0.07; ctx.lineJoin='round'; ctx.stroke();
+      ctx.fillStyle='#b9f4ff'; ctx.beginPath(); ctx.moveTo(x-0.5*a,yy-0.6*a); ctx.lineTo(x+0.25*a,yy-0.6*a); ctx.lineTo(x-0.1*a,yy-0.15*a); ctx.lineTo(x-0.8*a,yy-0.15*a); ctx.closePath(); ctx.fill();
     } else if (G.p.elektryczny){ rysujBaterie(ctx,x,y,S*1.0,'#39c46b',1);
     } else {
       ctx.fillStyle='#d62828'; prostokat(ctx,x-S*0.38,y-S*0.45,S*0.76,S*0.95,S*0.12); ctx.fill();
@@ -4439,6 +4471,7 @@ function hud(dt){
   ctx.fillStyle='#fff'; ctx.fillText('Dystans: '+Math.floor(G.dystans)+' m',16,8+u*4.3);
   ctx.font=`${u*0.8}px system-ui`; ctx.textAlign='right';
   ctx.fillText('Rekord: '+Math.max(G.rekord,Math.floor(G.dystans))+' m', 8+u*12, 8+u*3);
+  ctx.fillStyle='#8be9ff'; ctx.fillText('💎 '+G.gemy, 8+u*12, 8+u*4.3);
   ctx.textAlign='center'; ctx.font=`bold ${u*1.4}px system-ui`; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.6)';
   G.teksty.forEach((t,i)=>{
     t.czas-=dt; ctx.globalAlpha=Math.max(0,Math.min(1,t.czas));
@@ -4494,6 +4527,7 @@ function pokaz(nazwa){
 }
 function odswiez(){
   document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=stanKonta());
+  document.querySelectorAll('.stanGemow').forEach(e=>e.textContent=zapis.gemy);
   const t = zapis.wyciszone?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';
   $('btnDzwiek').textContent=t; $('btnDzwiek2').textContent=t;
   $('btnMonety').style.display = zapis.kodMonet?'':'none'; $('formKod').style.display = zapis.kodMonet?'none':'';
@@ -4648,11 +4682,11 @@ function panelCzesci(){
   const L=$('listaCzesci'); L.innerHTML='';
   for (const c of CZESCI){
     if (filtr!=='wszystkie' && c.r!==filtr) continue;
-    const st=stanCzesci(c.id), lvl=st?st.lvl:1, maks=st&&st.lvl>=MAKS_CZESC, koszt=kosztCzesci(c.id);
+    const st=stanCzesci(c.id), lvl=st?st.lvl:1, maks=st&&st.lvl>=maksCzesci(c.id), koszt=kosztCzesci(c.id);
     const d=element('div','czesc'+(st?'':' zamknieta')); d.dataset.id=c.id;
     d.style.setProperty('--kolor',RZADKOSCI[c.r].kolor);
     const gora=element('div','gora'); gora.appendChild(ikona(c.id));
-    gora.appendChild(element('div','',`<b>${c.nazwa}</b><div class="mala" style="color:${RZADKOSCI[c.r].kolor}">${RZADKOSCI[c.r].nazwa} • ${st?'poziom '+st.lvl+'/'+MAKS_CZESC:'🔒 ze skrzynek'}</div>`));
+    gora.appendChild(element('div','',`<b>${c.nazwa}</b><div class="mala" style="color:${RZADKOSCI[c.r].kolor}">${RZADKOSCI[c.r].nazwa} • ${st?'poziom '+st.lvl+'/'+maksCzesci(c.id):'🔒 ze skrzynek'}</div>`));
     d.appendChild(gora);
     d.appendChild(element('div','mala',c.opis));
     d.appendChild(element('div','mala',`Teraz: <b>${c.efekt(wartosci(c.id,lvl))}</b>`+(maks?'<br>Poziom maksymalny':`<br>Następny: ${c.efekt(wartosci(c.id,lvl+1))}`)));
@@ -4710,7 +4744,7 @@ function listaSkrzynek(){
     d.dataset.id=sk.id;
     const gratis=zapis.darmowe[sk.id]||0;
     d.appendChild(gratis ? przycisk('Otwórz za darmo ('+gratis+')','glowny',()=>pokazOtwieranie(sk))
-      : przycisk('Otwórz 🪙 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), !stac(sk.cena)));
+      : przycisk('Otwórz 💎 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), zapis.gemy<sk.cena));
     L.appendChild(d);
     rysujSkrzynie(d.querySelector('canvas').getContext('2d'), sk.kolor, false);
   }
