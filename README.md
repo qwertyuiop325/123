@@ -38,4 +38,4 @@ Mapa Zatoka Krakena: tempo trudności, strefy, nagrody i paliwo są w `ZATOKA`, 
 
 Rekin: wpis `rekin` w `AUTA`. Pole `plywa` ustawia pływanie: `zanurzenie` (jak głęboko siedzi w dołach z wodą), `opor`, `sruba` (ciąg na głębokiej wodzie) i `predkosc` (najszybciej na śrubie).
 
-Mapa Wielka Góra: wszystko jest w `GORA` (`ziarno` = kształt trasy, `krainy` = ziemia i śnieg, `koniec` = od którego metra robi się skrajnie trudno, `ostatniKanister`) i `ODCINKI_GORY` (góry, skalne stopnie, garby, skoki, skały, jaskinie, mosty; czwarta wartość działa po 15 km). Trasa jest przy każdym przejeździe taka sama.
+Mapa Wielka Góra: wszystko jest w `GORA` w `index.html`. `ziarno` = kształt trasy, `stoki` = wysokość i stromizna gór na kolejnych odcinkach, `czesci` = wygląd, przyczepność i przeszkody każdej części oraz miejsca ustawione na stałe (`punkty`: jaskinie z długością, flipy, wietrzne ściany z siłą wiatru), `flipy` = kształt rampy, premia i obroty, `koniec` = lód i wiatr po 15 km. Trasa jest przy każdym przejeździe taka sama.

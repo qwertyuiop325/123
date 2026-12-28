@@ -367,7 +367,7 @@ const POZIOMY = [
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:6,
     niebo:['#0b2433','#d9824a'], tlo:['#1d4a5c','#123444'], grunt:'#6b5236', wierzch:'#e6c987', styl:'zatoka' },
   { id:'gora', nazwa:'Wielka Góra', cena:100000, g:9.8, tarcie:0.95, nachylenie:1,
-    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, etykieta:'WIECZNA GÓRA',
+    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, etykieta:'WIECZNA GÓRA', widok:0.8,
     niebo:['#5fa8dc','#dff1fb'], tlo:['#8fa9c4','#6d879f'], grunt:'#7a5a41', wierzch:'#6f9a48', styl:'gora' },
 ];
 
@@ -578,32 +578,52 @@ const ODCINKI_ZATOKI = {
   przepasc: { nazwa:'Skok nad morzem',   szerokosc:[3,5,7], spadek:[1,1,0.8], rozbieg:[12,13,14], znak:true },
 };
 // ---------------- WIELKA GÓRA ----------------
-// Trasa jest zawsze taka sama (stałe ziarno). Układ jak w prawdziwych górach: ziemia, ośnieżony szczyt, zjazd i następna góra.
+// Trasa jest zawsze taka sama (stałe ziarno). Składa się z części, a każda ma własny wygląd, przeszkody i jedno szczególne miejsce.
 const GORA = {
   ziarno: 20162,                               // zmiana liczby = zupełnie inna trasa
-  trudnosc: [[0,0.25],[2000,0.7],[6000,1.2],[15000,2],[15500,2.35],[19000,3]],      // czwarta wartość przy przeszkodach działa dopiero po 15 km
-  krainy: [[1885,'ziemia',0.035],[695,'snieg',0],[1400,'ziemia',-0.047]],          // długość w metrach, podłoże i średnie nachylenie; po ostatniej od nowa
-  koniec: { od:15000, wznos:0.08, lodOd:19000, lod:0.42 },      // od 15 km już tylko śnieg i w górę; przyczepność spada stopniowo do wartości lod na 19 km
-  snieg: 0.72,                                 // przyczepność na śniegu
+  // wielkość gór: [od metra, wysokość od, do (m), kąt od, do (stopnie)]
+  stoki: [[0,15,25,35,45],[2000,25,45,45,55],[7000,40,80,50,65],[15000,60,110,66,76]],
+  rozped: 57,                                  // przed ścianą stromszą niż tyle stopni zawsze jest głęboki zjazd na rozpęd
+  // wysokość okolicy: [metr, wysokość]; góry wznoszą się i opadają wokół tej linii
+  okolica: [[0,0],[1885,70],[2580,80],[4300,30],[6100,0],[7900,90],[9600,170],[11400,120],[13200,170],[15000,330],[20000,1000]],
+  // slisko = przyczepność podłoża, lista = przeszkody i jak często się trafiają, punkty = [metr, przeszkoda, wersja] ustawione na stałe
+  czesci: [
+    { od:0,     id:'zbocza',   nazwa:'Zielone zbocza', grunt:null, wierzch:'#6f9a48', niebo:null, ozdoba:'swierk',     slisko:1,    lista:{szczyt:4,podwojny:2,garby:2,uskok:2,skaly:1}, punkty:[[420,'jaskinia',60],[1080,'flip',1]] },
+    { od:1885,  id:'snieg',    nazwa:'Śnieżna przełęcz', grunt:'#8298b5', wierzch:'#f7fbff', niebo:'rgba(190,215,240,.35)', ozdoba:'swierkS',   slisko:0.75, lista:{szczyt:3,podwojny:2,garby:1,uskok:1}, punkty:[[2130,'nawis',1]] },
+    { od:2580,  id:'kanion',   nazwa:'Skalny kanion', grunt:'#a4552f', wierzch:'#e39a5b', niebo:'rgba(255,150,80,.38)', ozdoba:'iglica',      slisko:1,    lista:{polka:3,schody:2,nawis:2,szczyt:2,skaly:1,most:1}, punkty:[[3050,'jaskinia',80],[3600,'brama',1]] },
+    { od:4300,  id:'jaskinie', nazwa:'Kryształowe jaskinie', grunt:'#4d4468', wierzch:'#8f7cc4', niebo:'rgba(96,70,160,.45)', ozdoba:'krysztal', slisko:1,  lista:{szczyt:2,uskok:1,polka:1,garby:1}, punkty:[[4420,'jaskinia',110],[4800,'jaskinia',200],[5300,'jaskinia',140],[5680,'flip',1.5]] },
+    { od:6100,  id:'lodowiec', nazwa:'Lodowiec', grunt:'#5fa9cf', wierzch:'#e2f8ff', niebo:'rgba(140,225,255,.35)', ozdoba:'lod',           slisko:0.72, lista:{szczelina:3,szczyt:3,podwojny:2,garby:1}, punkty:[[6500,'mamut',1],[7150,'jaskinia',120]] },
+    { od:7900,  id:'burza',    nazwa:'Burza na grani', grunt:'#454b57', wierzch:'#8d97a6', niebo:'rgba(22,26,44,.68)', ozdoba:'martwe',     slisko:0.95, lista:{szczyt:4,podwojny:3,sciana:2,nawis:1}, punkty:[[8300,'wietrzna',0.1],[8900,'zeby',1]] },
+    { od:9600,  id:'kopalnia', nazwa:'Zawalona kopalnia', grunt:'#5b4330', wierzch:'#a58055', niebo:'rgba(120,90,50,.45)', ozdoba:'kopalnia',  slisko:1,    lista:{lawina:2,polka:2,schody:1,most:1,szczyt:2}, punkty:[[9750,'jaskinia',160],[10250,'flip',2],[10650,'wietrzna',0.3],[10900,'jaskinia',190]] },
+    { od:11400, id:'urwiska',  nazwa:'Wielkie urwiska', grunt:'#6a6f78', wierzch:'#b9bec7', niebo:'rgba(255,120,130,.32)', ozdoba:'glaz',    slisko:1,    lista:{sciana:4,nawis:2,uskok:2,szczelina:1,lawina:1}, punkty:[[12150,'otchlan',1],[12750,'jaskinia',130]] },
+    { od:13200, id:'szczyt',   nazwa:'Szczyt świata', grunt:'#7f8fb5', wierzch:'#ffffff', niebo:'rgba(30,50,120,.5)', ozdoba:'flagi',      slisko:0.85, lista:{szczyt:3,sciana:3,podwojny:2,polka:2}, punkty:[[13500,'jaskinia',190],[14050,'flip',3],[14400,'wietrzna',0.3],[14700,'wierzcholek',1]] },
+    { od:15000, id:'smierc',   nazwa:'Ściana nie do zdobycia', grunt:'#5f6f90', wierzch:'#eef4ff', niebo:'rgba(40,50,80,.55)', ozdoba:'swierkS', slisko:0.72, lista:{sciana:3,szczyt:2,polka:2,podwojny:1}, punkty:[] },
+  ],
+  koniec: { od:15000, lodOd:18000, lod:0.35, wiatr:[0.3,2.5] },      // od 15 km przyczepność spada stopniowo do wartości lod, a wiatr w twarz rośnie między podanymi wartościami
+  // flip: kąt rampy, promień łuku, wysokość rozbiegu, spadek za rampą, długość lądowania, premia, ile obrotów potrzeba i jak mocno prąd powietrza obraca auto (rad/s)
+  flipy: {
+    1:   { nazwa:'Flip!',         kat:58, promien:9,   rozbieg:12, spadek:4,  ladowanie:62,  premia:500,  obroty:1, prad:0.42 },
+    1.5: { nazwa:'Flip!',         kat:63, promien:8.5, rozbieg:14, spadek:6,  ladowanie:70,  premia:1000, obroty:1, prad:0.45 },
+    2:   { nazwa:'Trudny flip!',  kat:68, promien:8.5, rozbieg:18, spadek:9,  ladowanie:85,  premia:2000, obroty:1, prad:0.4 },
+    3:   { nazwa:'Podwójny flip!', kat:71, promien:9,  rozbieg:27, spadek:16, ladowanie:120, premia:6000, obroty:2, prad:1.3 },
+  },
+  trudnosc: [[0,0.25],[2000,0.7],[6000,1.2],[15000,2],[15500,2.35],[19000,3]],      // steruje kanistrami i ostrzeżeniami
   strefy: [
     { od:0,     nazwa:'',                      moneta:25 },
-    { od:3000,  nazwa:'Wysokie góry!',         moneta:40 },
-    { od:7000,  nazwa:'Ostre szczyty!',        moneta:60 },
-    { od:11000, nazwa:'Strefa śmierci!',       moneta:90 },
-    { od:15000, nazwa:'ŚCIANA NIE DO ZDOBYCIA!', moneta:200 },
+    { od:2000,  nazwa:'Wysokie góry!',         moneta:40 },
+    { od:7000,  nazwa:'Olbrzymie góry!',       moneta:75 },
+    { od:11400, nazwa:'Strefa śmierci!',       moneta:120 },
+    { od:15000, nazwa:'ŚCIANA NIE DO ZDOBYCIA!', moneta:250 },
   ],
-  kanistry:[240,240,240,700], pierwszyKanister:220, ostatniKanister:19000, spalanie:1, ostrzezenie:[12,15,20],
+  kanistry:[190,190,200,600], pierwszyKanister:170, ostatniKanister:18000, spalanie:1, ostrzezenie:[16,20,26],
   podwojnaOd:1e9, podwojnaSzansa:0,
   punktCo:500, premiaPunktu:k=>150*k, nagrody:{ 1000:'epicka', 5000:'legendarna', 10000:'legendarna', 15000:'legendarna' },
 };
-const ODCINKI_GORY = {
-  gora:     { nazwa:'Góra',            waga:4, wysokosc:[6,11,17,48], stromizna:[0.45,0.68,0.9,2.6], zjazd:[0.45,0.7,0.95,1.1], wiatr:[1.5,2.5,3,2.5] },
-  grzbiet:  { nazwa:'Skalne stopnie',  waga:2, wysokosc:[3,5,7,20], stromizna:[0.45,0.7,0.95,2.6], stopnie:[2,3,3], zjazd:[0.45,0.7,0.9] },
-  garby:    { nazwa:'Garby',           waga:2, garb:[0.45,0.8,1.15,1.4], fala:[11,10,9.5], ile:[3,5,7] },
-  uskok:    { nazwa:'Skok ze skały',   waga:2, wybicie:[0.2,0.32,0.42], spadek:[4,8,13], ladowanie:[0.45,0.6,0.75] },
-  glazy:    { nazwa:'Skały na drodze', waga:1, ile:[2,4,6], promien:[0.4,0.6,0.8], wystaje:[0.45,0.6,0.7], odstep:[7,6,5], znak:true },
-  jaskinia: { nazwa:'Jaskinia',        waga:1, dlugosc:[12,24,36], garb:[0.4,0.7,1], luz:[1.9,1.5,1.15], srodek:[0.15,0.25,0.4], znak:true },
-  wiszacy:  { nazwa:'Wiszący most',    waga:1, dlugosc:[12,20,30], ugiecie:[0.4,0.7,1], zapas:[9999,9999,9999], tempo:[1,1,1], znak:true },
+const ODCINKI_GORY = {                         // nazwy na znakach; wielkość gór jest w GORA.stoki
+  szczyt:{nazwa:'Szczyt'}, podwojny:{nazwa:'Podwójny szczyt'}, polka:{nazwa:'Ściana z półką'}, sciana:{nazwa:'Stroma ściana! Rozpędź się',znak:true}, nawis:{nazwa:'Przewieszona skała',znak:true},
+  garby:{nazwa:'Garby'}, uskok:{nazwa:'Skok ze skały'}, skaly:{nazwa:'Skały na drodze',znak:true}, schody:{nazwa:'Skalne progi'}, most:{nazwa:'Wiszący most',znak:true}, szczelina:{nazwa:'Szczelina lodowa',znak:true},
+  lawina:{nazwa:'Spadające skały',znak:true}, jaskinia:{nazwa:'Jaskinia',znak:true}, flip:{nazwa:'Flip!',znak:true},
+  brama:{nazwa:'Kamienna brama',znak:true}, wietrzna:{nazwa:'Wietrzna ściana',znak:true}, mamut:{nazwa:'Zamarznięty mamut',znak:true}, zeby:{nazwa:'Zęby smoka',znak:true}, otchlan:{nazwa:'Wielki zjazd',znak:true}, wierzcholek:{nazwa:'Ostatni szczyt',znak:true},
 };
 // które ustawienia obowiązują na której mapie
 const TRASY = { puszcza:{ P:PUSZCZA, O:ODCINKI }, przelecz:{ P:PRZELECZ, O:ODCINKI_LODU },
@@ -1690,68 +1710,169 @@ class TerenZatoki extends TerenLunaparku{
     if (this.plywa && zywy && A.kola.some(k=>k.naZiemi) && Math.abs(A.vx)>1 && Math.random()<0.25){ const b=this.bagnoW(A.x); if (b) G.czastki.push({x:A.x-pol,y:A.y-0.7,vx:-A.vx*0.2,vy:2+Math.random()*2,z:0.5,kol:'#d8f4ff'}); }
   }
 }
-// Wielka Góra: ciągłe pasmo dużych gór, przy każdym przejeździe identyczne
+// Wielka Góra: wysokie strome góry, długie jaskinie w litej skale i flipy; przy każdym przejeździe identyczna
 class TerenGory extends TerenOdcinkow{
-  constructor(poziom, seed, p){ super(poziom, GORA.ziarno, p); this.czyszczenie=300; this.podjazdy=[]; }
+  constructor(poziom, seed, p){
+    super(poziom, GORA.ziarno, p); this.czyszczenie=300; this.podjazdy=[]; this.stropy=[]; this.mokre=[]; this.flipy=[]; this.ozdoby=[]; this.zjazdH=0; this.ostKanister=0;
+    const gl=p.glowa||GLOWA; this.wysAuta=p.promien-SPOCZYNEK+Math.max(1.2,gl.y+gl.r);
+    this.punkty=this.P.czesci.flatMap(q=>q.punkty);
+  }
   get rodzajDolu(){ return 'wawoz'; }
-  kraina(x){                                    // {snieg, wznos, x1: koniec krainy}
-    const K=this.P.koniec; if (x>=K.od) return { snieg:true, wznos:K.wznos, x1:Infinity };
-    const L=this.P.krainy, okres=L.reduce((s,q)=>s+q[0],0); let a=Math.floor(x/okres)*okres;
-    for (const q of L){ if (x<a+q[0]) return { snieg:q[1]==='snieg', wznos:q[2], x1:Math.min(K.od,a+q[0]) }; a+=q[0]; }
+  czesc(x){ const C=this.P.czesci; let n=0; while (n<C.length-1 && x>=C[n+1].od) n++; return C[n]; }
+  linia(T, x){ for (let i=1;i<T.length;i++) if (x<T[i][0]) return T[i-1][1]+(T[i][1]-T[i-1][1])*(x-T[i-1][0])/(T[i][0]-T[i-1][0]); return T[T.length-1][1]; }
+  stoki(x){ const Q=this.P.stoki; let n=0; while (n<Q.length-1 && x>=Q[n+1][0]) n++; const q=Q[n], t=Math.min(1,(x-q[0])/((Q[n+1]||[q[0]+4000])[0]-q[0]));
+    const w=(a,b)=>a+(b-a)*Math.min(1,0.55*t+0.45*this.r()); return { H:w(q[1],q[2]), kat:w(q[3],q[4]), minKat:q[3] }; }
+  los(a,b){ return a+(b-a)*this.r(); }
+  // --- kształt drogi: łuk do zadanego kąta (stopnie) i prosta do zadanej wysokości ---
+  kat(cel, R){
+    cel*=Math.PI/180; let a=Math.atan(this.nach);
+    while (Math.abs(cel-a)>1e-3){ const d=KROK/Math.cos(a)/R; a+=Math.max(-d,Math.min(d,cel-a)); this.nach=Math.tan(a); this.h.push(this.y+this.nach*KROK); }
   }
-  luk(dh, tan){                                 // łagodny łuk o zadanej różnicy wysokości i największej stromiźnie
-    const dl=Math.max(6,Math.ceil(Math.PI/2*Math.abs(dh)/tan/KROK)*KROK); this.wstaw(dl, x=>dh*(1-Math.cos(x/dl*Math.PI))/2);
+  doWys(y){ const s=Math.sign(this.nach); while (s && (y-this.y)*s>Math.abs(this.nach)*KROK*0.5) this.h.push(this.y+this.nach*KROK); }
+  stok(H, kat, Rd, Rg){                         // H>0 podjazd, H<0 zjazd; Rd, Rg = promień łuku na początku i na końcu
+    const y0=this.y, x0=this.x, s=Math.sign(H), a=kat*Math.PI/180, l=(Rd+Rg)*(1-Math.cos(a)), f=Math.min(1,0.8*Math.abs(H)/l);
+    this.kat(s*kat,Rd*f); this.doWys(y0+H-s*Rg*f*(1-Math.cos(a))); this.kat(0,Rg*f);
+    if (H>5) this.podjazdy.push(x0+(this.x-x0)*0.24);
   }
+  dolina(){ return this.linia(this.P.okolica,this.x)+this.los(-6,6); }
+  wDol(H, kat){                                 // zjazd ze szczytu do poziomu okolicy
+    const d=Math.max(H*0.6,Math.min(H*1.45,this.y-this.dolina())); this.stok(-d,kat,this.los(5,12),14+d*0.22); this.zjazdH=d; this.poZjezdzie=this.x;
+  }
+  // bez rozpędu ściana nie może być stromsza niż P.rozped
+  stromo(H, kat){ return this.x-(this.poZjezdzie||0)<25 && this.zjazdH>H*0.6 ? kat : Math.min(kat,this.P.rozped); }
   nastepny(){
-    const x0=this.x, k=trudnoscTrasy(this.P,x0), O=this.O, kr=this.kraina(x0);
-    this.zbocze(4+this.r()*3,0);                // dolina
-    const zwykle=['gora','grzbiet','uskok','garby'], poznie=x0>=this.P.koniec.od;
-    const lista=Object.keys(O).flatMap(o=>poznie&&!['gora','grzbiet','garby'].includes(o)?[]:Array(O[o].waga).fill(o)).filter(o=>o==='gora'||o!==this.poprzedni);
-    const id=!zwykle.includes(this.poprzedni) ? 'gora' : lista[Math.floor(this.r()*lista.length)], o=O[id];      // po małej przeszkodzie zawsze góra
-    const w=n=>wartoscTrudnosci(o[n],k);
-    if (o.znak) this.znaki.push({x:this.x-1,id,nazwa:o.nazwa,zapas:wartoscTrudnosci(this.P.ostrzezenie,k)});
-    this[id](w,kr); this.sekcje.push({id,x0,x1:this.x}); this.poprzedni=id; this.licznik++;
+    const x0=this.x, cz=this.czesc(x0), k=trudnoscTrasy(this.P,x0); let id=null, wersja=1;
+    if (this.punkty.length && x0>=this.punkty[0][0] && this.punkty[0][1]!==this.poprzedni) [,id,wersja]=this.punkty.shift();
+    else { const l=Object.keys(cz.lista).filter(q=>q!==this.poprzedni).flatMap(q=>Array(cz.lista[q]).fill(q)); id=l[Math.floor(this.r()*l.length)]; }
+    const o=this.O[id]; let nazwa=o.nazwa; if (id==='flip') nazwa=this.P.flipy[wersja].nazwa;
+    if (o.znak) this.znaki.push({x:this.x+2,id,nazwa,zapas:wartoscTrudnosci(this.P.ostrzezenie,k)});
+    const s=this.stoki(x0); this.nr=(this.nr||0)+1;
+    this[id](s,Math.min(1,x0/15000),wersja); this.sekcje.push({id,x0,x1:this.x,wersja}); this.poprzedni=id; this.licznik++;
+    const x1=this.x, w=this.r(); if (['szczyt','podwojny','polka','sciana','wierzcholek'].includes(id) && x1<this.P.koniec.od && w<(cz.id==='burza'?0.7:0.25))
+      this.wiatry.push({x0,x1:x0+(x1-x0)*0.55,sila:cz.id==='burza'&&w>0.35?1.8:-2.2});       // w plecy na podjeździe, w burzy bywa też w twarz
   }
-  losH(w){ return w('wysokosc')*(0.65+0.6*this.r()); }
-  gora(w,kr){
-    const H=this.losH(w), x0=this.x, wiatr=this.r()<0.3; this.luk(H,w('stromizna')); const xs=this.x; this.podjazdy.push(x0+(xs-x0)*0.6);
-    this.zbocze(1+this.r()*4,0); for (let i=0;i<4;i++) this.moneta(this.x-2+i*1.6,this.y+1.4);
-    const dol=Math.max(H*0.25,H-kr.wznos*(xs-x0)*2.3); this.luk(-dol,w('zjazd'));
-    if (wiatr && xs-x0>14) this.wiatry.push({x0,x1:xs,sila:(kr.x1===Infinity?1:-1)*w('wiatr')});      // wiatr w plecy pomaga na podjeździe, a po 15 km wieje w twarz
+  // --- góry ---
+  monetyNa(n){ for (let i=0;i<n;i++) this.moneta(this.x-n*0.7+i*1.5,this.y+1.5); }
+  szczyt(s){ const kat=this.stromo(s.H,s.kat); this.stok(s.H,kat,13+s.H*0.2,this.los(4,13)); this.zbocze(this.los(0,4),0); this.monetyNa(4); this.wDol(s.H,this.los(s.minKat,s.kat)); }
+  podwojny(s){
+    const a=this.los(0.6,0.8), d=this.los(0.22,0.4); this.stok(s.H*a,this.stromo(s.H*a,s.kat),13+s.H*0.2,this.los(5,10)); this.monetyNa(2);
+    this.stok(-s.H*d,s.minKat,6,10); this.stok(s.H*(1-a+d),Math.min(s.kat,this.P.rozped),11,this.los(4,8)); this.monetyNa(4); this.wDol(s.H,this.los(s.minKat,s.kat));
   }
-  grzbiet(w,kr){                                // podjazd z półkami skalnymi, potem jeden długi zjazd
-    const n=Math.round(w('stopnie')), x0=this.x, y0=this.y;
-    for (let i=0;i<n;i++){ const xp=this.x; this.luk(this.losH(w),w('stromizna')); if (!i) this.podjazdy.push(xp+(this.x-xp)*0.6); this.moneta(this.x+1,this.y+1.2); this.zbocze(3,i<n-1?-0.05:0); }
-    const H=this.y-y0; this.luk(-Math.max(H*0.25,H-kr.wznos*(this.x-x0)*2.3),w('zjazd'));
+  polka(s){                                     // półki do złapania oddechu
+    const n=s.H>35?3:2, y0=this.y; for (let i=0;i<n;i++){ this.stok(s.H/n*this.los(0.85,1.15),i?Math.min(s.kat,this.P.rozped):this.stromo(s.H/n,s.kat),i?9:15,6); this.zbocze(this.los(5,10),i<n-1?0.06:0); this.monetyNa(3); }
+    this.wDol(this.y-y0,this.los(s.minKat,s.kat));
   }
-  garby(w){ const a=w('garb'), f=Math.round(w('fala')/KROK)*KROK; this.wstaw(f*Math.round(w('ile')), x=>a*(1-Math.cos(x/f*Math.PI*2))); }
-  uskok(w){                                     // rozbieg w dół, wybicie i lądowanie na stoku
-    this.luk(3,0.5); this.luk(-3,0.4); this.zbocze(5,w('wybicie'),0.05); const y=this.y, x=this.x; for (let i=0;i<5;i++) this.moneta(x+2+i*1.6,y+1.8+i*0.25-i*i*0.12);
-    this.zbocze(1,-0.4,0.6); this.luk(-w('spadek'),w('ladowanie'));
+  sciana(s){                                    // głęboki zjazd na rozpęd i najbardziej stroma ściana
+    const a=this.los(0.45,0.65); this.stok(s.H*a,s.minKat,14,9); this.zbocze(5,0); this.stok(-s.H*(a*0.6+0.55),Math.min(s.minKat+4,58),10,20+s.H*0.2);
+    const q=this.P.stoki.filter(q=>this.x>=q[0]).pop(); this.stok(s.H,q[0]<this.P.koniec.od?q[4]:q[3]+(q[4]-q[3])*Math.min(1,(this.x-q[0])/2500),20+s.H*0.2,this.los(4,7)); this.zbocze(6,0); this.monetyNa(5); this.wDol(s.H,s.minKat);
   }
-  glazy(w){ this.pnie(w); }
-  jaskinia(w){                                  // nad skalną półką jest druga, górna droga z monetami
-    this.zbocze(10,0); this.tunel(w); const b=this.belki[this.belki.length-1]; for (let x=b.ax+2;x<b.bx-1;x+=2.4) this.moneta(x,b.ay+(b.by-b.ay)*(x-b.ax)/(b.bx-b.ax)+1.4);
+  nawis(s){                                     // skała wystaje nad przepaścią, pod nią urwisko
+    const H=s.H*0.85; this.stok(H,this.stromo(H,Math.min(s.kat,this.P.rozped)),14,10); this.zbocze(9,0.04); const dl=this.los(3,6), x=this.x, y=this.y;
+    this.belki.push({ax:x-1.5,ay:y-0.42,bx:x+dl,by:y-0.3+dl*0.05,r:0.38,typ:'nawis'}); for (let i=0;i<5;i++) this.moneta(x+dl+1+i*1.6,y+1.4-i*i*0.15);
+    const d=Math.max(H*0.6,Math.min(H*1.3,this.y-this.dolina())); this.nach=-2; this.zbocze(d*0.12,-2.4,2); this.stok(-d*0.75,this.los(42,50),30,18+d*0.2); this.zjazdH=d; this.poZjezdzie=this.x;
   }
-  // kanister na podjeździe: tam auto jedzie po ziemi i nad nim nie przeleci
-  miejsceKanistra(x){ this.generuj(x+200); return this.podjazdy.find(q=>q>=x-20)||x; }
-  wiszacy(w){ this.most(w); }
+  garby(s,k){ this.zbocze(4,0); for (let i=0,n=3+Math.floor(this.r()*4);i<n;i++){ const a=this.los(0.7,1.1)*(1+k*0.7), f=Math.round(this.los(9,14)/KROK)*KROK; this.wstaw(f,x=>a*(1-Math.cos(x/f*Math.PI*2))); } }
+  uskok(s){                                     // rozbieg, wybicie i długi lot na stok
+    const H=s.H*0.7; this.stok(H*0.6,Math.min(s.minKat,50),12,10); this.stok(-H*0.45,38,10,16); this.kat(this.los(16,26),14); this.zbocze(2,this.nach); const y=this.y, x=this.x; for (let i=0;i<6;i++) this.moneta(x+2+i*1.8,y+1.8+i*0.5-i*i*0.12);
+    this.nach=-1; this.zbocze(1.5,-1.6,1); this.stok(-Math.max(10,Math.min(H*1.2,this.y-this.dolina())),this.los(36,44),40,20); this.zjazdH=H*0.6; this.poZjezdzie=this.x;
+  }
+  skaly(s,k){ const n=2+Math.floor(this.r()*3+k*2); this.zbocze(4,0); for (let i=0;i<n;i++){ const r=this.los(0.45,0.65)+k*0.25, cy=this.y+r*(this.los(0.4,0.6)+k*0.15-1); this.belki.push({ax:this.x,ay:cy,bx:this.x,by:cy,r,typ:'pien'}); this.zbocze(this.los(5.5,8),this.los(-0.15,0.25)); } this.zbocze(3,0); }
+  schody(s,k){ const y0=this.y; this.zbocze(4,0); for (let i=0,n=4+Math.floor(this.r()*3);i<n;i++){ const p=this.los(0.4,0.6)+k*0.25; this.wstaw(0.5,()=>p); this.zbocze(this.los(4,8),this.los(0.15,0.5),0.2); } this.zbocze(3,0); this.monetyNa(4); this.wDol(Math.max(12,this.y-y0),s.minKat); }
+  most(s,k){ const H=s.H*0.5; this.stok(H,this.stromo(H,Math.min(50,s.kat)),13,10); const w={dlugosc:this.los(16,26)+k*12,ugiecie:0.6+k*0.5,zapas:9999,tempo:1}; super.most(q=>w[q]); this.wDol(H,s.minKat); }
+  szczelina(s,k){                               // rozbieg z góry i skok nad szczeliną
+    const H=Math.min(24,s.H*0.6), sz=Math.round((this.los(5,8)+k*5)*2)/2; this.stok(H,Math.min(48,s.kat),13,9); this.zbocze(3,0); this.stok(-H*0.7,40,10,16); this.kat(this.los(17,22),13); const x=this.x, y=this.y;
+    this.dol(sz,this.los(2,4)); for (let i=0;i<4;i++) this.moneta(x+sz*(i+0.5)/4,y+1.8); this.zbocze(9,-0.3); this.wDol(H*0.5,38);
+  }
+  lawina(s,k){ const w={ile:2+Math.round(k*2+this.r()),promien:0.5+k*0.3,odstep:this.los(6,8),drzenie:0.8-k*0.25}; this.sople(q=>w[q],'glaz',6.5); }
+  // --- miejsca szczególne ---
+  wietrzna(s,k,sila){                           // z krótkiej półki prosto na długą ścianę, z wiatrem w twarz: słabe auta tu odpadają
+    this.stok(s.H*0.35,50,14,8); this.zbocze(8,0); const x0=this.x; this.stok(50,65,13,6); this.wiatry.push({x0,x1:this.x+2,sila,stala:true}); this.zbocze(6,0); this.monetyNa(6); this.wDol(s.H,s.minKat);
+  }
+  brama(s){                                     // wąskie przejście przez skalną ścianę zaraz za podjazdem
+    this.stok(s.H*0.8,Math.min(s.kat,50),14,12); this.jaskinia(s,0.3,16); this.wDol(s.H,s.minKat);
+  }
+  mamut(s){                                     // droga prowadzi po grzbiecie zamarzniętego mamuta
+    this.zbocze(8,0); const x=this.x, y=this.y; this.ozdoby.push({typ:'mamut',x,x1:x+26,y}); this.stok(5.5,48,5,9); this.zbocze(4,-0.1); this.stok(-2.2,30,6,4); this.stok(2.6,46,3,5); this.monetyNa(6); this.stok(-6,52,5,8); this.zbocze(8,0);
+  }
+  zeby(s){ const y0=this.y, H=s.H*0.55; for (let i=0;i<5;i++){ const h=H*(0.55+i*0.17); this.stok(h,Math.min(s.kat+2,57),i?11:16,3); this.monetyNa(1); this.stok(-h*(i<4?0.8:1),Math.min(s.kat,55),3,11+h*0.15); } this.zjazdH=H; this.poZjezdzie=this.x; }
+  otchlan(s){ this.stok(45,52,20,9); this.zbocze(7,0); this.stok(-70,54,12,30); this.zbocze(6,-0.2); this.stok(-65,57,18,40); this.zjazdH=65; this.poZjezdzie=this.x; for (let i=0;i<8;i++) this.moneta(this.x+3+i*1.6,this.y+1.2+i*0.3); this.stok(68,60,34,9); this.zbocze(8,0); this.wDol(50,50); }
+  wierzcholek(s){ const x=this.x; for (const [h,a] of [[45,52],[42,55],[38,57]]){ this.stok(h,a,18,9); this.zbocze(8,0.03); this.monetyNa(5); } this.ozdoby.push({typ:'flaga',x:this.x-2,x1:this.x+2,y:this.y}); this.wDol(70,52); }
+  // --- jaskinie ---
+  // strop to linia odległa wszędzie o tyle samo od drogi, a nad nim jest lita skała bez końca
+  jaskinia(s,k,dl,F=null){
+    const T=this, wys=(x0,l)=>luzy.push([x0,T.x,l]), luzy=[], sople=[], L=2.15-k*0.7, st=24+k*16; this.zbocze(18,0); const i0=this.h.length-1, x0=this.x; this.zbocze(7,0); wys(x0,L+1.6);
+    let pop='', n=0; while (this.x-x0<dl-(dl>30?12:4)){
+      const l=['podjazd','zjazd','garby','prog','komora','zwezenie','stalaktyty','mokro'].filter(q=>q!==pop && !(dl<30&&['podjazd','zjazd','komora'].includes(q)) && !(q==='zjazd'&&pop==='podjazd'&&this.r()<0.4)), q=l[Math.floor(this.r()*l.length)], a=this.x, kat=st*this.los(0.75,1.1), h=this.los(5,9)+k*8;
+      if (q==='podjazd'){ this.stok(h,kat,13,11); wys(a,L); }
+      else if (q==='zjazd'){ this.stok(-h*0.8,kat*0.9,13,13); wys(a,L+0.2); }
+      else if (q==='garby'){ const f=Math.round(this.los(7,10)/KROK)*KROK, g=this.los(0.3,0.5)+k*0.3; this.wstaw(f*(2+Math.floor(this.r()*2)),x=>g*(1-Math.cos(x/f*Math.PI*2))); wys(a,L); }
+      else if (q==='prog'){ this.zbocze(3,0); for (let i=0;i<2;i++){ const p=this.los(0.3,0.5)+k*0.2; this.wstaw(0.5,()=>p); this.zbocze(this.los(5,7),0.08); } wys(a,L+0.4); }
+      else if (q==='komora'){ this.stok(-this.los(4,7),30,9,10); const b=this.x; this.zbocze(this.los(6,12),0); this.monetyNa(4); this.moneta(this.x-3,this.y+3.4); this.moneta(this.x-4.6,this.y+3.4); this.stok(this.los(4,8),kat*0.9,10,9); wys(a,7+k*3); this.ozdoby.push({typ:'jeziorko',x:b,x1:b+5,y:this.y}); }
+      else if (q==='zwezenie'){ this.zbocze(this.los(8,13),this.los(-0.12,0.15)); wys(a,0.95-k*0.25); }
+      else if (q==='stalaktyty'){ this.zbocze(this.los(12,17),this.los(-0.1,0.12)); wys(a,L+1.5); for (let x=a+3;x<this.x-2;x+=this.los(3.4,4.6)) sople.push([x,1.1+this.r()*(0.9+k*0.4)]); }
+      else { this.stok(h*0.7,kat*0.75,12,11); wys(a,L+0.2); this.mokre.push({x0:a,x1:this.x}); }
+      pop=q; n++;
+    }
+    const xk=this.x; let i1, x1;
+    if (F){ this.stok(-F.rozbieg,44,9,15); this.zbocze(3,0); wys(xk,L+0.9); i1=this.h.length-1; x1=this.x; this.kat(F.kat,F.promien); }      // rozbieg w dół i zakrzywiona rampa
+    else { this.zbocze(7,0); wys(xk,L+1.4); i1=this.h.length-1; x1=this.x; this.zbocze(9,0); }
+    const lz=[]; for (let i=i0;i<=i1;i++){ const q=luzy.find(q=>i*KROK<=q[1])||luzy[luzy.length-1]; lz.push(q[2]); }
+    const odl=lz.map((_,i)=>{ let a=0,m=0; for (let j=-5;j<=5;j++) if (lz[i+j]!=null){ a+=lz[i+j]; m++; } return this.wysAuta+a/m; }), c=[];
+    for (let i=i0;i<=i1;i++){ let m=-1e9; for (let j=-30;j<=30;j++){ const n=i+j, d=Math.abs(j*KROK), r=odl[Math.max(0,Math.min(odl.length-1,n-i0))]; if (this.h[n]!=null && d<r) m=Math.max(m,this.h[n]+Math.sqrt(r*r-d*d)); } c.push(m); }
+    this.stropy.push({x0,x1,i0,c,nr:this.stropNr=(this.stropNr||0)+1});
+    for (const [x,l] of sople){ const i=Math.round(x/KROK)-i0, g=c[i]; if (g==null) continue; const dl=Math.min(l,g-this.h[i+i0]-this.wysAuta-0.55); if (dl>0.4) this.belki.push({ax:x,ay:g,bx:x,by:g-dl+0.13,r:0.13,typ:'zab'}); }
+  }
+  // jaskinia zakończona zakrzywioną rampą; auto wylatuje w górę i do tyłu
+  flip(s,k,w){
+    const F=this.P.flipy[w]; this.jaskinia(s,k*0.6,40+w*8,F); const x=this.x, y=this.y, a=F.kat*Math.PI/180;
+    for (let i=0;i<9;i++) this.moneta(x+0.5+i*F.ladowanie*0.045,y+3+i*1.7-i*i*0.19);
+    this.h.push(y-F.spadek*0.35,y-F.spadek*0.75,y-F.spadek); this.nach=-1; this.zbocze(F.ladowanie,-0.55,0.4); const x1=this.x; this.kat(0,30); this.zbocze(6,0); this.podjazdy.push(this.x-4);
+    this.flipy.push({x:x-0.8,x1,F,obr:0,cel:Math.PI*2*F.obroty-a-0.5-0.35,stan:0,styk:0});
+  }
+  // --- zapytania ---
+  // kanister na początku podjazdu: tam auto jedzie po ziemi i nad nim nie przeleci
+  miejsceKanistra(x){ this.generuj(x+500); const q=this.podjazdy.find(q=>q>=x-20 && q>this.ostKanister+90); return this.ostKanister=q||Math.max(x,this.ostKanister+90); }
   sliskosc(x){
-    const P=this.P, K=P.koniec; if (x<K.od) return this.kraina(x).snieg ? P.snieg : 1;
-    return P.snieg+(K.lod-P.snieg)*Math.min(1,(x-K.od)/(K.lodOd-K.od));
+    const K=this.P.koniec, b=this.czesc(x).slisko, w=this.mokre.some(q=>x>q.x0&&x<q.x1)?0.7:1; if (x<K.od) return b*w;
+    return b+(K.lod-b)*Math.min(1,(x-K.od)/(K.lodOd-K.od));
   }
+  wiatr(x){ const K=this.P.koniec; return x>K.od ? (K.wiatr[0]+(K.wiatr[1]-K.wiatr[0])*Math.min(1,(x-K.od)/(K.lodOd-K.od)))*(0.8+0.2*Math.sin(this.czas*1.4)) : this.wiatry.find(q=>q.stala&&x>q.x0&&x<q.x1)?.sila ?? super.wiatr(x); }
   komunikat(A){
+    if (this.mokre.some(q=>A.x>q.x0&&A.x<q.x1)) return { t:'Mokra skała, ślisko!', kol:'#8fe8ff' };
     const w=this.wiatry.find(q=>A.x>q.x0&&A.x<q.x1); if (w) return w.sila<0 ? { t:'Wiatr w plecy! Gazu!', kol:'#8ef08e' } : { t:'Wiatr w twarz!', kol:'#ff9f6e' };
     return null;
   }
+  stropW(x){ return this.stropy.find(q=>x>=q.x0 && x<=q.x1); }
+  stropWys(q,x){ const f=Math.max(0,Math.min(q.c.length-1.001,x/KROK-q.i0)), i=Math.floor(f); return q.c[i]+(q.c[i+1]-q.c[i])*(f-i); }
+  kontakt(x, y, zasieg){
+    const q=super.kontakt(x,y,zasieg);
+    for (const s of this.stropy){
+      if (x<s.x0-zasieg || x>s.x1+zasieg) continue;
+      const pkt=(ax,ay,bx,by)=>{ const dx=bx-ax, dy=by-ay, t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))), px=ax+dx*t, py=ay+dy*t, d=(x-px)**2+(y-py)**2; if (d<naj){ naj=d; nx=px; ny=py; } };
+      let naj=1e9, nx=0, ny=0; const n=s.c.length-1; pkt(s.x0,s.c[0],s.x0,s.c[0]+400); pkt(s.x1,s.c[n],s.x1,s.c[n]+400);
+      const a=Math.max(0,Math.floor((x-zasieg)/KROK)-s.i0), b=Math.min(n,Math.ceil((x+zasieg)/KROK)-s.i0); for (let i=a;i<b;i++) pkt((i+s.i0)*KROK,s.c[i],(i+1+s.i0)*KROK,s.c[i+1]);
+      const w=x>=s.x0 && x<=s.x1 && y>=this.stropWys(s,x), l=Math.sqrt(naj)||1e-6, z=w?-1:1, d=z*l; if (d<q.d){ q.d=d; q.nx=(x-nx)/l*z; q.ny=(y-ny)/l*z; q.px=nx; q.py=ny; q.ob=null; }
+    }
+    return q;
+  }
   krok(A, m, g){
-    super.krok(A,m,g);
-    // auto zawieszone na krawędzi półki dostaje pchnięcie, żeby nie utknęło
-    const b=this.belki.find(b=>b.typ==='konar' && A.y>b.ay && A.x>b.ax-3 && A.x<b.bx+3);
-    this.wisi=b && G && !G.koniec && Math.hypot(A.vx,A.vy)<0.9 ? (this.wisi||0)+DT : 0;
-    if (this.wisi>1.2){ this.wisi=0; A.vx+=5; A.vy+=3.5; }
+    super.krok(A,m,g); if (!G || G.koniec) return;
+    const lot=!A.kola.some(k=>k.naZiemi), wolno=Math.hypot(A.vx,A.vy)<0.9;
+    if (!lot && Math.abs(A.a)>Math.PI) A.a-=Math.round(A.a/Math.PI/2)*Math.PI*2;      // po flipie kąt liczymy od nowa, żeby działał balans motocykli
+    // auto zawieszone brzuchem na krawędzi albo oparte o ścianę nad jaskinią dostaje pchnięcie, żeby nie utknęło
+    const s=this.stropy.find(s=>A.x<s.x0 && A.x>s.x0-5), oparte=s && Math.sin(A.a)>0.75;
+    this.wisi=wolno && (G.dotykal || oparte) ? (this.wisi||0)+DT : Math.max(0,(this.wisi||0)-DT*4); if (!wolno && Math.abs(A.x-(this.wisiX||0))>6) this.wisiN=0;
+    if (this.wisi>1.1){ this.wisi=0; if (oparte){ A.vx-=5; A.vy+=2; A.w-=2.5; } else { const n=this.wisiN=Math.min(4,(this.wisiN||0)+1); this.wisiX=A.x; A.vx+=3+n; A.vy+=2+n; } }
+    for (const f of this.flipy){
+      if (f.stan===2 || A.x<f.x || A.x>f.x1) continue;
+      if (lot && !G.dotykal){                    // prąd powietrza z jaskini nie pozwala wyhamować obrotu, zanim auto zrobi pełny flip
+        f.stan=1; f.obr+=A.w*DT; f.styk=0; if (f.obr<f.cel){ if (A.w<f.F.prad) A.w=Math.min(f.F.prad,A.w+60*DT); else if (!wejscie.gaz) A.w+=(f.F.prad-A.w)*Math.min(1,3*DT); }      // bez gazu obrót słabnie i auto spada na dach
+      } else if (f.stan===1 && (f.styk+=DT)>0.25 && A.kola[0].naZiemi && A.kola[1].naZiemi){
+        f.stan=2; if (f.obr>f.cel-0.5){ G.premie.salta+=f.F.premia; napis((f.F.obroty>1?'PODWÓJNY FLIP':'FLIP')+' Z JASKINI! +'+f.F.premia,'#ffcf4a'); Dzwiek.strefa(); }
+      }
+    }
     if (A.x>this.czyszczenie){                   // długi przejazd: zapominamy to, co zostało daleko w tyle
-      this.czyszczenie=A.x+300; const z=A.x-150; for (const n of ['belki','mosty','doly','wiatry','znaki','sekcje','podjazdy']) this[n]=this[n].filter(q=>(q.x1??q.bx??q.x??q)>z);
+      this.czyszczenie=A.x+300; const z=A.x-200; for (const n of ['belki','mosty','doly','wiatry','znaki','sekcje','podjazdy','stropy','mokre','flipy','ozdoby','nawisy','wiszace']) this[n]=this[n].filter(q=>(q.x1??q.bx??q.x??q)>z);
     }
   }
 }
@@ -2504,9 +2625,9 @@ function rysujTrase(X, Y, x0, x1, t){
   for (const b of T.belki) if (wid(b.ax,b.bx)){
     const r=b.r*S;
     if (b.typ==='brama') continue;                              // rysuje ją siłomierz
-    if (b.typ==='pien' && ktora===6) rysujSkale(X(b.ax),Y(b.ay),r,b.ax,T.kraina(b.ax).snieg);
+    if (b.typ==='pien' && ktora===6) rysujSkale(X(b.ax),Y(b.ay),r,b.ax,T.czesc(b.ax).slisko<0.9);
     else if (b.typ==='pien') rysujKlode(X(b.ax),Y(b.ay),r,b.ax);
-    else if (ktora===6) rysujPolke(b,X,Y,T);
+    else if (ktora===6) rysujBelkeGory(b,X,Y,T);
     else if (ktora) rysujStrop(b,X,Y,ktora);
     else if (b.typ==='zab') rysujSopel(X(b.ax),Y(b.by-b.r),r*1.7,(b.ay-b.by+b.r+0.1)*S);
     else if (b.typ==='strop'){                                   // strop lodowej jaskini
@@ -2569,6 +2690,10 @@ function rysujKlode(x,y,r,obrot){
 const kreski=(...l)=>(c,x,y,r)=>{ for (const q of l) q.forEach(([a,b],i)=>i?c.lineTo(x+a*r,y+b*r):c.moveTo(x+a*r,y+b*r)); };
 const WYKRZYKNIK=kreski([[0,-0.35],[0,0.2]],[[0,0.38],[0,0.42]]), SPADA=kreski([[-0.35,-0.05],[-0.35,0.35]],[[0,-0.3],[0,0.2]],[[0.35,-0.05],[0.35,0.35]],[[-0.1,0.1],[0,0.22],[0.1,0.1]]);
 const ZNAKI_MASZYN = {
+  flip:(c,x,y,r)=>{ c.moveTo(x+r*0.3,y+r*0.12); c.arc(x,y+r*0.12,r*0.3,0,4.9); c.moveTo(x-r*0.08,y-r*0.38); c.lineTo(x+r*0.1,y-r*0.17); c.lineTo(x-r*0.1,y-r*0.02); }, lawina:SPADA,
+  sciana:kreski([[-0.4,0.42],[-0.1,0.42],[0.1,-0.3],[0.4,-0.3]]), most:kreski([[-0.5,0.05],[-0.2,0.25],[0.2,0.25],[0.5,0.05]],[[-0.5,-0.05],[-0.5,0.45]],[[0.5,-0.05],[0.5,0.45]]),
+  nawis:kreski([[-0.45,0],[0.2,0]],[[-0.05,0],[-0.05,0.42],[0.45,0.42]]), wietrzna:kreski([[-0.45,-0.05],[0.1,-0.05],[0.25,-0.2]],[[-0.45,0.12],[0.4,0.12]],[[-0.45,0.3],[0.15,0.3],[0.3,0.42]]), brama:kreski([[-0.35,0.42],[-0.35,-0.05],[0.35,-0.05],[0.35,0.42]]), zeby:kreski([[-0.5,0.42],[-0.33,-0.05],[-0.16,0.42],[0,-0.15],[0.16,0.42],[0.33,-0.05],[0.5,0.42]]),
+  otchlan:kreski([[-0.45,-0.05],[-0.2,-0.05],[0.05,0.42],[0.45,0.42]]), wierzcholek:kreski([[-0.45,0.42],[0,-0.1],[0.45,0.42]],[[0,-0.1],[0,-0.45],[0.2,-0.35],[0,-0.25]]),
   wiszacy:kreski([[-0.5,0.05],[-0.2,0.25],[0.2,0.25],[0.5,0.05]],[[-0.5,-0.05],[-0.5,0.45]],[[0.5,-0.05],[0.5,0.45]]),
   macki:(c,x,y,r)=>{ for (const d of [-0.3,0.1]){ c.moveTo(x+r*d,y+r*0.45); c.quadraticCurveTo(x+r*(d-0.15),y+r*0.1,x+r*(d+0.1),y-r*0.05); c.quadraticCurveTo(x+r*(d+0.3),y-r*0.1,x+r*(d+0.22),y+r*0.12); } },
   przyplyw:kreski([[-0.5,0.15],[-0.25,0.03],[0,0.15],[0.25,0.03],[0.5,0.15]],[[0,0.45],[0,0.25]]),
@@ -2736,30 +2861,76 @@ function rysujSkale(x, y, r, id, snieg){
   ctx.strokeStyle='#5c636e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-r*0.4,y-r*0.1); ctx.lineTo(x-r*0.05,y-r*0.35); ctx.lineTo(x+r*0.35,y-r*0.2); ctx.stroke();
   ctx.fillStyle=snieg?'#f7fbff':'#9aa2ad'; ctx.beginPath(); ctx.ellipse(x,y-r*0.78,r*0.6,r*0.2,0,0,7); ctx.fill();
 }
-function rysujPolke(b, X, Y, T){                     // skalna półka jaskini: dołem jaskinia, górą druga droga
-  const c=ctx, sn=T.kraina(b.ax).snieg, r=b.r*S; c.fillStyle='rgba(24,20,24,.5)'; c.beginPath(); c.moveTo(X(b.ax),Y(b.ay)); c.lineTo(X(b.bx),Y(b.by)); for (let x=b.bx;x>=b.ax;x-=1) c.lineTo(X(x),Y(T.wys(x))); c.fill();
-  c.lineCap='round'; for (const [k,w] of [['#33363e',r*2+5],['#7d8590',r*2]]){ c.strokeStyle=k; c.lineWidth=w; c.beginPath(); c.moveTo(X(b.ax),Y(b.ay)); c.lineTo(X(b.bx),Y(b.by)); c.stroke(); }
-  c.strokeStyle=sn?'#f7fbff':'#6f9a48'; c.lineWidth=S*0.2; c.beginPath(); c.moveTo(X(b.ax),Y(b.ay+b.r*0.75)); c.lineTo(X(b.bx),Y(b.by+b.r*0.75)); c.stroke(); c.lineCap='butt';
-  c.fillStyle='#646b77'; for (let x=b.ax+1;x<b.bx-0.5;x+=1.9){ const y=b.ay+(b.by-b.ay)*(x-b.ax)/(b.bx-b.ax)-b.r*0.8, h=0.14+Math.abs(szum(x,5))*0.2; c.beginPath(); c.moveTo(X(x-0.2),Y(y)); c.lineTo(X(x),Y(y-h)); c.lineTo(X(x+0.2),Y(y)); c.fill(); }
+function rysujBelkeGory(b, X, Y, T){                 // stalaktyt albo skała wystająca nad przepaścią
+  const c=ctx, cz=T.czesc(b.ax);
+  if (b.typ==='zab'){ const x=X(b.ax), y=Y(b.ay+0.4), g=Y(b.by-b.r), r=S*0.36; c.fillStyle='#6d6684'; c.strokeStyle='#241f33'; c.lineWidth=2; c.beginPath(); c.moveTo(x-r,y); c.lineTo(x+r,y); c.lineTo(x+S*0.07,g); c.lineTo(x-S*0.07,g); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle='rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(x-r*0.6,y); c.lineTo(x-r*0.1,y); c.lineTo(x-S*0.02,g-S*0.2); c.fill(); return; }
+  const r=b.r; c.fillStyle='#6b7079'; c.strokeStyle='#33363e'; c.lineWidth=2.5; c.beginPath(); c.moveTo(X(b.ax-1),Y(b.ay+r)); c.lineTo(X(b.bx),Y(b.by+r)); c.lineTo(X(b.bx+r),Y(b.by)); c.lineTo(X(b.bx-0.6),Y(b.by-r-0.35)); c.lineTo(X((b.ax+b.bx)/2),Y(b.ay-r-1)); c.lineTo(X(b.ax),Y(b.ay-3.4)); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle=cz.wierzch; c.lineWidth=S*0.24; c.beginPath(); c.moveTo(X(b.ax-1),Y(b.ay+r)); c.lineTo(X(b.bx),Y(b.by+r)); c.stroke();
 }
 function rysujGore(X, Y, x0, x1, wid, t){
-  const T=G.teren, c=ctx;
+  const T=G.teren, c=ctx, C=T.P.czesci; c.lineJoin='round';
   const odc=(a,b)=>{ c.beginPath(); for (let i=Math.floor(a/KROK);i<=b/KROK;i++) c.lineTo(X(i*KROK),Y(T.hRys(i))); };
-  for (let a=Math.max(0,x0);a<x1;){                                // śnieg na ośnieżonych odcinkach
-    const k=T.kraina(a), b=Math.min(x1+1,k.x1); if (k.snieg){
-      c.save(); odc(a,b); c.lineTo(X(b),H+20); c.lineTo(X(a),H+20); c.closePath(); c.fillStyle='rgba(120,145,175,.8)'; c.fill(); c.restore();
-      odc(a,b); c.strokeStyle='#f7fbff'; c.lineWidth=S*0.42; c.lineJoin='round'; c.stroke(); }
-    a=b+KROK; }
+  C.forEach((q,n)=>{ const a=Math.max(0,x0,q.od), b=Math.min(x1+1,C[n+1]?C[n+1].od+KROK:1e9); if (a>=b || !q.grunt) return;      // podłoże każdej części trasy
+    odc(a,b); c.lineTo(X(b),H+20); c.lineTo(X(a),H+20); c.closePath(); c.fillStyle=q.grunt; c.fill(); odc(a,b); c.strokeStyle=q.wierzch; c.lineWidth=S*(q.slisko<0.9?0.42:0.3); c.stroke(); });
   c.lineWidth=2;                                                   // warstwy skał
-  for (const g of [1.6,3.4,5.6]){ c.strokeStyle='rgba(30,20,14,.16)'; c.beginPath(); for (let i=Math.floor(x0/2);i<=x1/2;i++){ const x=i*2; c.lineTo(X(x),Y(T.wysZnaku(x)-g-0.5*szum(x*0.3,g|0))); } c.stroke(); }
-  for (let i=Math.floor(x0/6);i<x1/6;i++){                         // świerki, skałki i drogowskazy
-    const x=i*6+szum(i*2.7,9)*2.5; if (x<8||T.wDole(x,1.5)||T.belki.some(q=>q.typ==='konar'&&x>q.ax-3&&x<q.bx+3)) continue;
-    const y=Y(T.wys(x)), a=X(x), sn=T.kraina(x).snieg, r=Math.abs(szum(i*1.9,14)), h=S*(1.6+r*2.4);
-    if (i%4===0){ c.fillStyle='#8b93a0'; c.beginPath(); c.moveTo(a-S*0.7,y+4); c.lineTo(a-S*0.35,y-S*(0.4+r*0.5)); c.lineTo(a+S*0.2,y-S*(0.6+r*0.5)); c.lineTo(a+S*0.7,y+4); c.fill(); if (sn){ c.fillStyle='#f7fbff'; c.beginPath(); c.moveTo(a-S*0.35,y-S*(0.4+r*0.5)); c.lineTo(a+S*0.2,y-S*(0.6+r*0.5)); c.lineTo(a+S*0.35,y-S*0.3); c.lineTo(a-S*0.1,y-S*0.28); c.fill(); } continue; }
-    if (i%4===3 && !sn) continue;
-    c.fillStyle='#5a4230'; c.fillRect(a-S*0.08,y-h*0.25,S*0.16,h*0.25+4);
-    for (let j=0;j<3;j++){ const yy=y-h*(0.18+j*0.25), w=h*(0.27-j*0.065); c.fillStyle=sn?'#4f7a72':'#3f7048'; c.beginPath(); c.moveTo(a-w,yy); c.lineTo(a,yy-h*0.36); c.lineTo(a+w,yy); c.fill(); if (sn){ c.fillStyle='#eef7ff'; c.beginPath(); c.moveTo(a-w*0.5,yy-h*0.18); c.lineTo(a,yy-h*0.36); c.lineTo(a+w*0.5,yy-h*0.18); c.lineTo(a,yy-h*0.13); c.fill(); } }
+  for (const g of [1.6,3.4,5.6,8.5,12]){ c.strokeStyle='rgba(20,16,20,.17)'; c.beginPath(); for (let i=Math.floor(x0/2);i<=x1/2;i++){ const x=i*2; c.lineTo(X(x),Y(T.wysZnaku(x)-g-0.7*szum(x*0.3,g|0))); } c.stroke(); }
+  for (const q of T.mokre) if (wid(q.x0,q.x1)){ odc(Math.max(q.x0,x0),Math.min(q.x1,x1)); c.strokeStyle='#4fb6d8'; c.lineWidth=S*0.22; c.stroke(); c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=2; c.stroke(); }
+  for (const q of T.ozdoby) if (wid(q.x-4,q.x1+4)) rysujOzdobeGory(q,X,Y,t);
+  for (let i=Math.floor(x0/6);i<x1/6;i++){                         // rośliny, skały i sprzęt przy drodze
+    const x=i*6+szum(i*2.7,9)*2.5; if (x<8||T.wDole(x,1.5)||T.stropy.some(q=>x>q.x0-3&&x<q.x1+3)||T.ozdoby.some(q=>x>q.x-1&&x<q.x1+1)) continue;
+    rysujRosline(T.czesc(x).ozdoba,X(x),Y(T.wys(x)),i,Math.abs(szum(i*1.9,14)),t,x);
   }
+  for (const n of T.nawisy) if (wid(n.x0,n.x1)){                   // skalny nawis nad spadającymi głazami
+    c.fillStyle='#3d3632'; c.beginPath(); c.moveTo(X(n.x0-1),-10); c.lineTo(X(n.x0),Y(n.y+1.9)); for (let x=n.x0;x<=n.x1;x+=1) c.lineTo(X(x),Y(n.y+1.7+Math.sin(x*2.1)*0.2)); c.lineTo(X(n.x1+1),-10); c.fill(); c.strokeStyle='#8a7a68'; c.lineWidth=S*0.14; c.stroke();
+  }
+  for (const q of T.wiszace) if (q.stan<3 && wid(q.x-2,q.x+2)){
+    if (q.stan>0){ const f=q.stan===1?Math.min(1,q.czas/q.drzenie)*0.6:0.9; c.fillStyle=`rgba(255,40,40,${0.3+0.45*f})`; c.beginPath(); c.ellipse(X(q.x),Y(T.wys(q.x)+0.06),S*q.r*(1+f*1.3),S*0.14,0,0,7); c.fill(); }
+    rysujGlaz(X(q.x)+(q.stan===1?Math.sin(t*55)*3:0),Y(q.y),q.r*S,q.x);
+  }
+  for (const q of T.stropy) if (wid(q.x0-3,q.x1+3)) rysujJaskinie(q,X,Y,x0,x1,t);
+  for (const f of T.flipy) if (wid(f.x-8,f.x+4)){ const x=X(f.x+0.8), y=Y(T.h[Math.round((f.x+0.8)/KROK)]); c.strokeStyle=t*4%2<1?'#ffcf4a':'#ff7a3c'; c.lineWidth=S*0.32; odc(f.x-5,f.x+0.8); c.stroke();      // świecąca krawędź rampy i strzałka obrotu
+    c.lineWidth=S*0.2; c.beginPath(); c.arc(x+S*2.6,y-S*4.4,S*1.1,0.6,-0.9+Math.PI*2-1.2); c.stroke(); c.fillStyle=c.strokeStyle; c.font=`900 ${S*0.8}px system-ui`; c.textAlign='center'; c.fillText(f.F.obroty>1?'2×':'FLIP',x+S*2.6,y-S*4.1); }
+}
+// lita skała od stropu aż poza górną krawędź ekranu i ciemne wnętrze
+function rysujJaskinie(q, X, Y, x0, x1, t){
+  const T=G.teren, c=ctx, a=Math.max(0,Math.floor(x0/KROK)-q.i0-1), b=Math.min(q.c.length-1,Math.ceil(x1/KROK)-q.i0+1), cz=T.czesc(q.x0), kol=cz.grunt||'#6b5a4c'; if (b<=a) return;
+  const strop=()=>{ for (let i=a;i<=b;i++) c.lineTo(X((i+q.i0)*KROK),Y(q.c[i])); };
+  c.beginPath(); strop(); for (let i=b;i>=a;i--) c.lineTo(X((i+q.i0)*KROK),Y(T.h[i+q.i0])); c.closePath(); c.fillStyle='#1a1622'; c.fill();
+  c.save(); c.clip(); for (let i=Math.floor((q.i0+a)*KROK/9);i<=(q.i0+b)*KROK/9;i++){ const x=i*9+szum(i*3.3,7)*3, r=Math.abs(szum(i*2.1,8)), y=T.wys(x); c.fillStyle='#2a2436'; c.beginPath(); c.ellipse(X(x),Y(y+2),S*(2+r*3),S*(1.5+r*2.4),0.3,0,7); c.fill(); } c.restore();
+  const n=q.c.length-1, l=X(q.x0), p=X(q.x1);
+  c.beginPath(); strop(); if (b===n){ for (let y=Y(q.c[n]),i=0;y>-30;y-=S*1.6,i++) c.lineTo(p+(i%2?S*0.25:0),y); } c.lineTo(b===n?p:W+30,-30); c.lineTo(a===0?l:-30,-30);
+  if (a===0){ const g=[]; for (let y=Y(q.c[0]),i=0;y>-30;y-=S*1.6,i++) g.push([l-(i%2?S*0.25:0),y]); g.reverse().forEach(z=>c.lineTo(...z)); }
+  c.closePath(); c.fillStyle=kol; c.fill(); c.fillStyle='rgba(20,16,24,.34)'; c.fill(); c.strokeStyle='#1b1722'; c.lineWidth=3; c.stroke();
+  c.save(); c.clip(); c.lineWidth=2; c.strokeStyle='rgba(0,0,0,.25)'; for (const g of [2,5,9,14,20]){ c.beginPath(); for (let i=a;i<=b;i+=4) c.lineTo(X((i+q.i0)*KROK),Y(q.c[i]+g+szum((i+q.i0)*0.15,g)*1.2)); c.stroke(); } c.restore();
+  c.beginPath(); strop(); c.strokeStyle='#8c84a0'; c.lineWidth=S*0.16; c.stroke();
+  for (let i=Math.ceil(q.x0/7);i*7<q.x1-1;i++){                    // świecące kryształy na stropie i ścianach
+    const x=i*7+szum(i*1.7,31)*2; if (x<q.x0+3||x>q.x1-2||x<x0-1||x>x1+1) continue; const gora=i%3>0, y=gora?T.stropWys(q,x)+0.15:T.wys(x)+0.1; krysztal(X(x),Y(y),S*(0.5+Math.abs(szum(i*2.9,32))*0.7),gora?1:-1,['#6fe8ff','#c58bff','#7dffb0','#ffb86a'][(q.nr+(i%5===0))%4]); }
+}
+function krysztal(x, y, r, dol, kol){ const c=ctx; c.fillStyle=kol; for (const [d,h] of [[-0.45,0.7],[0.4,0.8],[0,1.25]]){ c.beginPath(); c.moveTo(x+(d-0.2)*r,y); c.lineTo(x+d*r*1.6-0.1*r,y+dol*h*r); c.lineTo(x+(d+0.2)*r,y); c.fill(); } c.fillStyle='rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(x-0.1*r,y); c.lineTo(x-0.1*r,y+dol*1.1*r); c.lineTo(x+0.03*r,y); c.fill(); }
+function rysujRosline(co, a, y, i, r, t, x){
+  const c=ctx, h=S*(1.6+r*2.4), skala=(k,j)=>{ c.fillStyle=k; c.beginPath(); c.moveTo(a-S*0.7,y+4); c.lineTo(a-S*0.35,y-S*(0.4+r*0.5)); c.lineTo(a+S*0.2,y-S*(0.6+r*0.5)); c.lineTo(a+S*0.7,y+4); c.fill(); if (j){ c.fillStyle=j; c.beginPath(); c.moveTo(a-S*0.35,y-S*(0.4+r*0.5)); c.lineTo(a+S*0.2,y-S*(0.6+r*0.5)); c.lineTo(a+S*0.35,y-S*0.3); c.lineTo(a-S*0.1,y-S*0.28); c.fill(); } };
+  if (co==='swierk'||co==='swierkS'){ const sn=co==='swierkS'; if (i%4===0) return skala('#8b93a0',sn&&'#f7fbff'); if (i%4===3&&!sn) return; c.fillStyle='#5a4230'; c.fillRect(a-S*0.08,y-h*0.25,S*0.16,h*0.25+4);
+    for (let j=0;j<3;j++){ const yy=y-h*(0.18+j*0.25), w=h*(0.27-j*0.065); c.fillStyle=sn?'#4f7a72':'#3f7048'; c.beginPath(); c.moveTo(a-w,yy); c.lineTo(a,yy-h*0.36); c.lineTo(a+w,yy); c.fill(); if (sn){ c.fillStyle='#eef7ff'; c.beginPath(); c.moveTo(a-w*0.5,yy-h*0.18); c.lineTo(a,yy-h*0.36); c.lineTo(a+w*0.5,yy-h*0.18); c.lineTo(a,yy-h*0.13); c.fill(); } } }
+  else if (co==='iglica'){ if (i%2) return skala('#8f4a2a'); for (let j=0;j<4;j++){ c.fillStyle=j%2?'#c9713f':'#a4552f'; const w=S*(0.75-j*0.12)*(j===3?1.3:1); c.fillRect(a-w/2,y-h*0.36*(j+1),w,h*0.37+(j?0:4)); } }
+  else if (co==='krysztal'){ if (i%2) return skala('#3b3452'); krysztal(a,y+3,S*(0.7+r),-1,i%4?'#c58bff':'#6fe8ff'); }
+  else if (co==='lod'){ c.fillStyle='#9fe0f5'; c.beginPath(); c.moveTo(a-S*0.6,y+4); c.lineTo(a-S*0.2,y-h*0.75); c.lineTo(a+S*0.15,y-h*0.35); c.lineTo(a+S*0.4,y-h*0.55); c.lineTo(a+S*0.7,y+4); c.fill(); c.fillStyle='rgba(255,255,255,.65)'; c.beginPath(); c.moveTo(a-S*0.35,y); c.lineTo(a-S*0.2,y-h*0.75); c.lineTo(a-S*0.05,y); c.fill(); }
+  else if (co==='martwe'){ if (i%3===0) return skala('#2f343e'); c.strokeStyle='#23201f'; c.lineWidth=S*0.14; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.15,y-h*0.7); c.moveTo(a+S*0.05,y-h*0.3); c.lineTo(a-S*0.6,y-h*0.6); c.moveTo(a+S*0.1,y-h*0.45); c.lineTo(a+S*0.7,y-h*0.8); c.stroke(); }
+  else if (co==='kopalnia'){ if (i%3===0){ poswiata(a,y-S*2.3,S*1.4,'255,190,90',0.6); c.fillStyle='#4a3420'; c.fillRect(a-S*0.07,y-S*2.3,S*0.14,S*2.3+4); c.fillStyle='#ffdf9a'; c.beginPath(); c.arc(a,y-S*2.35,S*0.2,0,7); c.fill(); }
+    else if (i%3===1){ c.fillStyle='#6e4c2c'; c.fillRect(a-S*0.9,y-S*2.6,S*0.22,S*2.6+4); c.fillRect(a+S*0.7,y-S*1.9,S*0.22,S*1.9+4); c.save(); c.translate(a-S*1.1,y-S*2.7); c.rotate(0.35); c.fillRect(0,0,S*2.4,S*0.24); c.restore(); } else skala('#3f3026','#d9a441'); }
+  else if (co==='glaz'){ if (i%2) skala('#555b66'); else { c.strokeStyle='#4d6b45'; c.lineWidth=S*0.08; c.beginPath(); for (let j=-3;j<4;j++){ c.moveTo(a+j*S*0.1,y+3); c.lineTo(a+j*S*0.17,y-S*(0.75-Math.abs(j)*0.1)); } c.stroke(); } }
+  else if (i%2) skala('#8b93a0','#f7fbff');
+  else { c.strokeStyle='#5a4230'; c.lineWidth=S*0.1; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a,y-S*2); c.stroke(); for (let j=0;j<4;j++){ c.fillStyle=['#e63946','#ffcf4a','#3fa7ff','#4fbf72'][j]; const fy=y-S*(2-j*0.36), m=Math.sin(t*7+j+i)*S*0.1; c.beginPath(); c.moveTo(a,fy); c.lineTo(a+S*0.8,fy+S*0.12+m); c.lineTo(a,fy+S*0.3); c.fill(); } }
+}
+function rysujOzdobeGory(q, X, Y, t){
+  const c=ctx, T=G.teren;
+  if (q.typ==='flaga'){ const x=X(q.x), y=Y(q.y); c.fillStyle='#5a4230'; c.fillRect(x-S*0.1,y-S*5,S*0.2,S*5+4); c.fillStyle='#e63946'; c.beginPath(); c.moveTo(x,y-S*5); c.quadraticCurveTo(x+S*1.4,y-S*(5.2+0.2*Math.sin(t*6)),x+S*2.8,y-S*(4.8+0.2*Math.sin(t*6+1))); c.lineTo(x+S*2.8,y-S*3.6); c.quadraticCurveTo(x+S*1.4,y-S*3.9,x,y-S*3.5); c.fill(); return; }
+  if (q.typ==='jeziorko'){ const x=X((q.x+q.x1)/2), y=Y(T.wys((q.x+q.x1)/2)); poswiata(x,y,S*3.5,'90,220,255',0.35); return; }
+  const F=x=>Y(T.wys(q.x+x)-0.15), x=d=>X(q.x+d);                    // mamut w bryle lodu pod drogą
+  c.fillStyle='#7b5a45'; c.beginPath(); c.moveTo(x(4),F(4)); for (let d=4;d<=22;d+=0.5) c.lineTo(x(d),F(d)+S*0.45); c.lineTo(x(22),Y(q.y-2.5)); c.lineTo(x(19),Y(q.y-0.5)); c.lineTo(x(17),Y(q.y-3.6)); c.lineTo(x(14.6),Y(q.y-3.6)); c.lineTo(x(14),Y(q.y)); c.lineTo(x(9),Y(q.y)); c.lineTo(x(8.4),Y(q.y-3.6)); c.lineTo(x(5.8),Y(q.y-3.6)); c.closePath(); c.fill();
+  c.strokeStyle='#5d4232'; c.lineWidth=2; for (let d=6;d<20;d+=1.3){ c.beginPath(); c.moveTo(x(d),F(d)+S*0.9); c.lineTo(x(d-0.3),F(d)+S*1.7); c.stroke(); }
+  c.strokeStyle='#fff4d8'; c.lineCap='round'; c.lineWidth=S*0.38; c.beginPath(); c.moveTo(x(20.5),Y(q.y)); c.quadraticCurveTo(x(24.5),Y(q.y-3),x(26.5),Y(q.y+0.2)); c.stroke(); c.lineCap='butt'; c.fillStyle='#14161c'; c.beginPath(); c.arc(x(19.8),Y(q.y+1.3),S*0.2,0,7); c.fill();
+  c.fillStyle='rgba(150,225,250,.3)'; c.beginPath(); c.moveTo(x(0),F(0)); for (let d=0;d<=30;d+=0.5) c.lineTo(x(d),F(d)); c.lineTo(x(30),Y(q.y-5)); c.lineTo(x(0),Y(q.y-5)); c.fill();
 }
 function tloGory(kx, ky){
   const c=ctx, t=performance.now()/1000, sx=W*0.78, sy=H*0.2; poswiata(sx,sy,H*0.4,'255,246,214',0.8); c.fillStyle='#fff8df'; c.beginPath(); c.arc(sx,sy,H*0.075,0,7); c.fill();
@@ -2774,13 +2945,25 @@ function tloGory(kx, ky){
     const m=c.createLinearGradient(0,y0-H*0.12,0,y0+H*0.15); m.addColorStop(0,'rgba(226,240,250,0)'); m.addColorStop(1,'rgba(226,240,250,.4)'); c.fillStyle=m; c.fillRect(0,y0-H*0.12,W,H);
   });
   c.fillStyle='rgba(255,255,255,.75)'; for (let i=0;i<5;i++){ const x=((i*431-kx*1.5+t*6)%(W+260)+W+260)%(W+260)-130, y=H*(0.1+(i%3)*0.1); c.beginPath(); c.ellipse(x,y,64,15,0,0,7); c.ellipse(x+26,y-10,36,17,0,0,7); c.fill(); }
+  if (G && G.teren.czesc){ const q=G.teren.czesc(G.auto.x); G.nieboG=G.nieboG||{}; for (const z of GORA.czesci) if (z.niebo){ const a=G.nieboG[z.id]=(G.nieboG[z.id]||0)+((z===q?1:0)-(G.nieboG[z.id]||0))*0.03; if (a>0.02){ c.globalAlpha=a; c.fillStyle=z.niebo; c.fillRect(0,0,W,H); c.globalAlpha=1; } } }
 }
-function pogodaGory(ax, ay, kat, t){              // śnieżyca na szczytach i smugi wiatru
-  const T=G.teren, x=G.auto.x, sn=T.kraina(x).snieg, w=T.wiatry.find(q=>x>q.x0&&x<q.x1), v=w?-Math.sign(w.sila):0;
-  G.sniezy=(G.sniezy||0)+((sn?1:0)-(G.sniezy||0))*0.03;
-  if (G.sniezy>0.02){ const zle=x>=T.P.koniec.od; if (zle){ ctx.fillStyle=`rgba(205,222,240,${0.3*G.sniezy})`; ctx.fillRect(0,0,W,H); }
-    ctx.fillStyle='#fff'; ctx.globalAlpha=0.85*G.sniezy; for (let i=0;i<(zle?130:60);i++){ const px=((i*173.3+t*(v*330-(zle?170:50))-G.kam.x*S*0.7)%(W+20)+W+20)%(W+20)-10, py=(i*97.1+t*(70+i%5*24)+G.kam.y*S*0.5)%(H+20), r=1.2+i%3; ctx.fillRect(px,(py+H+20)%(H+20)-10,r,r); } ctx.globalAlpha=1; }
-  if (v){ ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); for (let i=0;i<14;i++){ const px=((i*211+t*v*620)%(W+160)+W+160)%(W+160)-80, py=H*(0.12+0.055*i); ctx.moveTo(px,py); ctx.quadraticCurveTo(px-v*35,py-5,px-v*70,py+2); } ctx.stroke(); }
+function pogodaGory(ax, ay, kat, t){              // pogoda danej części, ciemność i reflektory w jaskiniach
+  const T=G.teren, x=G.auto.x, c=ctx, cz=T.czesc(x), sn=cz.slisko<0.9||cz.id==='burza', w=T.wiatry.find(q=>x>q.x0&&x<q.x1), zle=x>=T.P.koniec.od, v=zle?-1:w?-Math.sign(w.sila):0, jama=T.stropW(x), X=q=>ax+(q-x)*S, Y=q=>ay-(q-G.auto.y)*S;
+  G.sniezy=(G.sniezy||0)+((sn&&!jama?1:0)-(G.sniezy||0))*0.05; G.mrok=(G.mrok||0)+((jama?1:0)-(G.mrok||0))*0.06;
+  if (G.sniezy>0.02 && cz.id==='burza'){ c.strokeStyle=`rgba(190,210,235,${0.5*G.sniezy})`; c.lineWidth=1.6; c.beginPath(); for (let i=0;i<70;i++){ const px=((i*173.3-t*260-G.kam.x*S*0.7)%(W+20)+W+20)%(W+20), py=((i*97.1+t*620+G.kam.y*S*0.5)%(H+20)+H+20)%(H+20); c.moveTo(px,py); c.lineTo(px-6,py+14); } c.stroke();
+    if (t%5.3<0.09||(t+0.2)%5.3<0.05){ c.fillStyle=`rgba(230,235,255,${0.3*G.sniezy})`; c.fillRect(0,0,W,H); } }
+  else if (G.sniezy>0.02){ if (zle){ c.fillStyle=`rgba(205,222,240,${0.28*G.sniezy})`; c.fillRect(0,0,W,H); }
+    c.fillStyle='#fff'; c.globalAlpha=0.85*G.sniezy; for (let i=0;i<(zle?130:60);i++){ const px=((i*173.3+t*(v*330-(zle?170:50))-G.kam.x*S*0.7)%(W+20)+W+20)%(W+20)-10, py=(i*97.1+t*(70+i%5*24)+G.kam.y*S*0.5)%(H+20), r=1.2+i%3; c.fillRect(px,(py+H+20)%(H+20)-10,r,r); } c.globalAlpha=1; }
+  if (v && !jama){ c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.beginPath(); for (let i=0;i<14;i++){ const px=((i*211+t*v*620)%(W+160)+W+160)%(W+160)-80, py=H*(0.12+0.055*i); c.moveTo(px,py); c.quadraticCurveTo(px-v*35,py-5,px-v*70,py+2); } c.stroke(); }
+  if (G.mrok>0.02 && T.stropy.length){            // ciemność poza światłem reflektorów, na końcu widać jasne wyjście
+    const q=jama||T.stropy.reduce((a,b)=>Math.min(Math.abs(b.x0-x),Math.abs(b.x1-x))<Math.min(Math.abs(a.x0-x),Math.abs(a.x1-x))?b:a), l=Math.max(-5,X(q.x0)), p=Math.min(W+5,X(q.x1)); if (p<=l) return;
+    c.save(); c.beginPath(); c.rect(l,0,p-l,H); c.clip();
+    const fx=ax+Math.cos(kat)*S*4, fy=ay-Math.sin(kat)*S*4, g=c.createRadialGradient(fx,fy,S*3,fx,fy,S*13); g.addColorStop(0,'rgba(5,4,12,0)'); g.addColorStop(1,`rgba(5,4,12,${0.8*G.mrok})`); c.fillStyle=g; c.fillRect(l,0,p-l,H);
+    if (X(q.x1)<W+S*12){ const e=c.createLinearGradient(X(q.x1)-S*12,0,X(q.x1),0); e.addColorStop(0,'rgba(255,244,214,0)'); e.addColorStop(1,`rgba(255,244,214,${0.5*G.mrok})`); c.fillStyle=e; const i1=q.c.length-1, od=Math.max(0,i1-24); c.beginPath(); for (let i=od;i<=i1;i++) c.lineTo(X((i+q.i0)*KROK),Y(q.c[i])); for (let i=i1;i>=od;i--) c.lineTo(X((i+q.i0)*KROK),Y(T.h[i+q.i0])); c.fill(); }
+    c.globalCompositeOperation='lighter'; for (let i=Math.ceil(q.x0/7);i*7<q.x1-1;i++){ const kx=i*7+szum(i*1.7,31)*2; if (kx<q.x0+3||kx>q.x1-2||X(kx)<-60||X(kx)>W+60) continue; poswiata(X(kx),Y(i%3>0?T.stropWys(q,kx)-0.4:T.wys(kx)+0.6),S*2.6,['80,200,235','150,90,230','90,230,150','240,160,80'][(q.nr+(i%5===0))%4],0.42*G.mrok); }
+    c.save(); c.translate(ax,ay); c.rotate(-kat); const s=c.createLinearGradient(S*1.4,0,S*11,0); s.addColorStop(0,`rgba(255,240,190,${0.42*G.mrok})`); s.addColorStop(1,'rgba(255,240,190,0)'); c.fillStyle=s; c.beginPath(); c.moveTo(S*1.4,-S*0.1); c.lineTo(S*11,-S*2.6); c.lineTo(S*11,S*2.4); c.lineTo(S*1.4,S*0.2); c.fill(); c.restore();
+    c.restore();
+  }
 }
 // ---------- zatoka krakena ----------
 function rysujMorze(X, Y, x0, x1, w, dno, t){
@@ -3520,7 +3703,8 @@ function rysujAuto(c, p, ugiecia, obroty, czesci=[], fx={}){
 }
 
 function rysuj(dt){
-  const A=G.auto, T=G.teren, poz=G.poziom;
+  const A=G.auto, T=G.teren, poz=G.poziom, sBazowe=S;
+  if (poz.widok){ G.widok=(G.widok||poz.widok)+(poz.widok-Math.min(0.18,Math.max(0,Math.hypot(A.vx,A.vy)-9)*0.012)-(G.widok||poz.widok))*Math.min(1,dt*1.5); S*=G.widok; }      // szerszy widok na dużych górach i przy dużej prędkości
   // kamera
   const k=Math.min(1,dt*6);
   G.kam.x += (A.x + A.vx*0.12 - G.kam.x)*Math.min(1,dt*12);
@@ -3571,7 +3755,7 @@ function rysuj(dt){
   // cząstki
   for (const z of G.czastki){
     z.z-=dt; z.x+=z.vx*dt; z.y+=z.vy*dt;
-    ctx.globalAlpha=Math.max(0,z.z); ctx.fillStyle=z.kol||poz.wierzch;
+    ctx.globalAlpha=Math.max(0,z.z); ctx.fillStyle=z.kol||(T.czesc?T.czesc(z.x).wierzch:poz.wierzch);
     ctx.beginPath(); ctx.arc(X(z.x),Y(z.y),S*0.13,0,7); ctx.fill();
   }
   ctx.globalAlpha=1; G.czastki=G.czastki.filter(z=>z.z>0);
@@ -3594,7 +3778,7 @@ function rysuj(dt){
       ctx.fillStyle=i%6?'rgba(190,180,180,.5)':'rgba(255,150,50,.9)'; ctx.fillRect(x,y,i%3+1,i%3+1);
     }
   }
-  hud(dt);
+  S=sBazowe; hud(dt);
 }
 
 function czaszka(x,y,r,kolor){
