@@ -340,21 +340,25 @@ function nastepnyKanister(poziom,x){
   return [...P.kanistry,poziom.ostatniKanister].find(m=>m>x+1) || Infinity;
 }
 
+// Wielkie góry na łatwych mapach: od którego metra i [metr, najniższa, najwyższa góra w m, najmniejszy, największy kąt w stopniach].
+// Mapa może mieć pole gory:{ wys: mnożnik wysokości, kat: ile stopni dodać (ujemne na śliskich) }
+const WIELKIE_GORY = { od:10000, stoki:[[10000,16,26,31,37],[11000,24,38,36,43],[12500,34,52,41,48],[15000,42,66,45,53]] };
+
 // nachylenie = maks. stromizna (tangens kąta) — ogranicza teren, żeby zawsze dało się przejechać
 const POZIOMY = [
-  { id:'wzgorza', nazwa:'Wzgórza', cena:0, g:9.8, tarcie:1.0, ostatniKanister:14980, nachylenie:0.55,
+  { id:'wzgorza', ziarno:15, nazwa:'Wzgórza', cena:0, g:9.8, tarcie:1.0, ostatniKanister:14980, nachylenie:0.55,
     fale:[[38,2.6],[17,1.1],[7,0.22]], kratery:0,
     niebo:['#8ecae6','#e0f4ff'], tlo:['#9ccf8a','#6faf6a'], grunt:'#8a5a32', wierzch:'#4caf50', styl:'drzewa' },
-  { id:'pustynia', nazwa:'Pustynia', cena:2000, g:9.8, tarcie:0.78, ostatniKanister:15000, nachylenie:0.52,
+  { id:'pustynia', ziarno:12, nazwa:'Pustynia', cena:2000, g:9.8, tarcie:0.78, ostatniKanister:15000, nachylenie:0.52, gory:{ wys:1, kat:-1 },
     fale:[[62,4.6],[27,1.5],[9,0.18]], kratery:0,
     niebo:['#f4a261','#ffe8b6'], tlo:['#e9b872','#d99a55'], grunt:'#c98b47', wierzch:'#f2cc7f', styl:'kaktusy' },
-  { id:'zima', nazwa:'Zima', cena:6000, g:9.8, tarcie:0.68, ostatniKanister:14850, nachylenie:0.54,
+  { id:'zima', ziarno:15, nazwa:'Zima', cena:6000, g:9.8, tarcie:0.68, ostatniKanister:14850, nachylenie:0.54, gory:{ wys:0.9, kat:-4 },
     fale:[[34,3.8],[15,1.5],[8,0.25]], kratery:0,
     niebo:['#6c8ebf','#dbe9f6'], tlo:['#b7cbe4','#90abd0'], grunt:'#6d87a8', wierzch:'#f4fbff', styl:'choinki' },
-  { id:'ksiezyc', nazwa:'Księżyc', cena:14000, g:3.6, tarcie:0.9, nachylenie:0.55,
+  { id:'ksiezyc', ziarno:25, nazwa:'Księżyc', cena:14000, g:3.6, tarcie:0.9, nachylenie:0.55, gory:{ wys:1.8, kat:5 },
     fale:[[55,2.4],[21,0.9],[6,0.15]], kratery:1,
     niebo:['#05060f','#1b1f3a'], tlo:['#3b3f57','#2b2e42'], grunt:'#5c5f6e', wierzch:'#b9bccb', styl:'gwiazdy' },
-  { id:'wulkan', nazwa:'Wulkan', cena:25000, g:9.8, tarcie:0.82, ostatniKanister:14680, nachylenie:0.6,
+  { id:'wulkan', ziarno:15, nazwa:'Wulkan', cena:25000, g:9.8, tarcie:0.82, ostatniKanister:14680, nachylenie:0.6,
     fale:[[36,3.2],[14,1.3],[7,0.2]], kratery:0, skocznie:1,
     niebo:['#1a0b12','#7a2a18'], tlo:['#4a2226','#2c171b'], grunt:'#2a2226', wierzch:'#55474a', styl:'wulkan' },
   { id:'puszcza', nazwa:'Mroczna Puszcza', cena:100000, g:9.8, tarcie:0.75, nachylenie:1,
@@ -1063,6 +1067,26 @@ class Teren{
     this.p = poziom; this.seed = seed; this.r = losowy(seed);
     this.h = [0]; this.kratery = [];
     this.nastepnyKrater = 60;
+    this.gr=losowy(seed+90001); this.gp=[]; this.gy=0; this.gn=0; this.gs=0; this.baza=0;      // osobne losowanie, żeby trasa przed górami się nie zmieniła
+  }
+  // wysokość wielkich gór: kolejne kawałki [ile metrów w górę lub w dół | 0, nachylenie, długość], połączone łukami
+  gora(x){
+    if (!this.gp.length){
+      const T=WIELKIE_GORY.stoki, j=Math.max(0,T.findLastIndex(q=>x>=q[0])), a=T[j], b=T[j+1]||a, u=b===a?0:(x-a[0])/(b[0]-a[0]), v=i=>a[i]+(b[i]-a[i])*u, d=this.p.gory||{}, r=this.gr;
+      const los=(p,q)=>p+(q-p)*r(), kat=()=>Math.tan((los(v(3),v(4))+(d.kat||0))*Math.PI/180), H=los(v(1),v(2))*(d.wys||1), typ=r()*4|0, w=this.gn>25 ? 0.95 : this.gn<-25 ? -0.95 : 0;      // w: pilnuje, żeby cała trasa nie uciekła w górę ani w dół
+      const pod=(h,k)=>this.gp.push([h,k,0]), plasko=l=>this.gp.push([0,0,l]);
+      plasko(los(18,34));
+      if (typ===1){ pod(H*0.55,kat()); plasko(los(9,14)); pod(H*0.45,kat()); }                       // ściana z półką
+      else if (typ===2){ pod(H*0.8,kat()); pod(-H*0.3,-kat()); pod(H*0.5,kat()); }                      // podwójny szczyt
+      else pod(H,kat());
+      if (typ===3) plasko(los(10,18));                                                                    // płaski wierzchołek
+      pod(-H*los(0.75,1.2)-(w>0?H*0.35:w<0?-H*0.35:0),-kat()*0.92); this.gz=0;
+    }
+    const q=this.gp[0], cel=q[1], zm=0.05*KROK*(this.p.g<6?0.7:1);
+    this.gs+=Math.max(-zm*1.3,Math.min(zm*1.3,cel-this.gs)); this.gy+=this.gs*KROK; this.gn=this.gy; this.gz+=q[0]?this.gs*KROK:KROK;
+    const luk=this.gs*this.gs/(2*0.065);                                                                 // ile jeszcze urośnie, zanim się wypłaszczy
+    if (q[0]>0 ? this.gz+luk>=q[0] : q[0]<0 ? this.gz-luk<=q[0] : this.gz>=q[2]){ this.gp.shift(); this.gz=0; }
+    return this.gy;
   }
   generuj(doX){
     const n = Math.ceil(doX/KROK)+2;
@@ -1073,6 +1097,7 @@ class Teren{
       let y = 0;
       this.p.fale.forEach((f,k)=>{ y += szum(x/f[0]+k*13.7, this.seed+k) * f[1]; });
       y *= start*(0.65 + 0.75*trud);
+      const gory = !this.P && x>=WIELKIE_GORY.od; if (gory) y *= 1-0.7*Math.min(1,(x-WIELKIE_GORY.od)/40);      // na zboczach gór mniejsze fale
       if (this.p.kratery){
         if (x >= this.nastepnyKrater){
           this.kratery.push({x:x+12, r:7+this.r()*5+trud*3, g:1.6+this.r()*1.4+trud});
@@ -1099,8 +1124,9 @@ class Teren{
       }
       // ograniczenie stromizny
       const maks = this.p.nachylenie*(0.75+0.25*trud)*KROK;
-      const poprz = this.h[i-1];
-      this.h.push(Math.max(poprz-maks*1.25, Math.min(poprz+maks, y)));
+      const poprz = gory ? this.baza : this.h[i-1];
+      this.baza = Math.max(poprz-maks*1.25, Math.min(poprz+maks, y));
+      this.h.push(gory ? this.baza+this.gora(x) : this.baza);
     }
   }
   wysZnaku(x){ return this.wys(x); }
@@ -2382,6 +2408,7 @@ const zimowy = poziom => poziom.id==='zima' || !!poziom.snieg;
 function start(idPoziomu, seed){
   const poziom = POZIOMY.find(x=>x.id===idPoziomu);
   const p = parametry(zapis.wybraneAuto);
+  seed = seed || poziom.ziarno;                   // łatwe mapy mają stały układ z POZIOMY, ciężkie z pola P.ziarno
   const ziarno = seed || (Math.random()*1e9|0);
   const teren = poziom.odcinki ? new KLASY_TRAS[poziom.id](poziom, ziarno, p) : new Teren(poziom, ziarno);
   teren.generuj(100);
@@ -2734,6 +2761,7 @@ function logika(naZiemi, dotyk, gaz){
     A.vx*=1-opor*DT; A.vy*=1-opor*DT;
   }
   if (G.poziom.odcinki) logikaTrasy();
+  else if (!G.gory && G.dystans>=WIELKIE_GORY.od-40){ G.gory=true; napis('⛰ Wielkie góry!','#ff9f6e'); Dzwiek.strefa(); }
   przedmioty();
   // zbieranie — nadwozie lub koła
   const c=Math.cos(A.a), s=Math.sin(A.a);

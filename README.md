@@ -59,3 +59,5 @@ Nick i globalna tabela rekordów: nick jest w menu, a tabela w 🏆 Rekordy → 
 3. Firestore Database → Create database → tryb produkcyjny. W zakładce Rules wklej całą zawartość `firestore.rules` i kliknij Publish.
 4. Project settings → Your apps → ikona `</>` → zarejestruj aplikację i skopiuj `projectId` oraz `apiKey`.
 5. Wpisz je w `BAZA` w `index.html`. Są jawne z założenia, bazy pilnują zasady z punktu 3.
+
+Łatwe mapy: `ziarno` w `POZIOMY` to stały układ trasy, monet i kanistrów (inna liczba = inna trasa). Od 10 000 m zaczynają się wielkie góry: wysokości i kąty są w `WIELKIE_GORY`, a poprawki dla mapy w jej polu `gory`.
