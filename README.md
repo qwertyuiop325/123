@@ -63,3 +63,5 @@ Nick i globalna tabela rekordów: nick jest w menu, a tabela w 🏆 Rekordy → 
 Łatwe mapy: `ziarno` w `POZIOMY` to stały układ trasy, monet i kanistrów (inna liczba = inna trasa). Od 10 000 m zaczynają się wielkie góry: wysokości i kąty są w `WIELKIE_GORY`, a poprawki dla mapy w jej polu `gory`.
 
 Ceny ulepszeń zależą od ceny auta: mnożnik `DROZYZNA`, cena pierwszego poziomu w `ULEPSZENIA`, wzrost na poziom w `WZROST_CENY`.
+
+Smok: wpis `smok` w `AUTA`. Pole `szybuje` ustawia skrzydła: `nosnosc` (jaką część ciężaru niosą przy opadaniu), `po` (po ilu sekundach lotu się rozkładają) i `pelnaOd` (od jakiej prędkości niosą w pełni). Hamulec w locie składa skrzydła.
