@@ -866,7 +866,7 @@ if (doZapisu) zapisz();
 // ---------- nick i globalna tabela rekordów ----------
 // Baza Firebase (Firestore). Oba pola są w ustawieniach projektu Firebase i mogą być jawne: bazy pilnują zasady z pliku firestore.rules.
 // Dopóki są puste, tabela globalna jest ukryta, a gra działa jak zwykle.
-const BAZA = { projekt:'', klucz:'' };
+const BAZA = { projekt:'gorski-zryw', klucz:'AIzaSyACoana02nypjdScWuhrrDfXQYJL84RTw8' };
 const globalna = () => !!(BAZA.projekt && BAZA.klucz);
 const KLUCZ_KONTA = KLUCZ+'-konto';               // osobno od zapisu, żeby „Reset postępu” nie zabierał nicku
 let konto = { nick:'', uid:'', odnow:'', wyslane:{} };          // wyslane[mapa] = {metry, auto, nick}
