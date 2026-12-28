@@ -48,3 +48,5 @@ Siedem ciężkich map (`PUSZCZA`, `PRZELECZ`, `KANION`, `HUTA`, `ORBITA`, `LUNAP
 - `kanistry`, `spalanie`, `ostatniKanister` = paliwo, `koniec` = lód i wiatr po 10 km.
 
 Rekordy: `rekordyAut` w zapisie gry, osobno dla każdej mapy i auta. Stare wspólne `rekordy` są usuwane przy pierwszym uruchomieniu.
+
+Reset monet: przy pierwszym uruchomieniu nowej wersji każdy zapis dostaje `MONETY_PO_RESECIE` monet, a monety bez limitu się wyłączają. Żeby zrobić to jeszcze raz, zwiększ `NR_RESETU` o 1.

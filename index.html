@@ -846,17 +846,19 @@ const SKRZYNKI = [
 //  ZAPIS
 // ====================================================================
 const KLUCZ = 'gorski-zryw-v1';
+// jednorazowe wyrównanie monet: każdy zapis z mniejszym numerem dostaje MONETY_PO_RESECIE; żeby zrobić to jeszcze raz, zwiększ numer o 1
+const NR_RESETU = 1, MONETY_PO_RESECIE = 67;
 function nowyZapis(){
   return { monety:0, wybraneAuto:'lazik', auta:['lazik'], poziomy:['wzgorza'],
            ulepszenia:{}, rekordyAut:{}, wyciszone:false, ostatniPoziom:'wzgorza',
            czesci:{}, zestawy:{}, nielimitowane:false, kodMonet:false,
-           nagrody:{}, darmowe:{} };
+           nagrody:{}, darmowe:{}, resetMonet:NR_RESETU };
 }
 // Części usunięte z gry znikają ze starego zapisu, a gracz dostaje zwrot: za każdą kartę i za monety wydane na ulepszenia.
 const WYCOFANE = { odrzut:'legendarna' };
-let stareRekordy = false;                         // prawda tylko przy pierwszym uruchomieniu po zmianie: zapis miał jeszcze wspólne rekordy map
+let doZapisu = false;                         // prawda tylko przy pierwszym uruchomieniu po zmianie, która poprawia stary zapis (rekordy, monety)
 let zapis = wczytaj();
-if (stareRekordy) zapisz();
+if (doZapisu) zapisz();
 // rekordy: rekordyAut[mapa][auto] = metry
 const rekordAuta = (mapa, auto) => (zapis.rekordyAut[mapa]||{})[auto]||0;
 const rekordyMapy = mapa => Object.entries(zapis.rekordyAut[mapa]||{}).filter(([a,m])=>m>0 && AUTA.some(q=>q.id===a)).sort((a,b)=>b[1]-a[1]);      // [auto, metry] od najlepszego
@@ -878,10 +880,11 @@ function wczytaj(){
   try{
     const d = JSON.parse(localStorage.getItem(KLUCZ));
     if (d && Array.isArray(d.auta)) {
-      if ('rekordy' in d){ delete d.rekordy; stareRekordy=true; }                       // stare rekordy znikają; nowe mają osobną nazwę, więc nic ich nie skasuje
+      if ('rekordy' in d){ delete d.rekordy; doZapisu=true; }                       // stare rekordy znikają; nowe mają osobną nazwę, więc nic ich nie skasuje
       const z = Object.assign(nowyZapis(), d);
       if (!z.rekordyAut || typeof z.rekordyAut!=='object') z.rekordyAut={};
-      try{ return usunWycofane(JSON.parse(JSON.stringify(z))); }catch(e){ return z; }      // błąd w porządkach nie może skasować postępu
+      const reset=(d.resetMonet||0)<NR_RESETU, wyrownaj=q=>{ if (reset){ q.monety=MONETY_PO_RESECIE; q.nielimitowane=false; q.resetMonet=NR_RESETU; doZapisu=true; } return q; };      // po zwrotach za wycofane części, żeby wyszło równo
+      try{ return wyrownaj(usunWycofane(JSON.parse(JSON.stringify(z)))); }catch(e){ return wyrownaj(z); }      // błąd w porządkach nie może skasować postępu
     }
   }catch(e){}
   return nowyZapis();
@@ -2680,11 +2683,10 @@ function logika(naZiemi, dotyk, gaz){
     .map(([x,y,r])=>[A.x+x*c-y*s, A.y+x*s+y*c, r]);
   for (const q of G.przedmioty){
     if (q.zebrany || Math.abs(q.x-A.x)>9) continue;
-    const zLotu=q.typ==='k' && G.teren.P && G.teren.P.kanisterWyzej && Math.abs(q.x-A.x)<5 && A.y>q.y;      // na ciężkich mapach kanister podlatuje do auta, które leci nad nim
-    if (G.cz.magnes || zLotu || q.zLotu){
+    if (G.cz.magnes){                            // bez Magnesu nic samo nie podlatuje do auta
       const dx=A.x-q.x, dy=A.y-q.y, d=Math.hypot(dx,dy);
-      if (zLotu) q.zLotu=q.ciagnie=true; else if (G.cz.magnes && d < G.cz.magnes.zasieg) q.ciagnie=true;
-      if (q.ciagnie && d>0.05){ const k=Math.min(d, ((q.zLotu?34:18)+Math.hypot(A.vx,A.vy))*DT); q.x+=dx/d*k; q.y+=dy/d*k; }
+      if (d < G.cz.magnes.zasieg) q.ciagnie=true;
+      if (q.ciagnie && d>0.05){ const k=Math.min(d, (18+Math.hypot(A.vx,A.vy))*DT); q.x+=dx/d*k; q.y+=dy/d*k; }
     }
     if (!strefy.some(([x,y,r])=>(q.x-x)**2+(q.y-y)**2 < r*r)) continue;
     q.zebrany=true;
