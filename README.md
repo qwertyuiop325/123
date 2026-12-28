@@ -52,3 +52,10 @@ Rekordy: `rekordyAut` w zapisie gry, osobno dla każdej mapy i auta. Stare wspó
 Reset monet: przy pierwszym uruchomieniu nowej wersji każdy zapis dostaje `MONETY_PO_RESECIE` monet, a monety bez limitu się wyłączają. Żeby zrobić to jeszcze raz, zwiększ `NR_RESETU` o 1.
 
 Premie za dystans i za punkty kontrolne są jednorazowe: płacą tylko za metry dalej niż rekord danego auta na danej mapie (`G.rekord` w `logikaTrasy` i `logika`).
+
+Nick i globalna tabela rekordów: nick jest w menu, a tabela w 🏆 Rekordy → 🌍 Wszyscy gracze. Wyniki trzyma baza Firebase (Firestore). Włączenie:
+1. Na https://console.firebase.google.com utwórz projekt (bez Google Analytics).
+2. Authentication → Sign-in method → włącz „Anonymous”.
+3. Firestore Database → Create database → tryb produkcyjny. W zakładce Rules wklej całą zawartość `firestore.rules` i kliknij Publish.
+4. Project settings → Your apps → ikona `</>` → zarejestruj aplikację i skopiuj `projectId` oraz `apiKey`.
+5. Wpisz je w `BAZA` w `index.html`. Są jawne z założenia, bazy pilnują zasady z punktu 3.

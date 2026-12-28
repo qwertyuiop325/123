@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // mapy/{mapa}/gracze/{gracz}: jeden najlepszy wynik gracza na mapie
+    match /mapy/{mapa}/gracze/{gracz} {
+      allow read: if true;
+      allow create: if moj(gracz) && znana(mapa) && poprawny();
+      allow update: if moj(gracz) && znana(mapa) && poprawny()
+                    && request.resource.data.metry >= resource.data.metry;   // wynik może tylko rosnąć
+      allow delete: if false;
+    }
+    function moj(gracz) { return request.auth != null && request.auth.uid == gracz; }
+    function znana(mapa) {
+      return mapa in ['wzgorza','pustynia','zima','ksiezyc','wulkan','puszcza','przelecz','kanion','huta','orbita','lunapark','zatoka','gora'];
+    }
+    function poprawny() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nick','auto','metry']) && d.keys().hasAll(['nick','auto','metry'])
+        && d.nick is string && d.nick.size() >= 3 && d.nick.size() <= 15
+        && d.auto is string && d.auto.size() <= 20
+        && d.metry is int && d.metry > 0 && d.metry <= 100000;
+    }
+  }
+}

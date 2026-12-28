@@ -92,9 +92,9 @@ if (location.protocol.startsWith('http')){
   @keyframes wyskok{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
   #obroc{position:fixed;inset:0;background:#14213d;display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;padding:30px;z-index:10}
   @media (orientation:portrait) and (pointer:coarse){#obroc{display:flex}}
-#formKod{display:flex;gap:6px;align-items:center;margin:0}
-#poleKod{font:inherit;font-size:16px;width:150px;padding:9px 12px;border-radius:12px;border:2px solid #4a5f9a;background:#141c36;color:#fff;user-select:text;-webkit-user-select:text;touch-action:auto}
-#poleKod.zly{border-color:#ff5a5a}
+#formKod,#formNick{display:flex;gap:6px;align-items:center;margin:0}
+#poleKod,#poleNick{font:inherit;font-size:16px;width:150px;padding:9px 12px;border-radius:12px;border:2px solid #4a5f9a;background:#141c36;color:#fff;user-select:text;-webkit-user-select:text;touch-action:auto}
+#poleKod.zly,#poleNick.zly{border-color:#ff5a5a}
 </style>
 </head>
 <body>
@@ -105,6 +105,9 @@ if (location.protocol.startsWith('http')){
   <div class="mala">Kuba Korba kontra pagórki. Jak daleko dojedziesz?</div>
   <div class="monety">🪙 <span class="stanMonet">0</span></div>
   <button class="glowny" data-ekran="poziomy">▶ Graj</button>
+  <button id="btnNick"></button>
+  <form id="formNick"><input id="poleNick" type="text" placeholder="Twój nick" aria-label="Nick" maxlength="15" autocomplete="off" autocorrect="off" spellcheck="false"><button class="zloty">Zapisz</button></form>
+  <div class="mala" id="infoNick">Od 3 do 15 liter lub cyfr. Widzą go wszyscy, więc nie wpisuj nazwiska.</div>
   <div class="rzad">
     <button class="zloty" data-ekran="garaz">🔧 Garaż</button>
     <button class="zloty" data-ekran="skrzynki">🎁 Skrzynki</button>
@@ -127,6 +130,7 @@ if (location.protocol.startsWith('http')){
 
 <div id="ekranRekordy" class="ekran">
   <h2 id="tytulRekordow"></h2>
+  <div class="rzad zakladki" id="zakRekordow"><button id="zakMoje">🚗 Moje auta</button><button id="zakWszyscy">🌍 Wszyscy gracze</button></div>
   <div class="panel" id="tabelaRekordow"></div>
   <div class="rzad"><button id="btnZRekordow">← Mapy</button></div>
 </div>
@@ -859,6 +863,60 @@ const WYCOFANE = { odrzut:'legendarna' };
 let doZapisu = false;                         // prawda tylko przy pierwszym uruchomieniu po zmianie, która poprawia stary zapis (rekordy, monety)
 let zapis = wczytaj();
 if (doZapisu) zapisz();
+// ---------- nick i globalna tabela rekordów ----------
+// Baza Firebase (Firestore). Oba pola są w ustawieniach projektu Firebase i mogą być jawne: bazy pilnują zasady z pliku firestore.rules.
+// Dopóki są puste, tabela globalna jest ukryta, a gra działa jak zwykle.
+const BAZA = { projekt:'', klucz:'' };
+const globalna = () => !!(BAZA.projekt && BAZA.klucz);
+const KLUCZ_KONTA = KLUCZ+'-konto';               // osobno od zapisu, żeby „Reset postępu” nie zabierał nicku
+let konto = { nick:'', uid:'', odnow:'', wyslane:{} };          // wyslane[mapa] = {metry, auto, nick}
+try{ const k=JSON.parse(localStorage.getItem(KLUCZ_KONTA)); if (k && typeof k==='object') konto=Object.assign(konto,k); }catch(e){}
+if (!konto.wyslane || typeof konto.wyslane!=='object') konto.wyslane={};
+const zapiszKonto = () => { try{ localStorage.setItem(KLUCZ_KONTA, JSON.stringify(konto)); }catch(e){} };
+function poprawnyNick(t){ const n=String(t).normalize('NFC').replace(/\s+/g,' ').trim(); return /^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,13}[\p{L}\p{N}_.-]$/u.test(n) && n.length<=15 ? n : null; }
+const adresBazy = mapa => `https://firestore.googleapis.com/v1/projects/${BAZA.projekt}/databases/(default)/documents/mapy/${mapa}/gracze`;
+let zeton = null;                                 // {t: token, do: ważny do}
+async function pobierz(url, opcje){               // zapytanie, które nie czeka bez końca
+  const st=new AbortController(), z=setTimeout(()=>st.abort(),10000);
+  try{ const o=await fetch(url,{...opcje,signal:st.signal}); let d=null; try{ d=await o.json(); }catch(e){} return {ok:o.ok,kod:o.status,d}; } finally{ clearTimeout(z); }
+}
+async function zaloguj(){                         // anonimowe konto, bez maila i hasła
+  if (zeton && zeton.do>Date.now()) return zeton.t;
+  if (konto.odnow){
+    const o=await pobierz('https://securetoken.googleapis.com/v1/token?key='+BAZA.klucz,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(konto.odnow)});
+    if (o.ok){ zeton={t:o.d.id_token,do:Date.now()+3e6}; konto.odnow=o.d.refresh_token; konto.uid=o.d.user_id; zapiszKonto(); return zeton.t; }
+    if (o.kod!==400) throw new Error('logowanie '+o.kod);           // 400: konto wygasło, zakładamy nowe
+  }
+  const o=await pobierz('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+BAZA.klucz,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+  if (!o.ok) throw new Error('logowanie '+o.kod);
+  zeton={t:o.d.idToken,do:Date.now()+3e6}; konto.odnow=o.d.refreshToken; konto.uid=o.d.localId; konto.wyslane={}; zapiszKonto(); return zeton.t;
+}
+let wysylanie = false, jeszczeRaz = false;
+async function wyslijRekordy(){                   // dosyła wszystko, czego w tabeli jeszcze nie ma (także wyniki zdobyte bez internetu)
+  if (!globalna() || !konto.nick) return;
+  if (wysylanie){ jeszczeRaz=true; return; }
+  wysylanie=true; jeszczeRaz=false;
+  try{
+    for (const {id} of POZIOMY){
+      const naj=rekordyMapy(id)[0], w=konto.wyslane[id]; if (!naj && !w) continue;
+      const r=!w || naj && naj[1]>w.metry ? {metry:Math.min(100000,naj[1]),auto:naj[0]} : {metry:w.metry,auto:w.auto}, nick=konto.nick;
+      if (w && w.metry===r.metry && w.nick===nick) continue;
+      const t=await zaloguj();
+      const o=await pobierz(adresBazy(id)+'/'+konto.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:{nick:{stringValue:nick},auto:{stringValue:r.auto},metry:{integerValue:String(r.metry)}}})});
+      if (!o.ok) break;                           // spróbuje znowu po następnej jeździe albo uruchomieniu
+      konto.wyslane[id]={...r,nick}; zapiszKonto(); delete tabeleGlobalne[id];
+      if (stan==='rekordy' && mapaRekordow===id) tabelaRekordow();
+    }
+  }catch(e){}
+  wysylanie=false; if (jeszczeRaz) wyslijRekordy();
+}
+const tabeleGlobalne = {};                        // pamięć na minutę, żeby nie pytać bazy bez potrzeby
+async function tabelaGlobalna(mapa){
+  const p=tabeleGlobalne[mapa]; if (p && Date.now()-p.czas<60000) return p.l;
+  const o=await pobierz(adresBazy(mapa)+'?pageSize=50&orderBy='+encodeURIComponent('metry desc')+'&key='+BAZA.klucz); if (!o.ok) throw new Error('tabela '+o.kod);
+  const l=(o.d.documents||[]).map(d=>({uid:d.name.split('/').pop(),nick:d.fields.nick.stringValue,auto:d.fields.auto.stringValue,metry:+d.fields.metry.integerValue}));
+  tabeleGlobalne[mapa]={czas:Date.now(),l}; return l;
+}
 // rekordy: rekordyAut[mapa][auto] = metry
 const rekordAuta = (mapa, auto) => (zapis.rekordyAut[mapa]||{})[auto]||0;
 const rekordyMapy = mapa => Object.entries(zapis.rekordyAut[mapa]||{}).filter(([a,m])=>m>0 && AUTA.some(q=>q.id===a)).sort((a,b)=>b[1]-a[1]);      // [auto, metry] od najlepszego
@@ -2771,6 +2829,7 @@ function zakoncz(powod, wypadek){
   if (G.nowyRekord) (zapis.rekordyAut[G.poziom.id]=zapis.rekordyAut[G.poziom.id]||{})[G.idAuta]=d;
   zapisz();
   G.suma=suma;
+  if (G.nowyRekord) wyslijRekordy();
 }
 
 function pokazWynik(){
@@ -4411,6 +4470,7 @@ function odswiez(){
   $('btnMonety').textContent = bezLimitu()?'∞ Monety bez limitu: wł.':'∞ Monety bez limitu: wył.';
   if (stan==='poziomy') listaPoziomow();
   if (stan==='rekordy') tabelaRekordow();
+  if (stan==='menu') pokazNick(false);
   if (stan==='garaz') garaz();
   if (stan==='skrzynki') listaSkrzynek();
 }
@@ -4418,9 +4478,20 @@ function element(tag, klasa, html){ const e=document.createElement(tag); if(klas
 function przycisk(tekst, klasa, akcja, wylaczony){
   const b=element('button',klasa,tekst); b.disabled=!!wylaczony; b.onclick=()=>{ Dzwiek.start(); akcja(); }; return b;
 }
-let mapaRekordow='wzgorza', przewPoziomow=0;
+let mapaRekordow='wzgorza', przewPoziomow=0, widokRekordow='moje';
+async function pokazGlobalna(){
+  const T=$('tabelaRekordow'), mapa=mapaRekordow, tu=()=>stan==='rekordy'&&widokRekordow==='wszyscy'&&mapaRekordow===mapa, info=t=>{ T.innerHTML=''; T.appendChild(element('div','mala',t)); };
+  info('Wczytuję…'); let l;
+  try{ l=await tabelaGlobalna(mapa); }catch(e){ if (tu()) info('Nie udało się wczytać tabeli. Sprawdź internet.'); return; }
+  if (!tu()) return;
+  if (!l.length) info('Nikt jeszcze nie ma tu wyniku. Bądź pierwszy!'); else T.innerHTML='';
+  l.forEach((q,i)=>{ const d=element('div','linia'+(q.uid===konto.uid?' moje':''),'<span></span><b></b>'); d.firstChild.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+q.nick+' ('+nazwaAuta(q.auto)+')'; d.lastChild.textContent=q.metry+' m'; T.appendChild(d); });      // textContent: nick innego gracza nigdy nie jest kodem strony
+  if (!konto.nick) T.appendChild(element('div','mala','Ustaw nick w menu, żeby pojawić się w tabeli.'));
+}
 function tabelaRekordow(){                        // wszystkie moje auta na jednej mapie, od najlepszego wyniku
   $('tytulRekordow').textContent='🏆 '+POZIOMY.find(p=>p.id===mapaRekordow).nazwa;
+  $('zakRekordow').style.display=globalna()?'':'none'; $('zakMoje').classList.toggle('aktywna',widokRekordow==='moje'); $('zakWszyscy').classList.toggle('aktywna',widokRekordow==='wszyscy');
+  if (globalna() && widokRekordow==='wszyscy') return pokazGlobalna();
   const T=$('tabelaRekordow'); T.innerHTML='';
   zapis.auta.filter(a=>AUTA.some(q=>q.id===a)).map(a=>[a,rekordAuta(mapaRekordow,a)]).sort((a,b)=>b[1]-a[1]).forEach(([a,m],i)=>{
     const d=element('div','linia'+(a===zapis.wybraneAuto?' moje':''),`<span>${m?['🥇','🥈','🥉'][i]||(i+1)+'.':'–'} ${nazwaAuta(a)}</span><b>${m?m+' m':'brak rekordu'}</b>`); d.dataset.id=a; T.appendChild(d);
@@ -4664,6 +4735,17 @@ function rozpocznij(id){ Dzwiek.start(); start(id); akumulator=0; if(document.ac
 
 document.querySelectorAll('[data-ekran]').forEach(b=>b.onclick=()=>{ Dzwiek.start(); pokaz(b.dataset.ekran); });
 function przelaczDzwiek(){ Dzwiek.start(); zapis.wyciszone=!zapis.wyciszone; zapisz(); odswiez(); }
+function pokazNick(edycja){
+  const e=edycja||!konto.nick; $('btnNick').textContent='👤 '+konto.nick+' ✏️'; $('btnNick').style.display=e?'none':''; $('formNick').style.display=$('infoNick').style.display=e?'':'none';
+}
+$('btnNick').onclick=()=>{ Dzwiek.start(); $('poleNick').value=konto.nick; pokazNick(true); $('poleNick').focus(); };
+$('formNick').onsubmit=e=>{
+  e.preventDefault(); Dzwiek.start(); const n=poprawnyNick($('poleNick').value); if (!n){ $('poleNick').classList.add('zly'); return; }
+  konto.nick=n; zapiszKonto(); $('poleNick').blur(); Dzwiek.premia(); pokazNick(false); wyslijRekordy();
+};
+$('poleNick').oninput=()=>$('poleNick').classList.remove('zly');
+$('zakMoje').onclick=()=>{ widokRekordow='moje'; tabelaRekordow(); };
+$('zakWszyscy').onclick=()=>{ widokRekordow='wszyscy'; tabelaRekordow(); };
 $('formKod').onsubmit=e=>{
   e.preventDefault(); Dzwiek.start(); const pole=$('poleKod');
   if (wpiszKod(pole.value)){ pole.value=''; pole.blur(); Dzwiek.premia(); odswiez(); }
@@ -4705,7 +4787,7 @@ function przyciskiAkcji(){
   });
 }
 window.addEventListener('keydown',e=>{
-  if (e.target && e.target.id==='poleKod') return;      // pisanie kodu nie steruje grą
+  if (e.target && (e.target.id==='poleKod'||e.target.id==='poleNick')) return;      // pisanie kodu i nicku nie steruje grą
   if (e.code==='Escape'||e.code==='KeyP'){ if (stan==='gra') pauza(); else wznow(); return; }
   if (['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code) || (stan==='gra' && ['Space','ShiftLeft','ShiftRight'].includes(e.code))){
     e.preventDefault(); Dzwiek.start(); klawisze.add(e.code); aktualizujWejscie(); }
@@ -4749,6 +4831,7 @@ function klatka(teraz){
   requestAnimationFrame(klatka);
 }
 pokaz('menu');
+wyslijRekordy(); window.addEventListener('online',wyslijRekordy);
 requestAnimationFrame(klatka);
 </script>
 </body>
