@@ -359,7 +359,7 @@ const POZIOMY = [
     niebo:['#120d14','#5c2413'], tlo:['#33262c','#211a20'], grunt:'#2c2d35', wierzch:'#8b93a3', styl:'huta', widok:0.8 },
   { id:'orbita', nazwa:'Czarna Dziura', cena:200000, g:6, tarcie:0.85, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:4,
-    niebo:['#04030c','#1c0f3d'], tlo:['#2c2358','#1a1538'], grunt:'#232845', wierzch:'#6fe3ff', styl:'orbita' },
+    niebo:['#04030c','#1c0f3d'], tlo:['#2c2358','#1a1538'], grunt:'#232845', wierzch:'#6fe3ff', styl:'orbita', widok:0.8 },
   { id:'lunapark', nazwa:'Upiorny Lunapark', cena:300000, g:9.8, tarcie:0.85, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:5,
     niebo:['#160a2e','#2c5a45'], tlo:['#2a1d4a','#1c1436'], grunt:'#2a1f3f', wierzch:'#8a6ad0', styl:'lunapark' },
@@ -570,18 +570,34 @@ const ODCINKI_HUTY = {
   // miejsca szczególne (wersja 1-3 z listy punkty)
   halda:{nazwa:'Wielka hałda żużla',miejsce:true}, piec:{nazwa:'Wnętrze pieca',miejsce:true}, rura:{nazwa:'Flip z rury!',miejsce:true}, suwnica:{nazwa:'Suwnica! Podjedź pod magnes',miejsce:true}, proba:{nazwa:'Zatłuszczona rampa!',miejsce:true},
 };
-const ORBITA = {
-  trudnosc: [[0,0.45],[200,1.35],[600,1.8],[1000,2],[5000,2]],
+const ORBITA = {                               // opis pól trasy jest przy PUSZCZA; grawitacja 6 zamiast 9.8, więc góry są wyższe, a skoki dłuższe
+  trudnosc: [[0,0.25],[1000,0.7],[3000,1.15],[6000,1.55],[10000,1.85],[13000,2]],
   strefy: [
-    { od:0,    nazwa:'',                       moneta:60 },
-    { od:200,  nazwa:'Strefa trudna!',         moneta:60 },
-    { od:600,  nazwa:'Strefa bardzo trudna!',  moneta:85 },
-    { od:1000, nazwa:'Strefa ekstremalna!',    moneta:120 },
-    { od:2000, nazwa:'HORYZONT ZDARZEŃ!',      moneta:180 },
+    { od:0,     nazwa:'',                       moneta:60 },
+    { od:1000,  nazwa:'Strefa trudna!',         moneta:85 },
+    { od:3000,  nazwa:'Strefa bardzo trudna!',  moneta:120 },
+    { od:6000,  nazwa:'Strefa ekstremalna!',    moneta:170 },
+    { od:10000, nazwa:'HORYZONT ZDARZEŃ!',      moneta:250 },
   ],
-  przerwa:[12,8,4], kombinacje:[0,0.3,0.7], ostrzezenie:[10,13,20],
-  kanistry:[220,220,240], pierwszyKanister:240, spalanie:1.65,
-  podwojnaOd:800, podwojnaSzansa:0.4,
+  ziarno: 7340, sliskie:'Gwiezdny pył, ślisko!', sliskieKol:'#b9a4ff',
+  stoki: [[0,15,23,34,42],[2000,26,42,44,53],[6000,38,62,50,60],[10000,46,76,53,63]],
+  rozped: 54, maksKat: 63,
+  okolica: [[0,0],[1400,-40],[2800,30],[4400,120],[6100,40],[8200,-90],[10000,60],[16000,-250]],
+  formy: { gSzczyt:3, gDolina:3, gZbocze:3, gSiodlo:2, gZjazd:3, gPolki:2, gPodwojny:3, gSciana:2, gUskok:3, gNawis:1 },
+  naZboczu: ['grawitacja','tloki','wdol'],
+  czesci: [
+    { od:0,     id:'ladowisko', nazwa:'Stare lądowisko', grunt:null, wierzch:'#6fe3ff', niebo:null, ozdoba:'stare', slisko:1, lista:{meteory:1,wdol:1,grawitacja:2,plyty:1,tloki:2}, punkty:[[700,'krater',1]] },
+    { od:1400,  id:'kratery',   nazwa:'Pola kraterów', grunt:'#5a5568', wierzch:'#cfc8dc', niebo:'rgba(120,120,150,.22)', ozdoba:'glazK', slisko:1, lista:{meteory:3,wyrzutnia:1,wdol:2,dziura:1}, punkty:[[1450,'krater',2],[2250,'proba',[0.62,0,46,26]]] },
+    { od:2800,  id:'stacja',    nazwa:'Opuszczona stacja', grunt:'#33465c', wierzch:'#9ff0ff', niebo:'rgba(30,110,140,.28)', ozdoba:'stacja', slisko:1, lista:{winda:3,tloki:2,wahadlo:2,plyty:2}, punkty:[[2850,'stacja',1],[3750,'proba',[0.55,0,51,36]],[4000,'stacja',2]] },
+    { od:4400,  id:'pas',       nazwa:'Pas asteroid', grunt:'#5c4636', wierzch:'#e0b088', niebo:'rgba(150,80,40,.25)', ozdoba:'asteroidy', slisko:1, lista:{meteory:3,wyrzutnia:2,plyty:2,dziura:1}, punkty:[[4500,'asteroidy',1],[5300,'asteroidy',2],[5850,'proba',[0.5,0.3,54,42]]] },
+    { od:6100,  id:'falda',     nazwa:'Fałda grawitacji', grunt:'#3a2470', wierzch:'#d59bff', niebo:'rgba(110,40,180,.32)', ozdoba:'krysztalG', slisko:1, lista:{grawitacja:3,wgore:2,wdol:3,tloki:1}, punkty:[[6200,'tunelG',1],[7650,'proba',[0.4,0.4,56,46]],[7850,'tunelG',2]] },
+    { od:8200,  id:'plazma',    nazwa:'Burza plazmowa', grunt:'#163a4a', wierzch:'#4affd0', niebo:'rgba(0,150,130,.3)', ozdoba:'plazma', slisko:0.95, lista:{dziura:2,meteory:2,wahadlo:2,wgore:1,winda:1}, punkty:[[8600,'krater',3],[9750,'proba',[0.36,0.3,57,44]]] },
+    { od:10000, id:'horyzont',  nazwa:'Horyzont zdarzeń', grunt:'#0f0a1e', wierzch:'#ffb05a', niebo:'rgba(255,90,30,.2)', ozdoba:'horyzont', slisko:0.9, lista:{dziura:3,wyrzutnia:2,meteory:2,plyty:2,grawitacja:2,wahadlo:1,winda:1}, punkty:[[10200,'asteroidy',3],[11300,'tunelG',3]] },
+  ],
+  koniec: { od:10000, lodOd:15000, lod:0.4, wiatr:[0.2,4.6] },
+  przerwa:[12,11,5], kombinacje:[0,0.15,0.55], ostrzezenie:[16,22,30],
+  kanistry:[0,255,345], minKanister:80, lukaKanistra:45, pierwszyKanister:105, ostatniKanister:14000, kanisterWyzej:9, spalanie:1.6,
+  podwojnaOd:1000, podwojnaSzansa:0.4,
   punktCo:250, premiaPunktu:k=>800*k, nagrody:{ 500:'legendarna', 1000:'legendarna', 2000:'legendarna' },
 };
 const ODCINKI_ORBITY = {
@@ -589,13 +605,15 @@ const ODCINKI_ORBITY = {
   grawitacja:{ nazwa:'Zmienna grawitacja', ile:[2,3,5], dlugosc:[12,15,20], lekka:[0.6,0.45,0.3], ciezka:[1.4,1.8,2.4], fala:[0.35,0.75,1.1], znak:true, waga:2 },
   wgore:    { nazwa:'Grawitacja w górę', dlugosc:[22,36,62], wysokosc:[2.6,3.6,4.6], predkosc:[8,9.5,11], kolysanie:[0,0.5,1.1], obracanie:[0.3,1.3,2.4], ladowanie:[1,1.6,2.3], otchlan:[0,14,40], znak:true, waga:2 },
   wdol:     { nazwa:'Grawitacja w dół',  dlugosc:[20,40,70], ciezka:[1.5,2,2.6], fala:[0.25,0.55,0.8], znak:true, waga:2 },
-  meteory:  { nazwa:'Deszcz meteorów',   ile:[3,6,13], odstep:[7,5,3.6], promien:[0.35,0.5,0.8], drzenie:[1.1,0.85,0.65], znak:true },
+  meteory:  { nazwa:'Deszcz meteorów',   ile:[3,6,13], odstep:[7,5,3.6], promien:[0.35,0.5,0.7], drzenie:[1.7,1.2,1], znak:true },
   wyrzutnia:{ nazwa:'Wyrzutnia',         szerokosc:[10,18,34], znak:true },
   plyty:    { nazwa:'Rozpadające się płyty', dlugosc:[12,22,42], ugiecie:[0.15,0.25,0.4], zapas:[2.2,1.3,0.8], tempo:[3.4,5.2,9.5], znak:true },
   dziura:   { nazwa:'Mała czarna dziura', sila:[1.7,3.5,5.1], znak:true },
   wahadlo:  { nazwa:'Dryfująca sonda',   ile:[1,2,3], odstep:[21,21,21], okres:[9.6,9.2,8.6], promien:[0.65,0.85,1.2], znak:true },
   winda:    { nazwa:'Platformy dokujące', ile:[1,2,3], wychylenie:[0.9,1.7,2.7], okres:[7.2,6.6,6], znak:true },
   tloki:    { nazwa:'Falujący pokład',   dlugosc:[14,28,45], garb:[0.16,0.32,0.44], predkosc:[1.4,2.8,4.2] },
+  // miejsca szczególne (wersja 1-3 z listy punkty)
+  krater:{nazwa:'Wielki krater',miejsce:true}, stacja:{nazwa:'Wnętrze stacji',miejsce:true}, asteroidy:{nazwa:'Skacz po asteroidach!',miejsce:true}, tunelG:{nazwa:'Tunel zmiennej grawitacji',miejsce:true}, proba:{nazwa:'Ściana gwiezdnego pyłu!',miejsce:true},
 };
 // ---------------- UPIORNY LUNAPARK: TRUDNOŚĆ ----------------
 const LUNAPARK = {
@@ -1699,7 +1717,17 @@ class TerenHuty extends Gorzyste(TerenMaszyn){
     this.wDol(s.H*0.8,s.minKat);
   }
 }
-class TerenOrbity extends TerenMaszyn{ get rodzajDolu(){ return 'pustka'; } }
+class TerenOrbity extends Gorzyste(TerenMaszyn){
+  get rodzajDolu(){ return 'pustka'; }
+  wyrzutnia(w){ this.zbocze(45,0); super.wyrzutnia(w); }      // długi najazd, żeby nikt nie przeleciał nad płytą wyrzutni
+  krater(s,k,m){                                // głęboki krater z wysokimi ścianami, na dnie mniejsze kratery i monety
+    const H=22+m*14, kat=Math.min(s.kat+3,this.P.rozped+2); this.stok(H*0.22,28,12,10); this.zbocze(5,0); const x0=this.x; this.stok(-H,kat,12,22); this.zbocze(8,0);
+    const g=0.3+k*0.25; this.wstaw(12*(1+m),x=>-g*(1-Math.cos(x/12*Math.PI*2))); this.monetyNa(6); this.zbocze(10,0); this.stok(H,kat,24,9); this.ozdoby.push({typ:'krater',x:x0,x1:this.x}); this.zbocze(6,0); this.stok(-H*0.22,26,10,12);
+  }
+  stacja(s,k,m){ this.gore(s.H*0.45,Math.min(36,s.kat)); this.zbocze(35,0); this.jama(s,k,65+m*30,null,{styl:'stacja',klocki:['prog','pole','podjazd','zwezenie','zjazd','garby','komora','pole']}); this.wDol(s.H,s.minKat); }
+  asteroidy(s,k,m){ this.gore(s.H*0.35,Math.min(38,s.kat)); this.zbocze(62,0); const x0=this.x; this.wyspy(2+m,14+k*2,()=>this.los(7,10)+k*3.5,17,0.8); this.ozdoby.push({typ:'asteroidy',x:x0,x1:this.x}); this.wDol(s.H*0.8,s.minKat); }
+  tunelG(s,k,m){ this.gore(s.H*0.45,Math.min(36,s.kat)); this.zbocze(45,0); this.jama(s,k,75+m*30,null,{styl:'wir',klocki:['pole','podjazd','pole','zjazd','pole','garby','komora']}); this.gore(s.H,s.kat); }
+}
 // Lunapark: dziesięć własnych przeszkód
 class TerenLunaparku extends TerenMaszyn{
   constructor(poziom, seed, p){
@@ -3089,6 +3117,14 @@ function rysujMaszyny(X, Y, wid, t, ktora){
 // ---------- wielka góra ----------
 // ozdoby przy drodze w poszczególnych częściach map: (c, x, y, numer, losowa 0-1, czas); wymiary w S
 const ROSLINY = {
+  glazK(c,a,y,i,r,t){ if (i%4===0){ c.strokeStyle='#d8d2e6'; c.lineWidth=S*0.07; c.beginPath(); c.moveTo(a,y+3); c.lineTo(a,y-S*2.3); c.stroke(); c.fillStyle=['#e63946','#3f7fe0','#ffd23f'][(i/4&3)%3]; c.beginPath(); c.moveTo(a,y-S*2.3); for (let j=0;j<=6;j++) c.lineTo(a+j*S*0.22,y-S*2.3+Math.sin(j*0.9+t*3)*S*0.07); for (let j=6;j>=0;j--) c.lineTo(a+j*S*0.22,y-S*1.55+Math.sin(j*0.9+t*3)*S*0.07); c.fill(); return; }
+    const q=S*(0.4+r*0.9); c.fillStyle='#77718a'; c.beginPath(); c.moveTo(a-q,y+4); c.lineTo(a-q*0.7,y-q*0.8); c.lineTo(a+q*0.1,y-q*1.1); c.lineTo(a+q*0.8,y-q*0.5); c.lineTo(a+q,y+4); c.fill(); c.fillStyle='rgba(30,26,45,.4)'; c.beginPath(); c.ellipse(a+q*0.1,y-q*0.55,q*0.24,q*0.17,0.3,0,7); c.ellipse(a-q*0.4,y-q*0.3,q*0.14,q*0.1,0,0,7); c.fill(); },
+  stacja(c,a,y,i,r,t){ if (i%3===0){ const h=S*(2.4+r*1.6); c.fillStyle='#4a5f78'; prostokat(c,a-S*0.8,y-h,S*1.6,h+4,S*0.5); c.fill(); c.fillStyle='#22303f'; c.fillRect(a-S*0.8,y-h*0.62,S*1.6,S*0.14); c.fillStyle=(t+i)%3<2?'#9ff0ff':'#2f5566'; for (const [d,q] of [[-0.4,0.78],[0,0.78],[0.4,0.78],[-0.2,0.35],[0.2,0.35]]){ c.beginPath(); c.arc(a+d*S,y-h*q,S*0.13,0,7); c.fill(); } }
+    else if (i%3===1){ c.strokeStyle='#8fa6bd'; c.lineWidth=S*0.09; c.beginPath(); c.moveTo(a,y+3); c.lineTo(a,y-S*1.7); c.stroke(); c.save(); c.translate(a,y-S*1.8); c.rotate(-0.5+Math.sin(t*0.4+i)*0.5); c.fillStyle='#d5e3ef'; c.beginPath(); c.arc(0,0,S*0.75,0.1,Math.PI-0.1); c.fill(); c.strokeStyle='#ff5a6a'; c.beginPath(); c.moveTo(0,0); c.lineTo(0,-S*0.6); c.stroke(); c.restore(); } else { c.fillStyle='#2b5f9e'; c.save(); c.translate(a,y-S*0.9); c.rotate(-0.35); c.fillRect(-S*0.95,-S*0.5,S*1.9,S); c.strokeStyle='#9ff0ff'; c.lineWidth=1.5; for (let j=-2;j<3;j++){ c.beginPath(); c.moveTo(j*S*0.38,-S*0.5); c.lineTo(j*S*0.38,S*0.5); c.stroke(); } c.restore(); } },
+  asteroidy(c,a,y,i,r,t){ const w=y-S*(2.6+r*4+Math.sin(t*0.7+i)*0.3), q=S*(0.4+r*0.7); c.save(); c.translate(a,i%2?w:y-q*0.3); if (i%2) c.rotate(t*0.25+i); c.fillStyle='#8a6a50'; c.beginPath(); for (let j=0;j<9;j++){ const k=q*(0.8+0.3*Math.abs(Math.sin(j*2.7+i))); c.lineTo(Math.cos(j*0.7)*k,Math.sin(j*0.7)*k); } c.fill(); c.fillStyle='rgba(40,24,14,.45)'; c.beginPath(); c.arc(q*0.25,-q*0.1,q*0.24,0,7); c.arc(-q*0.35,q*0.25,q*0.15,0,7); c.fill(); c.restore(); },
+  krysztalG(c,a,y,i,r,t){ const w=i%2?0:S*(0.5+0.35*Math.sin(t*1.3+i)); krysztal(a,y+3-w,S*(0.8+r*1.4),-1,i%3?'#d59bff':'#8fa8ff'); if (i%3===0) poswiata(a,y-S*0.9-w,S*2.2,'190,110,255',0.45); if (!(i%2)){ c.strokeStyle='rgba(213,155,255,.4)'; c.lineWidth=2; c.beginPath(); c.ellipse(a,y-2,S*0.6,S*0.13,0,0,7); c.stroke(); } },
+  plazma(c,a,y,i,r,t){ const h=S*(1.6+r*2); if (i%2){ c.fillStyle='#1c4d5c'; c.fillRect(a-S*0.12,y-h,S*0.24,h+4); poswiata(a,y-h,S*1.8,'74,255,208',0.6); c.fillStyle='#d8fff4'; c.beginPath(); c.arc(a,y-h,S*(0.22+0.05*Math.sin(t*9+i)),0,7); c.fill(); if (Math.sin(t*2.3+i*1.7)>0.55){ c.strokeStyle='#aefff0'; c.lineWidth=2.5; c.beginPath(); c.moveTo(a,y-h); for (let j=1;j<=5;j++) c.lineTo(a+j*S*0.5,y-h-S*0.5+Math.sin(j*3.1+Math.floor(t*14))*S*0.5); c.stroke(); } } else { c.strokeStyle=`rgba(74,255,208,${0.4+0.3*Math.sin(t*3+i)})`; c.lineWidth=S*0.09; c.beginPath(); for (let j=0;j<4;j++){ c.moveTo(a+(j-1.5)*S*0.3,y+3); c.quadraticCurveTo(a+(j-1.5)*S*0.7+Math.sin(t*2+j)*S*0.3,y-h*0.35,a+(j-1.5)*S*0.5,y-h*0.6); } c.stroke(); } },
+  horyzont(c,a,y,i,r,t){ if (i%3===0){ const q=S*(0.5+r*0.4), yy=y-S*(1.6+r*1.4); poswiata(a,yy,q*4,'255,150,70',0.55); c.strokeStyle='#ffb05a'; c.lineWidth=S*0.14; c.beginPath(); c.ellipse(a,yy,q*1.8,q*0.5,-0.3+Math.sin(t*0.5+i)*0.1,0,7); c.stroke(); c.fillStyle='#000'; c.beginPath(); c.arc(a,yy,q,0,7); c.fill(); c.strokeStyle='#fff0c8'; c.lineWidth=2; c.stroke(); } else { c.fillStyle='#1d1433'; c.beginPath(); c.moveTo(a-S*0.5,y+4); c.lineTo(a+S*(r-0.2),y-S*(1+r*2)); c.lineTo(a+S*0.5,y+4); c.fill(); c.strokeStyle='#ff8a3a'; c.lineWidth=1.5; c.stroke(); } },
   rury(c,a,y,i,r,t){ const h=S*(1.4+r*2.6), k=['#b8743a','#5f8a94','#8c96a6'][i&2?1:i&1?2:0]; c.strokeStyle='#1b2228'; c.lineWidth=S*0.62; const sc=()=>{ c.beginPath(); c.moveTo(a,y+4); c.lineTo(a,y-h); if (i%2) c.lineTo(a+S*2.4,y-h); c.stroke(); }; c.lineJoin='round'; sc(); c.strokeStyle=k; c.lineWidth=S*0.5; sc(); c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=S*0.1; sc();
     if (i%3===0){ c.strokeStyle='#d8372e'; c.lineWidth=S*0.09; c.beginPath(); c.arc(a,y-h*0.55,S*0.42,0,7); c.moveTo(a-S*0.42,y-h*0.55); c.lineTo(a+S*0.42,y-h*0.55); c.moveTo(a,y-h*0.55-S*0.42); c.lineTo(a,y-h*0.55+S*0.42); c.stroke(); }
     if (i%4===1){ for (let j=0;j<4;j++){ const f=(t*0.5+j/4+r)%1; c.fillStyle=`rgba(210,225,230,${0.35*(1-f)})`; c.beginPath(); c.arc(a+S*2.5+f*S*0.6,y-h-f*S*2,S*(0.2+f*0.6),0,7); c.fill(); } } },
@@ -3131,6 +3167,8 @@ const ROSLINY = {
 };
 // większe elementy ustawione na trasie: (c, element, X, Y, czas, teren)
 const OZDOBY = {
+  krater(c,q,X,Y,t,T){ for (let i=Math.ceil(q.x/5);i*5<q.x1;i++){ const x=i*5, r=Math.abs(szum(i*1.7,33)); if (X(x)<-60||X(x)>W+60) continue; const y=Y(T.wys(x)-1.2-r*3); c.fillStyle='rgba(15,10,30,.4)'; c.beginPath(); c.ellipse(X(x),y,S*(0.5+r*0.8),S*(0.25+r*0.4),-Math.atan(T.wys(x+1)-T.wys(x)),0,7); c.fill(); c.strokeStyle='rgba(255,255,255,.14)'; c.lineWidth=2; c.stroke(); } },
+  asteroidy(c,q,X,Y,t,T){ for (let i=Math.ceil(q.x/3.1);i*3.1<q.x1;i++){ const x=i*3.1, r=Math.abs(szum(i*2.1,35)); if (X(x)<-60||X(x)>W+60||T.wDole(x,1.6)) continue; c.fillStyle='rgba(35,20,10,.45)'; c.beginPath(); c.arc(X(x),Y(T.wys(x)-0.9-r*3.4),S*(0.2+r*0.4),0,7); c.fill(); } },
   halda(c,q,X,Y,t,T){ for (let i=Math.ceil(q.x/2.3);i*2.3<q.x1;i++){ const x=i*2.3, r=Math.abs(szum(i*1.7,31)); if (X(x)<-40||X(x)>W+40) continue; const y=Y(T.wys(x)-0.5-r*3); c.fillStyle=r>0.75?`rgba(255,110,40,${0.5+0.3*Math.sin(t*2+i)})`:r>0.4?'#6b606a':'#2a252c'; c.beginPath(); c.arc(X(x),y,S*(0.14+r*0.22),0,7); c.fill(); } },
   luk(c,q,X,Y,t,T){ const a=q.x+(q.x1-q.x)*0.2, b=q.x1-(q.x1-q.x)*0.2, sz=b-a, g=c.createLinearGradient(0,Y(q.y+12),0,Y(q.y-4)); g.addColorStop(0,'#c25b3f'); g.addColorStop(1,'#f0a055'); c.beginPath(); c.moveTo(X(a),Y(q.y-5)); for (let i=0;i<=20;i++){ const x=a+sz*i/20; c.lineTo(X(x),Y(Math.min(T.wys(x)-2.6,q.y-5+(T.wys((a+b)/2)-q.y+2.4)*Math.sqrt(Math.max(0,1-(i/10-1)**2))))); } c.lineTo(X(b),Y(q.y-5)); c.closePath(); c.fillStyle=g; c.fill(); c.strokeStyle='rgba(60,20,12,.55)'; c.lineWidth=S*0.22; c.stroke();
     c.fillStyle='rgba(120,45,30,.55)'; c.beginPath(); c.moveTo(X(a+sz*0.25),Y(q.y-5)); c.lineTo(X(a+sz*0.36),Y(q.y-0.5)); c.lineTo(X(a+sz*0.5),Y(q.y-0.8)); c.lineTo(X(a+sz*0.68),Y(q.y-5)); c.fill(); },
@@ -3155,6 +3193,10 @@ const GONCY = {
 };
 // wygląd wnętrz: kol = skała, wn = wnętrze, brzeg = krawędź stropu, blask = kolor światła, swiatlo = lampy
 const STYLE_JASKIN = {
+  stacja:{ kol:'#46607a', wn:'#101a26', plama:'#1b2a3a', brzeg:'#b9f4ff', zab:'#7f98b0', blask:'120,235,255', pion:2.4, tlo(c,x,y,i,r){ c.fillStyle='rgba(120,190,220,.16)'; prostokat(c,x-S,y-S*3,S*2,S*1.5,S*0.7); c.fill(); c.fillStyle='rgba(255,255,255,.55)'; for (let j=0;j<4;j++) c.fillRect(x-S*0.7+((j*37+i*13)%14)/10*S,y-S*2.8+((j*23+i*7)%11)/10*S,2,2); c.fillStyle=i%2?'rgba(255,90,110,.6)':'rgba(120,255,180,.6)'; c.fillRect(x-S*0.6,y-S*1.2,S*0.14,S*0.14); c.fillRect(x-S*0.3,y-S*1.2,S*0.14,S*0.14); },
+    swiatlo(c,x,y,gora,i,t){ const m=i%5===2&&Math.sin(t*11+i)>0.2?0.25:1; c.globalAlpha=m; c.fillStyle=i%4?'#c9fbff':'#ff6a7a'; prostokat(c,x-S*0.55,gora?y+S*0.08:y-S*0.24,S*1.1,S*0.16,S*0.08); c.fill(); c.globalAlpha=1; } },
+  wir:{ kol:'#4a2a86', wn:'#120726', plama:'#24104a', brzeg:'#e0b0ff', zab:'#8a5ad0', blask:'200,120,255', tlo(c,x,y,i,r){ const t=performance.now()/1000; c.strokeStyle='rgba(200,130,255,.22)'; c.lineWidth=S*0.1; for (let j=0;j<4;j++){ c.beginPath(); c.ellipse(x,y-S*2.2,S*(0.5+j*0.55),S*(0.3+j*0.35),t*0.4*(i%2?1:-1)+j*0.5,0,5); c.stroke(); } },
+    swiatlo(c,x,y,gora,i,t){ krysztal(x,y,S*0.8,gora?1:-1,i%2?'#d59bff':'#8fd8ff'); } },
   piec:{ kol:'#7a3524', wn:'#2a0c06', plama:'#4a160a', brzeg:'#ff9a4a', zab:'#a04a2a', blask:'255,120,30', cegly:true, tlo(c,x,y,i,r){ c.fillStyle='rgba(255,110,30,.16)'; c.beginPath(); c.arc(x,y-S*1.6,S*1.3,Math.PI,0); c.lineTo(x+S*1.3,y); c.lineTo(x-S*1.3,y); c.fill(); c.fillStyle='rgba(255,190,80,.2)'; c.beginPath(); c.arc(x,y-S*1.2,S*0.7,Math.PI,0); c.lineTo(x+S*0.7,y); c.lineTo(x-S*0.7,y); c.fill(); },
     swiatlo(c,x,y,gora,i,t){ if (gora){ c.fillStyle='#ffb04a'; const f=(t*0.6+i*0.37)%1; c.beginPath(); c.ellipse(x,y+S*0.12,S*0.22,S*0.16,0,0,7); c.fill(); c.beginPath(); c.arc(x,y+S*(0.2+f*2),S*0.09*(1-f*0.5),0,7); c.fill(); } else { const h=S*(0.8+0.2*Math.sin(t*9+i)); for (const [k,q] of [['#ff4a1a',1],['#ffa23a',0.65],['#ffe58a',0.35]]){ c.fillStyle=k; c.beginPath(); c.moveTo(x-S*0.38*q,y); c.quadraticCurveTo(x-S*0.3*q,y-h*q*0.6,x+Math.sin(t*8+i)*S*0.1,y-h*q); c.quadraticCurveTo(x+S*0.4*q,y-h*q*0.5,x+S*0.38*q,y); c.fill(); } } } },
   rura:{ kol:'#55606e', wn:'#171c23', plama:'#222a34', brzeg:'#b7c3d4', zab:'#8a96a8', blask:'120,220,255', pion:2.2, tlo(c,x,y,i,r){ c.strokeStyle='rgba(150,170,195,.22)'; c.lineWidth=S*0.3; c.beginPath(); c.moveTo(x,y-S*7); c.lineTo(x,y+S*2); c.stroke(); },
