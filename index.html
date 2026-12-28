@@ -265,6 +265,7 @@ const AUTA = [
     ton:1.35,
     nazwyUlepszen:{ silnik:'Śmigło', opony:'Dysze sterujące' } },
   { id:'varg', nazwa:'Stark Varg', opis:'80 KM i 938 Nm. Najmocniejszy start w grze', cena:500000,
+    wycofany:true,                           // nie ma go w sklepie; widzą go tylko gracze, którzy kupili go wcześniej (usuń ten wiersz, żeby wrócił)
     dane:['80 KM','938 Nm','118 kg','7,2 kWh'],                 // prawdziwe liczby pokazywane w garażu
     masa:0.67, sila:17, vmax:32.6, przyczepnosc:1.75, sztywnosc:70, tlumienie:14,    // masa z kierowcą (118+75 kg), vmax 32.6 m/s = 117 km/h, po ulepszeniu 170 km/h
     rozstaw:2.75, promien:0.7, paliwo:240, spalanie:13, obrot:6.8, podnoszenie:0.9, bezwladnosc:1.75,   // bateria 3 razy większa niż w Surronie
@@ -3624,6 +3625,7 @@ function garaz(){
   const L=$('listaAut'), przew=L.scrollLeft; L.innerHTML='';
   for (const a of AUTA){
     const ma=zapis.auta.includes(a.id), wybrane=zapis.wybraneAuto===a.id;
+    if (a.wycofany && !ma) continue;
     const d=element('div','karta'+(wybrane?' wybrana':''),`<b>${a.nazwa}</b><canvas width="336" height="168"></canvas><div class="mala">${a.opis}${a.dane?`<br><b>${a.dane.join(' · ')}</b>`:''}</div>`);
     d.dataset.id=a.id;
     d.appendChild(ma ? przycisk(wybrane?'✔ Wybrane':'Wybierz', wybrane?'glowny':'',()=>{ zapis.wybraneAuto=a.id; zapisz(); odswiez(); })
