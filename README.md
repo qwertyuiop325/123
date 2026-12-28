@@ -37,3 +37,5 @@ Stark Varg: wpis `varg` w `AUTA`. Pole `wycofany` ukrywa go w sklepie (zostaje t
 Mapa Zatoka Krakena: tempo trudności, strefy, nagrody i paliwo są w `ZATOKA`, a dziewięć przeszkód w `ODCINKI_ZATOKI` (zapis wartości jak w Lunaparku).
 
 Rekin: wpis `rekin` w `AUTA`. Pole `plywa` ustawia pływanie: `zanurzenie` (jak głęboko siedzi w dołach z wodą), `opor`, `sruba` (ciąg na głębokiej wodzie) i `predkosc` (najszybciej na śrubie).
+
+Mapa Wielka Góra: wszystko jest w `GORA` (`ziarno` = kształt trasy, `krainy` = ziemia i śnieg, `koniec` = od którego metra robi się skrajnie trudno, `ostatniKanister`) i `ODCINKI_GORY` (góry, skalne stopnie, garby, skoki, skały, jaskinie, mosty; czwarta wartość działa po 15 km). Trasa jest przy każdym przejeździe taka sama.
