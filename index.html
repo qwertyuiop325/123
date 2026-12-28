@@ -328,7 +328,7 @@ const MAKS_POZIOM = 10;
 const DROZYZNA = cenaAuta => 0.25+cenaAuta/60000;
 const WZROST_CENY = 1.42;          // każdy kolejny poziom ulepszenia droższy o 42%
 const MAKS_PREDKOSC = 100;           // najwyższa możliwa prędkość każdego auta w m/s (100 m/s = 360 km/h); wyżej fizyka mogłaby gubić zderzenia
-const KOD_MONET = 'MironMiron2137';   // kod z menu, który odblokowuje monety bez limitu (wielkość liter bez znaczenia)
+const KOD_MONET = 'MironMiron2137';   // kod z menu, który odblokowuje monety i gemy bez limitu (wielkość liter bez znaczenia)
 const WARTOSC_MONETY = 5;
 // Auto bez paliwa toczy się dalej, a przejazd kończy się dopiero, gdy stanie.
 const BEZ_PALIWA = {
@@ -978,7 +978,7 @@ function ulep(auto, co){ return (zapis.ulepszenia[auto] && zapis.ulepszenia[auto
 function cenaUlepszenia(u, lvl, auto){ return Math.round(u.cena * DROZYZNA(AUTA.find(a=>a.id===auto).cena) * Math.pow(WZROST_CENY, lvl) / 10) * 10; }
 
 // ---------- monety ----------
-// monety bez limitu działają dopiero po wpisaniu kodu; zakupy nic wtedy nie kosztują, a stan konta się nie zmienia
+// monety i gemy bez limitu działają dopiero po wpisaniu kodu; zakupy nic wtedy nie kosztują, a stan konta się nie zmienia
 const bezLimitu = () => !!(zapis.kodMonet && zapis.nielimitowane);
 function wpiszKod(tekst){
   if (tekst.trim().toLowerCase()!==KOD_MONET.toLowerCase()) return false;
@@ -987,6 +987,8 @@ function wpiszKod(tekst){
 const stac = cena => bezLimitu() || zapis.monety>=cena;
 function plac(cena){ if (!bezLimitu()) zapis.monety-=cena; }
 const stanKonta = () => bezLimitu() ? '∞' : zapis.monety;
+const stacGemy = cena => bezLimitu() || zapis.gemy>=cena;
+const stanGemow = () => bezLimitu() ? '∞' : zapis.gemy;
 
 // ---------- części ----------
 const czescDef = id => CZESCI.find(c=>c.id===id);
@@ -1039,7 +1041,7 @@ function losujSkrzynke(sk, los=Math.random){
 function otworzSkrzynke(idSkrzynki){
   const sk=SKRZYNKI.find(x=>x.id===idSkrzynki);
   if (zapis.darmowe[sk.id]>0) zapis.darmowe[sk.id]--;
-  else { if (zapis.gemy<sk.cena) return null; zapis.gemy-=sk.cena; }
+  else { if (!stacGemy(sk.cena)) return null; if (!bezLimitu()) zapis.gemy-=sk.cena; }
   const karty=losujSkrzynke(sk);
   for (const k of karty){
     const st=zapis.czesci[k.id];
@@ -2911,7 +2913,7 @@ function pokazWynik(){
     w('Zebrane monety', G.monety) + w('Premie: dystans', G.premie.dystans) +
     w('Premie: salta', G.premie.salta) + w('Premie: długie loty', G.premie.lot) +
     (G.poziom.odcinki ? w('Premie: punkty kontrolne', G.premie.punkty) : '') + G.skrzynie.map(n=>w('🎁 Darmowa skrzynka',n)).join('') +
-    w('Razem','🪙 '+G.suma) + w('Zebrane gemy','💎 '+G.gemy) + w('Masz teraz','🪙 '+stanKonta()+' &nbsp;💎 '+zapis.gemy);
+    w('Razem','🪙 '+G.suma) + w('Zebrane gemy','💎 '+G.gemy) + w('Masz teraz','🪙 '+stanKonta()+' &nbsp;💎 '+stanGemow());
   pokaz('wynik');
 }
 
@@ -4574,11 +4576,11 @@ function pokaz(nazwa){
 }
 function odswiez(){
   document.querySelectorAll('.stanMonet').forEach(e=>e.textContent=stanKonta());
-  document.querySelectorAll('.stanGemow').forEach(e=>e.textContent=zapis.gemy);
+  document.querySelectorAll('.stanGemow').forEach(e=>e.textContent=stanGemow());
   const t = zapis.wyciszone?'🔇 Dźwięk: wył.':'🔊 Dźwięk: wł.';
   $('btnDzwiek').textContent=t; $('btnDzwiek2').textContent=t;
   $('btnMonety').style.display = zapis.kodMonet?'':'none'; $('formKod').style.display = zapis.kodMonet?'none':'';
-  $('btnMonety').textContent = bezLimitu()?'∞ Monety bez limitu: wł.':'∞ Monety bez limitu: wył.';
+  $('btnMonety').textContent = bezLimitu()?'∞ Monety i gemy: wł.':'∞ Monety i gemy: wył.';
   if (stan==='poziomy') listaPoziomow();
   if (stan==='rekordy') tabelaRekordow();
   if (stan==='menu') pokazNick(false);
@@ -4791,7 +4793,7 @@ function listaSkrzynek(){
     d.dataset.id=sk.id;
     const gratis=zapis.darmowe[sk.id]||0;
     d.appendChild(gratis ? przycisk('Otwórz za darmo ('+gratis+')','glowny',()=>pokazOtwieranie(sk))
-      : przycisk('Otwórz 💎 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), zapis.gemy<sk.cena));
+      : przycisk('Otwórz 💎 '+sk.cena,'zloty',()=>pokazOtwieranie(sk), !stacGemy(sk.cena)));
     L.appendChild(d);
     rysujSkrzynie(d.querySelector('canvas').getContext('2d'), sk.kolor, false);
   }

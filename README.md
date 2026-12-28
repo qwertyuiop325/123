@@ -24,7 +24,7 @@ Paliwo na łatwych mapach (Wzgórza, Pustynia, Zima, Wulkan) od 8 km: miejsca ka
 
 Surron Light Bee: wpis `surron` w `AUTA`. Pola dodatkowe: `moment` (ciąg od zera i narastanie mocy), `podnoszenie` i `balans` (jazda na tylnym kole), `odzysk` (hamowanie silnikiem i energia wracająca do baterii), `buksowanie`, `podryw` (wjeżdżanie przodem na progi), `wiatr`, `trudneMapy` (mniejsze zużycie na trudnych mapach), `elektryczny` (bateria zamiast paliwa i dźwięk elektryczny).
 
-Monety bez limitu: odblokowuje je kod wpisany w menu (stała `KOD_MONET`).
+Monety i gemy bez limitu: odblokowuje je kod wpisany w menu (stała `KOD_MONET`).
 
 Instalacja na telefonie: `manifest.webmanifest` (nazwa, ikony, pełny ekran), `sw.js` (gra bez internetu) i pliki `ikona-*.png`. Sam `index.html` nadal działa bez nich.
 
