@@ -47,6 +47,8 @@ Siedem ciężkich map (`PUSZCZA`, `PRZELECZ`, `KANION`, `HUTA`, `ORBITA`, `LUNAP
 - `proba` w `punkty` = ściana, na której odpadają słabsze auta: `[przyczepność, wiatr, kąt, wysokość]`,
 - `kanistry`, `spalanie`, `ostatniKanister` = paliwo, `koniec` = lód i wiatr po 10 km.
 
+Mapa Dolina Dinozaurów: ustawienia są w `DINO`, a przeszkody w `ODCINKI_DINO` (te same pola co w siedmiu ciężkich mapach). Własne miejsca w `punkty`: `trex` (pościg), `stegozaur` (jazda po grzbiecie), `porwanie` (lot z pterodaktylem), `szkielet` (jaskinia), `krater` (flip). `szyja` w `ODCINKI_DINO`: `luka` = przerwa za głową, `wznos` = jak wysoko głowa się podnosi. Nowa mapa musi być też na liście w `firestore.rules`, inaczej jej wyniki nie trafią do wspólnej tabeli.
+
 Rekordy: `rekordyAut` w zapisie gry, osobno dla każdej mapy i auta. Stare wspólne `rekordy` są usuwane przy pierwszym uruchomieniu.
 
 Reset monet: przy pierwszym uruchomieniu nowej wersji każdy zapis dostaje `MONETY_PO_RESECIE` monet, a monety bez limitu się wyłączają. Żeby zrobić to jeszcze raz, zwiększ `NR_RESETU` o 1.

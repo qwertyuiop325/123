@@ -395,6 +395,9 @@ const POZIOMY = [
   { id:'gora', nazwa:'Wielka Góra', cena:100000, g:9.8, tarcie:0.95, nachylenie:1,
     fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, etykieta:'WIECZNA GÓRA', widok:0.8,
     niebo:['#5fa8dc','#dff1fb'], tlo:['#8fa9c4','#6d879f'], grunt:'#7a5a41', wierzch:'#6f9a48', styl:'gora' },
+  { id:'dino', nazwa:'Dolina Dinozaurów', cena:110000, g:9.8, tarcie:0.85, nachylenie:1,
+    fale:[[30,3]], kratery:0, odcinki:true, ekstremalny:true, etykieta:'PREHISTORIA', widok:0.8,
+    niebo:['#3d8fa8','#ffe2ac'], tlo:['#5f8f7a','#38684f'], grunt:'#5a4a2c', wierzch:'#5fae4a', styl:'dino' },
 ];
 
 // ---------------- MROCZNA PUSZCZA: TRUDNOŚĆ ----------------
@@ -783,10 +786,57 @@ const ODCINKI_GORY = {                         // nazwy na znakach; wielkość g
   lawina:{nazwa:'Spadające skały',znak:true}, jaskinia:{nazwa:'Jaskinia',znak:true}, flip:{nazwa:'Flip!',znak:true},
   brama:{nazwa:'Kamienna brama',znak:true}, wietrzna:{nazwa:'Wietrzna ściana',znak:true}, mamut:{nazwa:'Zamarznięty mamut',znak:true}, zeby:{nazwa:'Zęby smoka',znak:true}, otchlan:{nazwa:'Wielki zjazd',znak:true}, wierzcholek:{nazwa:'Ostatni szczyt',znak:true},
 };
+// ---------------- DOLINA DINOZAURÓW ----------------
+const DINO = {                                 // opis pól trasy jest przy PUSZCZA
+  trudnosc: [[0,0.3],[1000,0.75],[3000,1.2],[6000,1.6],[10000,2],[13000,2.5]],
+  strefy: [
+    { od:0,     nazwa:'',                       moneta:85 },
+    { od:1000,  nazwa:'Strefa trudna!',         moneta:120 },
+    { od:3000,  nazwa:'Strefa bardzo trudna!',  moneta:170 },
+    { od:6000,  nazwa:'Strefa ekstremalna!',    moneta:240 },
+    { od:10000, nazwa:'OSTATNI DZIEŃ DINOZAURÓW!', moneta:340 },
+  ],
+  ziarno: 6500, sliskie:'Śliskie błoto!', sliskieKol:'#8a7a3a',
+  stoki: [[0,13,21,31,41],[2000,24,37,42,50],[6000,37,62,46,57],[10000,43,74,49,61]],
+  rozped: 50, maksKat: 61,
+  okolica: [[0,0],[1400,30],[2900,-50],[4600,40],[6100,-30],[8200,190],[10000,260],[16000,60]],
+  formy: { gSzczyt:2, gDolina:4, gZbocze:2, gSiodlo:3, gZjazd:3, gPolki:2, gPodwojny:3, gSciana:3, gUskok:2, gNawis:1 },
+  naZboczu: ['raptory','gejzery'],
+  czesci: [
+    { od:0,     id:'dzungla',  nazwa:'Zielona dżungla', grunt:null, wierzch:null, niebo:null, ozdoba:'paprocie', slisko:1, lista:{stado:2,jaja:2,przepasc:1,raptory:1}, punkty:[[750,'stegozaur',1]] },
+    { od:1400,  id:'gniazda',  nazwa:'Gniazda gigantów', grunt:'#7a5a34', wierzch:'#d8c07a', niebo:'rgba(255,210,120,.2)', ozdoba:'gniazda', slisko:1, lista:{jaja:3,szyja:2,stopy:2,stado:1}, punkty:[[1450,'trex',1],[2350,'proba',[0.66,0,42,22]]] },
+    { od:2900,  id:'bagna',    nazwa:'Smolne bagna', grunt:'#2e2a30', wierzch:'#6f7a3a', niebo:'rgba(50,60,30,.42)', ozdoba:'smolne', slisko:0.97, lista:{smola:3,liany:2,raptory:2,szyja:1}, punkty:[[2950,'porwanie',1],[3800,'proba',[0.58,0,48,30]],[4050,'stegozaur',2]] },
+    { od:4600,  id:'kosci',    nazwa:'Cmentarzysko olbrzymów', grunt:'#8a7458', wierzch:'#efe2c0', niebo:'rgba(230,200,150,.28)', ozdoba:'kosciska', slisko:1, lista:{przepasc:2,stopy:2,liany:2,smola:1}, punkty:[[4650,'szkielet',1],[5400,'trex',2],[5950,'proba',[0.5,0.8,50,36]]] },
+    { od:6100,  id:'wawoz',    nazwa:'Wąwóz raptorów', grunt:'#5a3a2c', wierzch:'#a8b04a', niebo:'rgba(40,70,40,.4)', ozdoba:'oczy', slisko:1, lista:{raptory:3,stado:2,szyja:2,liany:1}, punkty:[[6200,'klif',2],[6900,'szkielet',2],[7750,'proba',[0.7,2,51,40]]] },
+    { od:8200,  id:'wulkan',   nazwa:'Zbocza wulkanu', grunt:'#3a2a2c', wierzch:'#c8502a', niebo:'rgba(150,40,20,.36)', ozdoba:'dymiace', slisko:0.95, lista:{gejzery:3,przepasc:2,meteory:2,stopy:1}, punkty:[[8250,'krater',1],[8900,'porwanie',2],[9750,'proba',[1,3.4,51,42]]] },
+    { od:10000, id:'zaglada',  nazwa:'Ostatni dzień dinozaurów', grunt:'#2a1a20', wierzch:'#ff8a3a', niebo:'rgba(120,16,10,.46)', ozdoba:'plonace', slisko:0.92, lista:{meteory:3,stado:2,raptory:2,szyja:2,gejzery:2,stopy:2,przepasc:1}, punkty:[[10100,'trex',3],[11300,'szkielet',3],[12400,'stegozaur',3]] },
+  ],
+  koniec: { od:10000, lodOd:15000, lod:0.45, wiatr:[0.3,5.5] },
+  przerwa:[12,11,6], kombinacje:[0,0.15,0.5], kombinacjeOd:1000, ostrzezenie:[16,22,30],
+  kanistry:[0,232,345], minKanister:80, lukaKanistra:45, pierwszyKanister:130, ostatniKanister:14000, kanisterWyzej:9, spalanie:1.4,
+  podwojnaOd:1000, podwojnaSzansa:0.4, lod:0.6,
+  punktCo:250, premiaPunktu:k=>1200*k, nagrody:{ 500:'legendarna', 1000:'legendarna', 2000:'legendarna' },
+  zakazane:[['stado','przepasc'],['stado','szyja'],['raptory','przepasc'],['smola','przepasc'],['smola','szyja'],['jaja','szyja']],
+};
+const ODCINKI_DINO = {
+  stado:    { nazwa:'Pędzące triceratopsy', dlugosc:[36,50,64], wysokosc:[0.7,1.3,1.8,2], predkosc:[3.5,6,8], odstep:[26,20,16], znak:true },
+  raptory:  { nazwa:'Nory raptorów',     ile:[1,3,5,7], odstep:[10,9,8], okres:[4.8,4.4,4], czynne:[1.1,1.6,2], sila:[3,6,9], znak:true },
+  stopy:    { nazwa:'Stopy brontozaura', ile:[1,3,5], odstep:[14,13,12], okres:[5,4.4,3.9], znak:true },
+  smola:    { nazwa:'Smoła wciąga!',     dlugosc:[10,20,32], tempo:[0.5,0.8,1.05], opor:[0.25,0.45,0.7], glebokosc:[2.4,2.4,2.2], znak:true },
+  jaja:     { nazwa:'Toczące się jaja',  ile:[1,3,6], promien:[0.45,0.65,1.05], stromizna:[0.22,0.33,0.42], masa:[0.3,0.35,0.6], predkosc:[8,9,13], odstep:[7,7,4.5], znak:true },
+  szyja:    { nazwa:'Szyja brontozaura', szerokosc:[12,17,22,25], luka:[1,2,3.5,4.5], wznos:[1.2,2,2.8], okres:[6.5,5.6,4.8], znak:true },      // luka: przerwa za głową, wznos: jak wysoko podnosi głowę
+  liany:    { nazwa:'Kłoda na lianach',  ile:[1,1,3], odstep:[19,19,19], okres:[9,8.2,7.6], promien:[0.6,0.85,1.15], znak:true },
+  gejzery:  { nazwa:'Gejzery',           ile:[1,3,6], odstep:[10,9,7.5], okres:[4.4,3.8,3.2], sila:[15,20,26], znak:true },
+  meteory:  { nazwa:'Deszcz meteorów',   ile:[2,4,9], odstep:[7,5.5,4], promien:[0.35,0.48,0.65], drzenie:[1.7,1.2,1], znak:true },
+  przepasc: { nazwa:'Skok nad otchłanią', szerokosc:[3,5.5,8], spadek:[1,1,1], rozbieg:[12,16,22], znak:true },
+  // miejsca szczególne (wersja 1-3 z listy punkty)
+  trex:{nazwa:'T-REX! Uciekaj!',miejsce:true}, stegozaur:{nazwa:'Po grzbiecie stegozaura',miejsce:true}, porwanie:{nazwa:'Pterodaktyl! Podjedź pod niego',miejsce:true}, szkielet:{nazwa:'Szkielet olbrzyma',miejsce:true},
+  klif:{nazwa:'Skok nad lawą!',miejsce:true}, krater:{nazwa:'Flip z krateru!',miejsce:true}, proba:{nazwa:'Błotna ściana!',miejsce:true},
+};
 // które ustawienia obowiązują na której mapie
 const TRASY = { puszcza:{ P:PUSZCZA, O:ODCINKI }, przelecz:{ P:PRZELECZ, O:ODCINKI_LODU },
   kanion:{ P:KANION, O:ODCINKI_KANIONU }, huta:{ P:HUTA, O:ODCINKI_HUTY }, orbita:{ P:ORBITA, O:ODCINKI_ORBITY },
-  lunapark:{ P:LUNAPARK, O:ODCINKI_LUNAPARKU }, zatoka:{ P:ZATOKA, O:ODCINKI_ZATOKI }, gora:{ P:GORA, O:ODCINKI_GORY } };
+  lunapark:{ P:LUNAPARK, O:ODCINKI_LUNAPARKU }, zatoka:{ P:ZATOKA, O:ODCINKI_ZATOKI }, gora:{ P:GORA, O:ODCINKI_GORY }, dino:{ P:DINO, O:ODCINKI_DINO } };
 function trudnoscTrasy(P, x){
   const t=P.trudnosc; if (x<=t[0][0]) return t[0][1];
   for (let i=1;i<t.length;i++) if (x<t[i][0]) return t[i-1][1]+(t[i][1]-t[i-1][1])*(x-t[i-1][0])/(t[i][0]-t[i-1][0]);
@@ -919,6 +969,7 @@ async function wyslijRekordy(){                   // dosyła wszystko, czego w t
       if (w && w.metry===r.metry && w.nick===nick) continue;
       const t=await zaloguj();
       const o=await pobierz(adresBazy(id)+'/'+konto.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:{nick:{stringValue:nick},auto:{stringValue:r.auto},metry:{integerValue:String(r.metry)}}})});
+      if (o.kod===403) continue;                  // zasady bazy nie znają jeszcze tej mapy: reszta wyników idzie normalnie
       if (!o.ok) break;                           // spróbuje znowu po następnej jeździe albo uruchomieniu
       konto.wyslane[id]={...r,nick}; zapiszKonto(); delete tabeleGlobalne[id];
       if (stan==='rekordy' && mapaRekordow===id) tabelaRekordow();
@@ -1583,7 +1634,7 @@ class TerenOdcinkow extends Teren{
 
 // ---------- wspólne dla wszystkich trudnych map ----------
 // Trasa jest zawsze taka sama (stałe ziarno z ustawień mapy). Gorzyste(Baza) dokłada do klasy strome góry, części trasy, jaskinie i flipy.
-const LISTY_PRZESZKOD=['lody','piachy','gejz','tasmy','tlocz','ognie','wahadla','windy','falujace','pola','dziury','wyrz','bagna','tocz','deski','dmuchane','klapy','miny','zwierciadla','dziala','dzwonki','ramiona','kapieliska','statki','plywajace','zwody','garby','suwnice','goniace','tory'];
+const LISTY_PRZESZKOD=['lody','piachy','gejz','tasmy','tlocz','ognie','wahadla','windy','falujace','pola','dziury','wyrz','bagna','tocz','deski','dmuchane','klapy','miny','zwierciadla','dziala','dzwonki','ramiona','kapieliska','statki','plywajace','zwody','garby','suwnice','goniace','tory','szyje'];
 const ZEGAR_OD=60;                             // tyle metrów przed maszyną startuje jej zegar, zawsze od tego samego położenia
 const Gorzyste = Baza => class extends Baza{
   constructor(poziom, seed, p){
@@ -1655,7 +1706,7 @@ const Gorzyste = Baza => class extends Baza{
     for (const q of this.falujace) if (blisko(q)) q.t0=t;
     for (const q of this.pola) if (blisko(q)) q.t0=t;
     for (const q of this.miny||[]) if (blisko(q)) q.faza-=t/q.okres;
-    for (const q of Array.isArray(this.garby)?this.garby:[]) if (blisko(q)) q.faza-=q.typ==='fala'?t*q.v:t;
+    for (const q of Array.isArray(this.garby)?this.garby:[]) if (blisko(q)) q.faza-=q.typ==='zolw'?t:t*q.v;
   }
   // --- kształt drogi: łuk do zadanego kąta (stopnie) i prosta do zadanej wysokości ---
   czesc(x){ const C=this.P.czesci; let n=0; while (n<C.length-1 && x>=C[n+1].od) n++; return C[n]; }
@@ -1758,7 +1809,7 @@ const Gorzyste = Baza => class extends Baza{
   krok(A, m, g){
     this.zegary(A); super.krok(A,m,g); if (!G || G.koniec) return; this.ruchGoncow(A);
     for (const q of this.suwnice) if (q.czas>=0 ? q.czas<q.ile : A.x>q.x0+3 && A.x<q.x1){      // suwnica trzyma auto i prowadzi je po stałym torze
-      if (q.czas<0){ q.czas=0; q.xs=A.x; q.ys=A.y; q.as=A.a; q.yk=this.wys(q.xk)+G.p.promien+0.75; Dzwiek.trzask(); napis('Magnes trzyma!','#ffd23f'); }
+      if (q.czas<0){ q.czas=0; q.xs=A.x; q.ys=A.y; q.as=A.a; q.yk=this.wys(q.xk)+G.p.promien+0.75; Dzwiek.trzask(); napis(q.ptak?'Lecisz z pterodaktylem!':'Magnes trzyma!','#ffd23f'); }
       q.czas=Math.min(q.ile,q.czas+DT); const g=u=>u*u*(3-2*u), u=q.czas/q.ile, f=g(Math.max(0,Math.min(1,(u-0.14)/0.72))), px=A.x, py=A.y; A.x=q.xs+(q.xk-q.xs)*f; A.y=q.ys+(q.yk-q.ys)*f+q.h*Math.min(g(Math.min(1,u/0.3)),g(Math.min(1,(1-u)/0.3)));
       A.vx=(A.x-px)/DT; A.vy=(A.y-py)/DT; A.a=q.as*(1-Math.min(1,u*4)); A.w=0; if (q.czas>=q.ile){ A.vx=5; A.vy=0; }
       q.ax=A.x; q.ay=A.y; this.wisi=0; return;
@@ -1774,7 +1825,7 @@ const Gorzyste = Baza => class extends Baza{
       if (lot && !G.dotykal){                    // prąd powietrza z jaskini nie pozwala wyhamować obrotu, zanim auto zrobi pełny flip
         f.stan=1; f.obr+=A.w*DT; f.styk=0; if (f.obr<f.cel){ if (A.w<f.F.prad) A.w=Math.min(f.F.prad,A.w+60*DT); else if (!wejscie.gaz) A.w+=(f.F.prad-A.w)*Math.min(1,3*DT); }      // bez gazu obrót słabnie i auto spada na dach
       } else if (f.stan===1 && (f.styk+=DT)>0.25 && A.kola[0].naZiemi && A.kola[1].naZiemi){
-        f.stan=2; if (f.obr>f.cel-0.5){ G.premie.salta+=f.F.premia; napis((f.F.obroty>1?'PODWÓJNY FLIP':'FLIP')+' '+({rura:'Z RURY',klaun:'Z PASZCZY KLAUNA'}[f.styl]||'Z JASKINI')+'! +'+f.F.premia,'#ffcf4a'); Dzwiek.strefa(); }
+        f.stan=2; if (f.obr>f.cel-0.5){ G.premie.salta+=f.F.premia; napis((f.F.obroty>1?'PODWÓJNY FLIP':'FLIP')+' '+({rura:'Z RURY',klaun:'Z PASZCZY KLAUNA',krater:'Z KRATERU'}[f.styl]||'Z JASKINI')+'! +'+f.F.premia,'#ffcf4a'); Dzwiek.strefa(); }
       }
     }
     if (A.x>this.czyszczenie){                   // długi przejazd: zapominamy to, co zostało daleko w tyle
@@ -2123,6 +2174,7 @@ class TerenZatoki extends Wesole(Gorzyste(TerenMaszyn)){
     this.plywa=p.plywa; this.ramiona=[]; this.kapieliska=[]; this.statki=[]; this.plywajace=[]; this.zwody=[]; this.garby=[]; this.podWoda=0;
   }
   get rodzajDolu(){ return 'woda'; }
+  get okrzyk(){ return 'Kraken!'; }
   faleGory(s,k,m){                              // zastygłe fale: długi grzbiet i stromy spadek pod grzywą, każda większa
     this.zbocze(8,0); const n=2+m, H=14+m*5+k*8; for (let i=0;i<n;i++){ const h=H*(0.7+0.35*i/n), x=this.x; this.stok(h,Math.min(s.kat*(0.84+0.05*i),this.P.rozped),20,7); this.monetyNa(2); this.stok(-h*0.94,Math.min(s.kat+6,58),7,20); this.ozdoby.push({typ:'grzywa',x,x1:this.x}); }
     this.zjazdH=H*0.8; this.poZjezdzie=this.x; this.zbocze(12,0);
@@ -2229,7 +2281,7 @@ class TerenZatoki extends Wesole(Gorzyste(TerenMaszyn)){
       const s=this.mackaStan(q,t), nad=Math.abs(A.x-q.x)<pol+p.promien+q.r+0.1; q.h=s.h; q.vx=q.vy=0;
       if (s.faza!==q.bylo){
         q.bylo=s.faza; if (s.faza===2 && Math.abs(q.x-A.x)<22) Dzwiek.plusk();
-        if (s.faza===2 && nad && A.y-q.y<3.6){ q.duch=true; if (zywy){ A.vy+=q.sila; A.w+=(A.x<q.x?1:-1)*q.sila*0.2; napis('Kraken!','#ff7ad9'); } }      // macka wyrzuca auto, zamiast w nim utknąć
+        if (s.faza===2 && nad && A.y-q.y<3.6){ q.duch=true; if (zywy){ A.vy+=q.sila; A.w+=(A.x<q.x?1:-1)*q.sila*0.2; napis(this.okrzyk,'#ff7ad9'); } }      // macka wyrzuca auto, zamiast w nim utknąć
       }
       if (s.faza!==2) q.duch=false;
     }
@@ -2260,7 +2312,7 @@ class TerenZatoki extends Wesole(Gorzyste(TerenMaszyn)){
     }
     for (const q of this.garby) if (blisko(q)){
       const sr=this.garbX(q,t), n=q.i1-q.i0;
-      for (let j=1;j<n;j++){ const x=(q.i0+j)*KROK; let h=0; for (const c of sr){ const u=Math.abs(x-c)/q.sz; if (u<0.5) h+=q.a*(1+Math.cos(u*Math.PI*2))/2; } this.h[q.i0+j]=q.y+h*(q.typ==='fala'?Math.min(1,j/8,(n-j)/8):1); }
+      for (let j=1;j<n;j++){ const x=(q.i0+j)*KROK; let h=0; for (const c of sr){ const u=Math.abs(x-c)/q.sz; if (u<0.5) h+=q.a*(1+Math.cos(u*Math.PI*2))/2; } this.h[q.i0+j]=q.y+h*(q.typ==='zolw'?1:Math.min(1,j/8,(n-j)/8)); }
     }
     if (this.plywa && zywy && A.kola.some(k=>k.naZiemi) && Math.abs(A.vx)>1 && Math.random()<0.25){ const b=this.bagnoW(A.x); if (b) G.czastki.push({x:A.x-pol,y:A.y-0.7,vx:-A.vx*0.2,vy:2+Math.random()*2,z:0.5,kol:'#d8f4ff'}); }
   }
@@ -2316,8 +2368,59 @@ class TerenGory extends Gorzyste(TerenOdcinkow){
   jaskinia(s,k,dl){ this.jama(s,k,dl); }
   flip(s,k,w){ this.flipJ(s,k,w); }
 }
-const KLASY_TRAS = { puszcza:TerenPuszczy, przelecz:TerenPrzeleczy, kanion:TerenKanionu, huta:TerenHuty, orbita:TerenOrbity, lunapark:TerenLunaparku, zatoka:TerenZatoki, gora:TerenGory };
-const TEKST_DOLU = { wawoz:'Kuba Korba spadł w przepaść!', woda:'Kuba Korba wpadł do morza!', zapadnia:'Kuba Korba wpadł w zapadnię!', surowka:'Kuba Korba wpadł do płynnej surówki!', pustka:'Kuba Korba odleciał w kosmos!' };
+// Dolina Dinozaurów: na silniku Zatoki (ruchome garby, wyskakujące stwory), z szyją brontozaura, pościgiem T-rexa i lotem z pterodaktylem
+class TerenDino extends TerenZatoki{
+  constructor(poziom, seed, p){ super(poziom, seed, p); this.plywa=null; this.szyje=[]; }
+  get rodzajDolu(){ return this.x<8200?'smola':'lawa'; }
+  get okrzyk(){ return 'Raptor!'; }
+  // --- przeszkody ---
+  stado(w){ this.zbocze(6,0); this.garb({typ:'stado',dl:Math.round(w('dlugosc')),a:w('wysokosc'),sz:10,v:w('predkosc'),co:w('odstep'),faza:this.r()*20}); this.zbocze(7,0); }
+  raptory(w){ this.macki(w); }
+  stopy(w){ this.prasy(w); }
+  smola(w){ this.piaski(w); }
+  jaja(w){ this.klody(w); }
+  liany(w){ this.wahadlo(w); }
+  szyja(w){                                     // brontozaur w dole: droga prowadzi po jego szyi, a głowa podnosi się i opada
+    this.zbocze(10,0); const luka=Math.round(w('luka')*2)/2, d=this.dol(Math.round(w('szerokosc')),0.6);
+    this.szyje.push({d,x0:d.x0,x1:d.x1-luka,xk:d.x1,y:d.brzeg,wznos:w('wznos'),okres:w('okres'),faza:this.r()*9,h:0}); for (let i=0;i<3;i++) this.moneta(d.x1-luka-3+i*1.6,d.brzeg+2.6); this.zbocze(10,0);
+  }
+  szyjaH(q,t){ return q.wznos*(0.5-0.62*Math.cos((t+q.faza)/q.okres*Math.PI*2)); }      // wysokość głowy nad drogą, na dole trochę pod nią
+  // --- miejsca szczególne ---
+  trex(s,k,m){                                  // tyranozaur goni auto przez kilka pagórków
+    this.gore(s.H*0.8,s.kat); this.zbocze(10,0); this.monetyNa(4); const x0=this.x+4;
+    for (let i=0;i<2+m;i++){ this.stok(-this.los(10,15),this.los(22,29),14,18); const a=0.3+k*0.35; this.wstaw(22,x=>a*(1-Math.cos(x/11*Math.PI*2))-x*0.08); this.nach=-0.08; this.monetyNa(3); this.stok(this.los(4,6),this.los(22,27),12,10); this.zbocze(5,0); }
+    this.poscig('trex','T-REX','Tyranozaur złapał Kubę Korbę!',x0,this.x,8.3+m*1.7,30-m*2); this.zjazdH=10; this.zbocze(22,0.05);
+  }
+  stegozaur(s,k,m){                             // podjazd po ogonie, garbaty grzbiet między płytami i zjazd po głowie
+    this.zbocze(10,0); const x=this.x, y=this.y, H=9+m*3.5; this.stok(H,Math.min(s.kat,this.P.rozped)*0.86,16,12); this.zbocze(3,0);
+    const a=0.28+k*0.3+m*0.05; this.wstaw(8*(2+m),x=>a*(1-Math.cos(x/8*Math.PI*2))); this.monetyNa(6); this.zbocze(3,0); this.stok(-H*0.45,34,9,9); this.stok(H*0.2,30,7,7); this.monetyNa(3); this.stok(-H*0.75,Math.min(s.kat+3,55),7,14);
+    this.ozdoby.push({typ:'stegozaur',x,x1:this.x,y}); this.zjazdH=H*0.6; this.poZjezdzie=this.x; this.zbocze(12,0);
+  }
+  porwanie(s,k,m){                              // pterodaktyl łapie auto i przenosi je nad dołem
+    this.gore(s.H*0.5,s.kat); this.zbocze(22,0); const x0=this.x-9, d=this.dol(26+m*9,-2-m), x1=this.x; this.zbocze(12,0); this.suwnice.push({x0,x1,xk:x1+5,h:7+m*1.5,czas:-1,ile:4.6+m*0.8,ptak:true}); for (let i=0;i<8;i++) this.moneta(d.x0+2+i*(x1-d.x0-4)/8,this.y+6+m*1.4);
+    this.wDol(s.H*0.8,s.minKat);
+  }
+  szkielet(s,k,m){ this.gore(s.H*0.5,s.kat); this.zbocze(12,0); this.jama(s,k,62+m*30,null,{styl:'szkielet',luz:0.2,klocki:['garby','podjazd','zjazd','komora','prog','zwezenie','stalaktyty']}); const q=this.stropy[this.stropy.length-1]; this.ozdoby.push({typ:'szkielet',x:q.x0,x1:q.x1,nora:q}); this.wDol(s.H,s.minKat); }
+  krater(s,k,w){ this.wDol(6,28); this.zbocze(10,0); this.flipJ(s,k,w,{styl:'krater',luz:0.3,klocki:['podjazd','garby','zjazd','zwezenie','prog']}); }
+  // --- zapytania ---
+  zagrozenie(A, p){ const z=super.zagrozenie(A,p); return !z ? z : z.startsWith('Prasa') ? 'Brontozaur nadepnął na auto Kuby Korby!' : z.includes('ruchome piaski') ? 'Kubę Korbę wciągnęła smoła!' : z; }
+  komunikat(A){
+    const q=this.szyje.find(q=>A.x>q.x0-14 && A.x<q.x1);
+    if (q) return this.szyjaH(q,this.czas+0.9)>q.wznos*0.45 ? { t:'Głowa w górze. Gazu!', kol:'#8ef08e' } : { t:'Głowa w dole, poczekaj', kol:'#ffd166' };
+    const s=this.suwnice.find(q=>q.czas<0 && A.x>q.x0-22 && A.x<q.x0+4); if (s) return { t:'Podjedź pod pterodaktyla!', kol:'#8ef08e' };
+    return super.komunikat(A);
+  }
+  // --- ruch ---
+  krok(A, m, g){
+    super.krok(A,m,g);
+    for (const q of this.szyje) if (q.xk>A.x-45 && q.x0<A.x+45){
+      if (!q.zegar && q.x0-ZEGAR_OD<A.x){ q.zegar=true; q.faza-=this.czas; }
+      q.h=this.szyjaH(q,this.czas); const dl=q.x1-q.x0; for (let i=q.d.i0+1;i<q.d.i1;i++){ const u=(i*KROK-q.x0)/dl; this.h[i]=u<=1+1e-6?q.y+q.h*u*u:q.d.dno; }
+    }
+  }
+}
+const KLASY_TRAS = { puszcza:TerenPuszczy, przelecz:TerenPrzeleczy, kanion:TerenKanionu, huta:TerenHuty, orbita:TerenOrbity, lunapark:TerenLunaparku, zatoka:TerenZatoki, gora:TerenGory, dino:TerenDino };
+const TEKST_DOLU = { smola:'Kuba Korba utonął w smole!', lawa:'Kuba Korba wpadł do lawy!', wawoz:'Kuba Korba spadł w przepaść!', woda:'Kuba Korba wpadł do morza!', zapadnia:'Kuba Korba wpadł w zapadnię!', surowka:'Kuba Korba wpadł do płynnej surówki!', pustka:'Kuba Korba odleciał w kosmos!' };
 
 // ====================================================================
 //  DŹWIĘK (Web Audio)
@@ -3074,9 +3177,9 @@ function nocPrzeleczy(ax, ay, kat, t){
 // obiekty tras z odcinków (rysowane przed autem)
 function rysujTrase(X, Y, x0, x1, t){
   const T=G.teren, zima=G.poziom.snieg, wid=(a,b)=>b>x0-2&&a<x1+2;
-  const st=G.poziom.styl, ktora={kanion:1,huta:2,orbita:3,lunapark:4,zatoka:5,gora:6}[st]||0;      // 0: puszcza i przełęcz
+  const st=G.poziom.styl, ktora={kanion:1,huta:2,orbita:3,lunapark:4,zatoka:5,gora:6,dino:7}[st]||0;      // 0: puszcza i przełęcz
   if (T.czesc && ktora!==6) rysujCzesci(X,Y,x0,x1,wid,t);
-  if (zima) rysujLody(X,Y,wid,t); if (ktora===4) rysujLunapark(X,Y,wid,t); else if (ktora===5) rysujZatoke(X,Y,wid,t); else if (ktora===6) rysujCzesci(X,Y,x0,x1,wid,t); else if (ktora) rysujMaszyny(X,Y,wid,t,ktora);
+  if (zima) rysujLody(X,Y,wid,t); if (ktora===4) rysujLunapark(X,Y,wid,t); else if (ktora===5) rysujZatoke(X,Y,wid,t); else if (ktora===6) rysujCzesci(X,Y,x0,x1,wid,t); else if (ktora===7) rysujDino(X,Y,wid,t); else if (ktora) rysujMaszyny(X,Y,wid,t,ktora);
   for (const d of T.doly) if (!d.woda && wid(d.x0,d.x1)){     // kolce
     if (d.rodzaj){ rysujOtchlan(d,X,Y,t); continue; }
     ctx.fillStyle=zima?'#a5e6ff':ktora?'#d98a52':'#c9d3d6'; ctx.strokeStyle=zima?'#2f7fae':'#5d2a2a'; ctx.lineWidth=2;
@@ -3118,18 +3221,18 @@ ctx.fillStyle='rgba(39,68,104,.72)'; ctx.beginPath(); ctx.moveTo(X(b.ax),Y(b.ay+
       for (let x=b.ax+2;x<b.bx;x+=4.5){ ctx.beginPath(); ctx.moveTo(X(x),Y(b.ay+0.2)); ctx.lineTo(X(x+1.3),Y(b.ay+2.6)); ctx.lineTo(X(x+0.9),-20); ctx.stroke(); }
     }
   }
-  for (const k of T.tocz) if (!k.zniszczona && wid(k.x,k.x)) (k.kula?rysujKule:ktora===1?rysujGlaz:ktora===2?rysujRure:rysujKlode)(X(k.x),Y(k.y),k.r*S,-k.obrot);
+  for (const k of T.tocz) if (!k.zniszczona && wid(k.x,k.x)) (k.kula?rysujKule:ktora===7?rysujJajo:ktora===1?rysujGlaz:ktora===2?rysujRure:rysujKlode)(X(k.x),Y(k.y),k.r*S,-k.obrot);
   for (const b of T.bagna) if (b.typ==='siec' && wid(b.x0,b.x1)){           // pajęczyna: spowalnia auto
     ctx.strokeStyle='rgba(240,245,255,.6)'; ctx.lineWidth=1.6; ctx.beginPath();
     for (let x=b.x0;x<b.x1;x+=1.3){ const y=T.wys(x); ctx.moveTo(X(x),Y(y)); ctx.quadraticCurveTo(X(x+0.9),Y(y+1),X(x+0.4),Y(y+2.6)); ctx.moveTo(X(x+1.3),Y(y)); ctx.quadraticCurveTo(X(x+0.2),Y(y+0.8),X(x-0.6),Y(y+2.2)); for (const h of [0.5,1.1,1.7]){ ctx.moveTo(X(x),Y(y+h)); ctx.quadraticCurveTo(X(x+0.65),Y(y+h-0.35),X(x+1.3),Y(y+h+0.1)); } }
     ctx.stroke();
   }
   for (const b of T.bagna) if (b.typ!=='plyn' && b.typ!=='siec' && wid(b.x0,b.x1)){
-    ctx.fillStyle=zima?'rgba(250,253,255,.93)':ktora?'rgba(238,190,112,.92)':'rgba(92,122,48,.8)'; ctx.beginPath(); ctx.moveTo(X(b.x0-1.5),Y(b.y));
+    ctx.fillStyle=zima?'rgba(250,253,255,.93)':ktora===7?'rgba(20,15,24,.94)':ktora?'rgba(238,190,112,.92)':'rgba(92,122,48,.8)'; ctx.beginPath(); ctx.moveTo(X(b.x0-1.5),Y(b.y));
     for (let x=b.x0-1.5;x<=b.x1+1.5;x+=0.5) ctx.lineTo(X(x),Y(b.y+(zima?0.05+b.opor*0.22+Math.abs(Math.sin(x*0.9))*0.3*b.opor:Math.sin(x*2+t*1.5)*0.04)));
     for (let x=b.x1+1.5;x>=b.x0-1.5;x-=0.5) ctx.lineTo(X(x),Y(Math.min(b.y,T.wys(x)))); ctx.fill();
     if (zima){ ctx.strokeStyle='#a9c6e2'; ctx.lineWidth=2; ctx.beginPath(); for (let x=b.x0-1;x<b.x1;x+=3.5){ ctx.moveTo(X(x),Y(b.y+0.1)); ctx.lineTo(X(x+1.6),Y(b.y+0.02)); } ctx.stroke(); continue; }
-    ctx.fillStyle=ktora?'#a86a30':'#a9c95c';
+    ctx.fillStyle=ktora===7?'#6a5a78':ktora?'#a86a30':'#a9c95c';
     for (let x=b.x0+1;x<b.x1;x+=2.3){ const f=(t*0.7+x)%1; ctx.globalAlpha=1-f; ctx.beginPath(); ctx.arc(X(x),Y(b.y+f*0.25),S*0.1*(0.5+f),0,7); ctx.fill(); }
     ctx.globalAlpha=1;
   }
@@ -3181,6 +3284,10 @@ const ZNAKI_MASZYN = {
   zwodzony:kreski([[-0.5,0.35],[-0.1,-0.02]],[[0.5,0.35],[0.1,-0.02]]),
   fala:(c,x,y,r)=>{ c.moveTo(x-r*0.5,y+r*0.4); c.quadraticCurveTo(x-r*0.1,y+r*0.3,x,y-r*0.05); c.quadraticCurveTo(x+r*0.35,y-r*0.1,x+r*0.3,y+r*0.2); },
   zolwie:(c,x,y,r)=>{ c.moveTo(x-r*0.4,y+r*0.35); c.quadraticCurveTo(x,y-r*0.35,x+r*0.35,y+r*0.35); c.closePath(); c.moveTo(x+r*0.55,y+r*0.25); c.arc(x+r*0.47,y+r*0.25,r*0.08,0,7); },
+  raptory:kreski([[-0.35,-0.15],[-0.25,0.4]],[[-0.02,-0.2],[0.05,0.42]],[[0.3,-0.15],[0.34,0.4]]), smola:kreski([[-0.5,0.1],[-0.25,0],[0,0.1],[0.25,0],[0.5,0.1]],[[-0.5,0.4],[-0.25,0.3],[0,0.4],[0.25,0.3],[0.5,0.4]]),
+  stado:(c,x,y,r)=>{ c.moveTo(x-r*0.45,y+r*0.35); c.lineTo(x-r*0.15,y-r*0.05); c.lineTo(x+r*0.4,y); c.lineTo(x+r*0.45,y+r*0.4); c.moveTo(x-r*0.25,y+r*0.05); c.lineTo(x-r*0.5,y-r*0.25); c.moveTo(x-r*0.1,y-r*0.05); c.lineTo(x-r*0.25,y-r*0.35); },
+  stopy:kreski([[-0.25,-0.35],[-0.25,0.2],[-0.4,0.42],[0.4,0.42],[0.25,0.2],[0.25,-0.35]]), jaja:(c,x,y,r)=>{ c.moveTo(x+r*0.28,y+r*0.1); c.ellipse(x,y+r*0.1,r*0.28,r*0.36,0,0,7); }, szyja:(c,x,y,r)=>{ c.moveTo(x-r*0.45,y+r*0.42); c.quadraticCurveTo(x+r*0.1,y+r*0.4,x+r*0.15,y-r*0.25); c.lineTo(x+r*0.42,y-r*0.2); },
+  liany:(c,x,y,r)=>{ c.moveTo(x,y-r*0.5); c.lineTo(x+r*0.12,y); c.moveTo(x+r*0.38,y+r*0.2); c.arc(x+r*0.18,y+r*0.2,r*0.2,0,7); },
   ogien:WYKRZYKNIK, gejzery:WYKRZYKNIK, osuwisko:SPADA, meteory:SPADA,
   prasy:kreski([[-0.3,-0.15],[0.3,-0.15],[0.3,0.05],[-0.3,0.05],[-0.3,-0.15]],[[-0.45,0.42],[0.45,0.42]],[[0,0.1],[0,0.3]]),
   winda:kreski([[-0.2,0.4],[-0.2,-0.15],[-0.34,0.02]],[[-0.2,-0.15],[-0.06,0.02]],[[0.2,-0.2],[0.2,0.38],[0.06,0.2]],[[0.2,0.38],[0.34,0.2]]),
@@ -3211,7 +3318,11 @@ function rysujOtchlan(d, X, Y, t){                    // surówka w hucie, pustk
     return;
   }
   if (d.rodzaj==='woda'){ rysujMorze(X,Y,d.x0,d.x1,d.brzeg-0.75,dno,t); return; }
-  if (d.rodzaj==='surowka'){
+  if (d.rodzaj==='smola'){                             // gęsta, czarna smoła z bąblami
+    const g=ctx.createLinearGradient(0,Y(w),0,Y(w-4)); g.addColorStop(0,'#3a2f42'); g.addColorStop(1,'#0a070d'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(X(d.x0),Y(w)); for (let x=d.x0;x<=d.x1;x+=0.5) ctx.lineTo(X(x),Y(w+Math.sin(x*0.9+t)*0.06)); ctx.lineTo(X(d.x1),dno); ctx.lineTo(X(d.x0),dno); ctx.fill();
+    ctx.strokeStyle='#8a78a0'; ctx.lineWidth=S*0.05; for (let x=d.x0+0.9;x<d.x1-0.4;x+=1.7){ const f=(t*0.45+x*0.31)%1; ctx.globalAlpha=1-f*0.6; ctx.fillStyle='#241c2c'; ctx.beginPath(); ctx.arc(X(x),Y(w),S*0.34*f,Math.PI,0); ctx.fill(); ctx.stroke(); } ctx.globalAlpha=1; return;
+  }
+  if (d.rodzaj==='surowka' || d.rodzaj==='lawa'){
     const g=ctx.createLinearGradient(0,Y(w),0,Y(w-4)); g.addColorStop(0,'#ffe066'); g.addColorStop(0.25,'#ff8a1f'); g.addColorStop(1,'#a51d08'); ctx.fillStyle=g;
     ctx.beginPath(); ctx.moveTo(X(d.x0),Y(w)); for (let x=d.x0;x<=d.x1;x+=0.5) ctx.lineTo(X(x),Y(w+Math.sin(x*1.6+t*2.4)*0.09)); ctx.lineTo(X(d.x1),Y(w)); ctx.lineTo(X(d.x1),dno); ctx.lineTo(X(d.x0),dno); ctx.fill();
     ctx.fillStyle='#fff3b0'; for (let x=d.x0+0.8;x<d.x1;x+=1.9){ const f=(t*0.8+x*0.37)%1; ctx.globalAlpha=1-f; ctx.beginPath(); ctx.arc(X(x),Y(w+f*1.2),S*0.12*(1-f*0.5),0,7); ctx.fill(); } ctx.globalAlpha=1;
@@ -3278,7 +3389,7 @@ function rysujMaszyny(X, Y, wid, t, ktora){
     } else rysujGlaz(X(q.x)+(q.stan===1?Math.sin(t*55)*3:0),Y(q.y),q.r*S,q.x);
   }
   for (const q of T.piachy) if (wid(q.x0,q.x1)){                  // głęboki, wirujący piach
-    const g=c.createLinearGradient(0,Y(q.y),0,Y(q.y-q.limit-0.6)); g.addColorStop(0,'#eebe70'); g.addColorStop(1,'#8c3f26'); c.fillStyle=g; c.beginPath(); c.moveTo(X(q.x0),Y(q.y-0.1));
+    const g=c.createLinearGradient(0,Y(q.y),0,Y(q.y-q.limit-0.6)); g.addColorStop(0,ktora===7?'#2c2432':'#eebe70'); g.addColorStop(1,ktora===7?'#0c0810':'#8c3f26'); c.fillStyle=g; c.beginPath(); c.moveTo(X(q.x0),Y(q.y-0.1));
     for (let x=q.x0+0.5;x<q.x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.1)); c.lineTo(X(q.x1),Y(q.y-0.1)); c.lineTo(X(q.x1-1.2),Y(q.y-q.limit-0.6)); c.lineTo(X(q.x0+1.2),Y(q.y-q.limit-0.6)); c.fill();
     c.strokeStyle='rgba(140,70,30,.7)'; c.lineWidth=2; for (let x=q.x0+2;x<q.x1-1;x+=3.4) for (let j=0;j<3;j++){ c.beginPath(); c.ellipse(X(x),Y(T.wys(x)-0.65),S*(0.35+j*0.4),S*(0.1+j*0.12),0,t*1.6+j*2,t*1.6+j*2+4); c.stroke(); }
   }
@@ -3310,7 +3421,7 @@ function rysujMaszyny(X, Y, wid, t, ktora){
       if (st===2){ poswiata(x,(y+gora)/2,S*4.5,'255,120,20',0.45); const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#ff5a14'); g.addColorStop(0.5,'#fff0a0'); g.addColorStop(1,'#ff5a14'); c.fillStyle=g; c.fillRect(x-w/2,gora,w,y-gora); c.fillStyle='#ffcf5a'; for (let j=0;j<6;j++){ c.beginPath(); c.arc(x+Math.sin(j*3+t*20)*w,y-Math.abs(Math.sin(t*13+j))*S*0.5,S*0.12,0,7); c.fill(); } }
       c.fillStyle='rgba(255,90,20,.65)'; c.beginPath(); c.ellipse(x,y,w*0.8,S*0.12,0,0,7); c.fill();
   }
-  for (const q of T.tlocz) if (wid(q.x-2,q.x+2)){                 // prasa
+  if (ktora!==7) for (const q of T.tlocz) if (wid(q.x-2,q.x+2)){  // prasa
     const s=T.prasaStan(q,cz), x=X(q.x), y=Y(q.y+s.h), r=q.r*S, k=['#5b606e','#9aa2b3'];
     c.fillStyle=k[1]; c.fillRect(x-r*0.4,-10,r*0.8,y-r+10); c.fillStyle='#00000040'; c.fillRect(x+r*0.1,-10,r*0.3,y-r+10);
     c.fillStyle=k[0]; c.strokeStyle='#15161b'; c.lineWidth=2; c.beginPath(); c.moveTo(x-r,y-r*2.2); c.lineTo(x+r,y-r*2.2); c.lineTo(x+r,y-r*0.7); c.quadraticCurveTo(x+r*0.9,y,x+r*0.35,y); c.lineTo(x-r*0.35,y); c.quadraticCurveTo(x-r*0.9,y,x-r,y-r*0.7); c.closePath(); c.fill(); c.stroke();
@@ -3318,7 +3429,7 @@ function rysujMaszyny(X, Y, wid, t, ktora){
     c.fillStyle='rgba(255,60,40,.55)'; c.fillRect(x-r,Y(q.y)-3,r*2,5);
     c.fillStyle='#17181d'; prostokat(c,x-r*1.75,Y(q.y+4.6),r*0.5,r*0.5,4); c.fill(); c.fillStyle=s.faza===0?'#5ad15a':s.faza===1?(t*8%2<1?'#ffd21f':'#7a5a10'):'#ff3b30'; c.beginPath(); c.arc(x-r*1.5,Y(q.y+4.6)+r*0.25,r*0.17,0,7); c.fill();
   }
-  for (const q of T.wahadla) if (wid(q.px-9,q.px+9) && q.y<90){   // kula wyburzeniowa albo sonda
+  if (ktora!==7) for (const q of T.wahadla) if (wid(q.px-9,q.px+9) && q.y<90){   // kula wyburzeniowa albo sonda
     const px=X(q.px), py=Y(q.py), x=X(q.x), y=Y(q.y), r=q.r*S;
     c.strokeStyle='rgba(255,90,60,.35)'; c.lineWidth=2; c.setLineDash([6,8]); c.beginPath(); c.arc(px,py,(q.dl+q.r)*S,Math.PI/2-1.25,Math.PI/2+1.25); c.stroke(); c.setLineDash([]);
     c.fillStyle='#4a4f5c'; c.fillRect(px-S*0.25,-10,S*0.5,py+10); c.beginPath(); c.arc(px,py,S*0.4,0,7); c.fill();
@@ -3397,6 +3508,16 @@ const ROSLINY = {
   kolceL(c,a,y,i,r,t){ const h=S*(1.8+r*4); c.fillStyle='#2f86b8'; c.beginPath(); c.moveTo(a-S*0.7,y+4); c.lineTo(a+S*(r-0.5)*1.5,y-h); c.lineTo(a+S*0.6,y+4); c.fill(); c.fillStyle='rgba(190,245,255,.75)'; c.beginPath(); c.moveTo(a-S*0.4,y+4); c.lineTo(a+S*(r-0.5)*1.5,y-h); c.lineTo(a-S*0.02,y+4); c.fill(); if (i%4===0) poswiata(a,y-h*0.5,S*2.4,'80,190,255',0.45); },
   grzybska(c,a,y,i,r,t){ const h=S*(1+r*2.6), k=i%3?'150,110,255':'90,235,220', w=h*0.62; poswiata(a,y-h,w*2,k,0.45); c.fillStyle='#d9d4ea'; c.beginPath(); c.moveTo(a-h*0.1,y+4); c.quadraticCurveTo(a-h*0.02,y-h*0.5,a-h*0.07,y-h); c.lineTo(a+h*0.07,y-h); c.quadraticCurveTo(a+h*0.05,y-h*0.5,a+h*0.12,y+4); c.fill();
     c.fillStyle=`rgb(${k})`; c.beginPath(); c.moveTo(a-w,y-h*0.92); c.quadraticCurveTo(a-w*0.8,y-h*1.6,a,y-h*1.62); c.quadraticCurveTo(a+w*0.8,y-h*1.6,a+w,y-h*0.92); c.quadraticCurveTo(a,y-h*1.12,a-w,y-h*0.92); c.fill(); c.fillStyle='rgba(255,255,255,.6)'; for (const [u,v] of [[-0.45,1.15],[0.05,1.4],[0.45,1.18]]){ c.beginPath(); c.ellipse(a+w*u,y-h*v,w*0.13,w*0.1,0,0,7); c.fill(); } },
+  paprocie(c,a,y,i,r,t){ if (i%3===0){ const h=S*(2.4+r*2.2); c.strokeStyle='#6b4a2c'; c.lineWidth=S*0.24; c.lineCap='round'; c.beginPath(); c.moveTo(a,y+4); c.quadraticCurveTo(a-S*0.2,y-h*0.5,a+S*0.25,y-h); c.stroke(); c.strokeStyle='#4f9a45'; c.lineWidth=S*0.17; for (const k of [-2.95,-2.35,-1.6,-0.8,-0.2]){ const w=Math.sin(t*1.4+i+k)*0.08; c.beginPath(); c.moveTo(a+S*0.25,y-h); c.quadraticCurveTo(a+S*0.25+Math.cos(k+w)*S*0.9,y-h+Math.sin(k+w)*S*0.7-S*0.3,a+S*0.25+Math.cos(k+w)*S*1.6,y-h+Math.sin(k+w)*S*0.6+S*0.45); c.stroke(); } c.lineCap='butt'; }
+    else { c.strokeStyle=i%2?'#3f8a3c':'#5fae4a'; c.lineWidth=S*0.12; c.beginPath(); for (let j=-3;j<4;j++){ const h=S*(1.1-Math.abs(j)*0.13+r*0.7), k=Math.sin(t*1.3+i+j)*S*0.06; c.moveTo(a,y+4); c.quadraticCurveTo(a+j*S*0.16,y-h,a+j*S*0.42+k,y-h*0.62); } c.stroke(); if (i%3===1){ c.fillStyle='#ff6b8a'; c.beginPath(); c.arc(a,y-S*(0.95+r*0.5),S*0.15,0,7); c.fill(); } } },
+  gniazda(c,a,y,i,r,t){ if (i%2) return ROSLINY.paprocie(c,a,y,i%3?i:i+1,r,t); for (const [d,h,k] of [[-0.42,0.75,'#f1e6c4'],[0.05,0.95,'#dfe9d0'],[0.5,0.72,'#f1dcb8']]){ c.fillStyle=k; c.strokeStyle='#5d4a2a'; c.lineWidth=1.5; c.beginPath(); c.ellipse(a+d*S,y-S*h,S*0.32,S*0.43,d*0.3,0,7); c.fill(); c.stroke(); c.fillStyle='#8aa86a'; c.beginPath(); c.arc(a+d*S-S*0.08,y-S*h-S*0.12,S*0.07,0,7); c.arc(a+d*S+S*0.12,y-S*h,S*0.05,0,7); c.fill(); }
+    if (i%4===0){ const k=Math.abs(Math.sin(t*1.2+i))*S*0.25; c.fillStyle='#7fb45a'; c.beginPath(); c.arc(a+S*0.05,y-S*1.25-k,S*0.24,0,7); c.fill(); c.fillStyle='#111'; c.beginPath(); c.arc(a-S*0.03,y-S*1.3-k,S*0.05,0,7); c.fill(); }
+    c.strokeStyle='#8a6536'; c.lineWidth=S*0.13; c.beginPath(); for (let j=0;j<4;j++){ c.moveTo(a-S*(1.1-j*0.06),y-S*(0.55-j*0.17)); c.quadraticCurveTo(a,y+S*(0.05-j*0.1),a+S*(1.1-j*0.06),y-S*(0.55-j*0.17)); } c.stroke(); },
+  smolne(c,a,y,i,r,t){ if (i%3===0){ c.fillStyle='#120e14'; c.beginPath(); c.ellipse(a,y+S*0.08,S*(0.9+r*0.6),S*0.2,0,0,7); c.fill(); const f=(t*0.5+r*3)%1; c.beginPath(); c.arc(a+S*0.2,y-S*0.05,S*0.28*f,Math.PI,0); c.fill(); return; } const h=S*(1.6+r*2); c.strokeStyle='#1d1a1c'; c.lineWidth=S*0.17; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.12,y-h); c.moveTo(a+S*0.05,y-h*0.45); c.lineTo(a-S*0.7,y-h*0.8); c.moveTo(a+S*0.09,y-h*0.7); c.lineTo(a+S*0.75,y-h*0.95); c.stroke(); c.strokeStyle='#5f6f34'; c.lineWidth=S*0.06; c.beginPath(); for (const d of [-0.5,0.4,0.6]){ c.moveTo(a+d*S,y-h*0.8); c.lineTo(a+d*S+Math.sin(t+i)*S*0.05,y-h*0.45); } c.stroke(); },
+  kosciska(c,a,y,i,r,t){ if (i%3) return ROSLINY.kosci(c,a,y,i%2?0:1,r,t); const k=S*(0.9+r*0.5); c.fillStyle='#f0e4c6'; c.strokeStyle='#6a5638'; c.lineWidth=2; c.beginPath(); c.moveTo(a-k,y+3); c.quadraticCurveTo(a-k*1.1,y-k*1.1,a-k*0.1,y-k*1.15); c.quadraticCurveTo(a+k*0.9,y-k*0.95,a+k*1.4,y-k*0.45); c.lineTo(a+k*1.3,y-k*0.2); c.lineTo(a+k*0.2,y-k*0.2); c.lineTo(a+k*0.1,y+3); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#4a3a26'; c.beginPath(); c.arc(a-k*0.1,y-k*0.72,k*0.2,0,7); c.fill(); c.fillStyle='#f0e4c6'; for (let j=0;j<4;j++){ c.beginPath(); c.moveTo(a+k*(0.3+j*0.25),y-k*0.22); c.lineTo(a+k*(0.38+j*0.25),y+k*0.05); c.lineTo(a+k*(0.48+j*0.25),y-k*0.22); c.fill(); } },
+  oczy(c,a,y,i,r,t){ c.fillStyle='#27421f'; const h=S*(1+r*0.9); for (const [d,q] of [[-0.6,0.7],[0,1],[0.6,0.75]]){ c.beginPath(); c.arc(a+d*S,y-h*q*0.45,h*q*0.55,0,7); c.fill(); } if (i%2) return; const m=(t*0.7+r*5)%3<0.15?0.1:1; for (const d of [-0.2,0.2]){ c.fillStyle='#ffe14a'; c.beginPath(); c.ellipse(a+d*S,y-h*0.55,S*0.12,S*0.1*m,0,0,7); c.fill(); c.fillStyle='#111'; c.fillRect(a+d*S-S*0.02,y-h*0.55-S*0.08*m,S*0.04,S*0.16*m); } },
+  dymiace(c,a,y,i,r,t){ const h=S*(0.8+r*1.2); c.fillStyle='#231a1e'; c.beginPath(); c.moveTo(a-S*0.9,y+4); c.lineTo(a-S*0.25,y-h); c.lineTo(a+S*0.2,y-h); c.lineTo(a+S*0.9,y+4); c.fill(); if (i%2) return; poswiata(a,y-h,S*1.3,'255,100,30',0.55); c.fillStyle='#ff7a2a'; c.fillRect(a-S*0.22,y-h,S*0.4,S*0.12); for (let j=0;j<4;j++){ const f=(t*0.3+j/4+r)%1; c.fillStyle=`rgba(150,130,130,${0.45*(1-f)})`; c.beginPath(); c.arc(a+f*S*0.9,y-h-f*S*2.4,S*(0.2+f*0.5),0,7); c.fill(); } },
+  plonace(c,a,y,i,r,t){ const h=S*(1.6+r*1.8); c.strokeStyle='#140c10'; c.lineWidth=S*0.2; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.15,y-h); c.moveTo(a+S*0.08,y-h*0.5); c.lineTo(a+S*0.7,y-h*0.85); c.stroke(); if (i%3===2) return; poswiata(a+S*0.2,y-h*0.8,S*1.7,'255,120,30',0.55); for (const [d,q,k] of [[0.15,1,'#ff6a1e'],[0.7,0.82,'#ff6a1e'],[0.15,0.96,'#ffd45a']]){ const f=S*(k==='#ffd45a'?0.45:0.85)*(0.85+0.2*Math.sin(t*12+i+d*9)); c.fillStyle=k; c.beginPath(); c.moveTo(a+d*S-f*0.35,y-h*q+f*0.2); c.quadraticCurveTo(a+d*S-f*0.3,y-h*q-f*0.4,a+d*S+f*0.05,y-h*q-f); c.quadraticCurveTo(a+d*S+f*0.4,y-h*q-f*0.3,a+d*S+f*0.35,y-h*q+f*0.2); c.fill(); } },
   pajeczyny(c,a,y,i,r,t){ const h=S*(2.4+r*2.6); c.strokeStyle='#1d1824'; c.lineWidth=S*0.2; c.beginPath(); c.moveTo(a,y+4); c.lineTo(a+S*0.2,y-h); c.moveTo(a+S*0.1,y-h*0.55); c.lineTo(a+S*1.7,y-h*0.95); c.stroke(); if (i%2) return;
     c.strokeStyle='rgba(235,240,255,.45)'; c.lineWidth=1.3; const x=a+S*0.95, yy=y-h*0.72; c.beginPath(); for (let j=0;j<8;j++){ const b=j*0.785; c.moveTo(x,yy); c.lineTo(x+Math.cos(b)*S*0.9,yy+Math.sin(b)*S*0.75); } for (const q of [0.3,0.55,0.8]) for (let j=0;j<=8;j++){ const b=j*0.785; c[j?'lineTo':'moveTo'](x+Math.cos(b)*S*0.9*q,yy+Math.sin(b)*S*0.75*q); } c.stroke();
     const py=yy+S*(1.1+0.35*Math.sin(t*1.4+i)); c.beginPath(); c.moveTo(x,yy); c.lineTo(x,py); c.stroke(); c.fillStyle='#0d0a12'; c.beginPath(); c.arc(x,py,S*0.17,0,7); c.fill(); c.fillStyle='#ff4a4a'; c.fillRect(x-S*0.08,py,2,2); c.fillRect(x+S*0.04,py,2,2); },
@@ -3416,6 +3537,15 @@ const OZDOBY = {
   klif(c,q,X,Y,t,T){ const x=X(q.x+3), y=Y(T.wys(q.x+3)); c.fillStyle='#5b3a1c'; c.fillRect(x-S*0.09,y-S*2.6,S*0.18,S*2.6+3); c.fillStyle='#e6b95a'; c.beginPath(); c.moveTo(x-S*1.1,y-S*2.7); c.lineTo(x+S*1.1,y-S*2.7); c.lineTo(x+S*1.7,y-S*2.25); c.lineTo(x+S*1.1,y-S*1.8); c.lineTo(x-S*1.1,y-S*1.8); c.fill(); c.fillStyle='#4a2a10'; c.font=`900 ${S*0.6}px system-ui`; c.textAlign='center'; c.fillText('SKOK!',x+S*0.1,y-S*2.04); },
   wrak(c,q,X,Y,t,T){ for (const [px,st] of [[q.x,1],[q.x1,-1]]){ const g=T.stropWys(q.nora,px+st*0.8), x=X(px), y=Y(g); if (x<-S*14||x>W+S*14) continue; c.save(); c.translate(x,y); c.scale(st,1); c.fillStyle='#6b4427'; c.beginPath(); c.moveTo(-S*2.6,-S*4.6); c.quadraticCurveTo(-S*1.2,-S*1.4,0,0); c.lineTo(S*9,-S*0.4); c.lineTo(S*9,-S*4); c.closePath(); c.fill(); c.strokeStyle='#3a2212'; c.lineWidth=2; for (let j=1;j<5;j++){ c.beginPath(); c.moveTo(-S*2.6*j/5,-S*4.6*j/5*0.97); c.lineTo(S*9,-S*(0.4+j*0.75)); c.stroke(); } c.fillStyle='#c9a24a'; c.fillRect(-S*2.6,-S*4.8,S*11.6,S*0.28); for (let j=0;j<3;j++){ c.fillStyle='#1c0f08'; c.fillRect(S*(1.4+j*2.4),-S*2.6,S*0.9,S*0.75); c.fillStyle='#2f3640'; c.fillRect(S*(1.2+j*2.4),-S*2.4,S*0.5,S*0.35); } c.strokeStyle='#4a2f1a'; c.lineWidth=S*0.3; c.beginPath(); c.moveTo(-S*2.2,-S*4.4); c.lineTo(-S*6,-S*6.2); c.moveTo(S*4,-S*4.6); c.lineTo(S*4.4,-S*13); c.moveTo(S*1.6,-S*10.4); c.lineTo(S*7,-S*10.1); c.stroke(); c.fillStyle='rgba(215,220,200,.7)'; c.beginPath(); c.moveTo(S*1.8,-S*10.2); c.lineTo(S*6.8,-S*10); c.lineTo(S*6.2,-S*6.6); c.lineTo(S*4.6,-S*7.6); c.lineTo(S*3.4,-S*6.2); c.lineTo(S*2.2,-S*7.2); c.fill(); c.restore(); } },
   piraci(c,q,X,Y,t,T){ const x=X(q.x+1.2), y=Y(T.stropWys(q.nora,q.x+1)+2.6), r=S*2; if (x<-r*3||x>W+r*3) return; c.strokeStyle='#cbb994'; c.lineWidth=S*0.42; c.beginPath(); for (const d of [-1,1]){ c.moveTo(x-d*r*1.35,y+r*0.9); c.lineTo(x+d*r*1.35,y-r*0.6); } c.stroke(); c.fillStyle='#f2e8d2'; c.beginPath(); c.arc(x,y-r*0.2,r*0.95,0,7); c.fill(); c.fillRect(x-r*0.5,y+r*0.45,r,r*0.55); c.fillStyle='#1a1008'; c.beginPath(); c.arc(x-r*0.37,y-r*0.2,r*0.26,0,7); c.arc(x+r*0.37,y-r*0.2,r*0.26,0,7); c.fill(); c.beginPath(); c.moveTo(x,y+r*0.08); c.lineTo(x-r*0.13,y+r*0.32); c.lineTo(x+r*0.13,y+r*0.32); c.fill(); for (let j=-1;j<2;j++) c.fillRect(x+j*r*0.26-r*0.03,y+r*0.6,r*0.06,r*0.4); c.fillStyle='#ff9a3a'; for (const d of [-0.37,0.37]){ c.beginPath(); c.arc(x+d*r,y-r*0.2,r*(0.09+0.02*Math.sin(t*7)),0,7); c.fill(); } c.fillStyle='#c92a3a'; c.beginPath(); c.arc(x,y-r*0.35,r*0.98,Math.PI*1.05,Math.PI*1.95); c.fill(); },
+  stegozaur(c,q,X,Y,t,T){ const L=q.x1-q.x, W0=x=>T.wys(q.x+x*L), O='#2a1a12', D=q.y-0.4; if (X(q.x1)<-60||X(q.x)>W+60) return;      // skóra pod drogą, płyty za autem
+    for (let x=q.x+L*0.14;x<q.x1-L*0.16;x+=3.1){ const u=(x-q.x)/L, k=S*(1.2+2.2*Math.sin(u*Math.PI)); const y=Y(T.wys(x)-0.25); c.fillStyle=Math.round((x-q.x)/3.1)%2?'#d8622e':'#e98a3a'; c.strokeStyle=O; c.lineWidth=S*0.09; c.save(); c.translate(X(x),y); c.rotate(-Math.atan((T.wys(x+1)-T.wys(x-1))/2)); c.beginPath(); c.moveTo(-k*0.32,0); c.lineTo(-k*0.55,-k*0.55); c.lineTo(0,-k*1.15); c.lineTo(k*0.55,-k*0.55); c.lineTo(k*0.32,0); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    c.fillStyle='#4f7a4a'; c.strokeStyle=O; c.lineWidth=S*0.12; for (const u of [0.3,0.42,0.62,0.72]){ const x=X(q.x+u*L), y=Y(D-1.2); c.beginPath(); c.moveTo(x-S*1.1,Y(W0(u)-3)); c.lineTo(x-S*0.8,y+S*2); c.lineTo(x+S*0.9,y+S*2); c.lineTo(x+S*1.1,Y(W0(u)-3)); c.fill(); }
+    c.fillStyle='#6b9a56'; c.beginPath(); for (let x=q.x+1;x<=q.x1-1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.02)); for (let u=0.97;u>=0.02;u-=0.03){ const g=u>0.86?1.6:0.5+4.6*Math.sin(Math.min(1,u*1.12)*Math.PI)**0.8; c.lineTo(X(q.x+u*L),Y(W0(u)-g)); } c.closePath(); c.fill(); c.stroke();
+    c.fillStyle='rgba(40,70,30,.4)'; for (let j=1;j<9;j++){ const u=0.12+j*0.085; c.beginPath(); c.ellipse(X(q.x+u*L),Y(W0(u)-1.3-0.7*(j%2)),S*0.55,S*0.35,0.3,0,7); c.fill(); }
+    const e=q.x1-L*0.07, ey=T.wys(e)-0.75; kolko(c,X(e),Y(ey),S*0.26,'#fff'); kolko(c,X(e+0.08),Y(ey-0.04),S*0.13,'#111'); c.fillStyle='#fff4d8'; c.strokeStyle=O; c.lineWidth=1.5; for (const d of [1.6,2.8]){ const x=X(q.x+d), y=Y(T.wys(q.x+d)-0.2); c.beginPath(); c.moveTo(x-S*0.18,y); c.lineTo(x-S*0.9,y-S*1.5); c.lineTo(x+S*0.2,y); c.fill(); c.stroke(); } },
+  szkielet(c,q,X,Y,t,T){ for (const [px,st] of [[q.x,-1],[q.x1,1]]){ const g=T.stropWys(q.nora,Math.max(q.x+0.5,Math.min(q.x1-0.5,px))), x=X(px), y=Y(g), r=S*2.3; if (x<-r*4||x>W+r*4) continue; c.save(); c.translate(x,y); c.scale(st,1); c.fillStyle='#f3e8cc'; c.strokeStyle='#5a4630'; c.lineWidth=S*0.1;
+      if (st<0){ c.beginPath(); c.moveTo(-r*1.7,-r*0.2); c.quadraticCurveTo(-r*1.8,-r*2,-r*0.2,-r*2); c.quadraticCurveTo(r*1.2,-r*1.7,r*2,-r*0.8); c.lineTo(r*1.95,-r*0.12); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#2a1c10'; c.beginPath(); c.ellipse(-r*0.35,-r*1.2,r*0.42,r*0.34,0.2,0,7); c.ellipse(r*1.45,-r*0.75,r*0.16,r*0.12,0,0,7); c.fill(); kolko(c,-r*0.35,-r*1.2,r*(0.13+0.03*Math.sin(t*4)),'#ff8a3a'); c.fillStyle='#fffbe8'; for (let j=0;j<7;j++){ c.beginPath(); c.moveTo(-r*1.3+j*r*0.47,-r*0.17); c.lineTo(-r*1.12+j*r*0.47,r*0.32); c.lineTo(-r*0.92+j*r*0.47,-r*0.15); c.closePath(); c.fill(); c.stroke(); } }
+      else for (let j=0;j<6;j++){ const k=1-j*0.13; c.beginPath(); c.ellipse(r*(0.25+j*0.52),-r*(0.75-j*0.02)+j*j*r*0.03,r*0.3*k,r*0.46*k,0,0,7); c.fill(); c.stroke(); } c.restore(); } },
   kolejka(c,q,X,Y,t,T){ const x0=Math.max(q.x,G.kam.x-W/S*0.55), x1=Math.min(q.x1,G.kam.x+W/S*0.9); c.strokeStyle='rgba(255,255,255,.28)'; c.lineWidth=S*0.09; c.beginPath(); for (let x=Math.ceil(x0/3)*3;x<x1;x+=3){ const y=T.wys(x); c.moveTo(X(x),Y(y-0.4)); c.lineTo(X(x),Y(y-9)); c.moveTo(X(x),Y(y-1)); c.lineTo(X(x+3),Y(T.wys(x+3)-4)); } c.stroke();
     c.strokeStyle='#ff4f6a'; c.lineWidth=S*0.3; c.beginPath(); for (let x=x0;x<=x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.16)); c.stroke(); c.strokeStyle='#fff'; c.lineWidth=S*0.07; c.beginPath(); for (let x=x0;x<=x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.02)); c.stroke(); for (let i=Math.ceil(x0/2);i*2<x1;i++){ c.fillStyle=LAMPKI[(i+Math.floor(t*4))&3]; c.beginPath(); c.arc(X(i*2),Y(T.wys(i*2)-0.55),S*0.1,0,7); c.fill(); } },
   zjezdzalnia(c,q,X,Y,t,T){ const x0=Math.max(q.x,G.kam.x-W/S*0.55), x1=Math.min(q.x1,G.kam.x+W/S*0.9), K=['#ff6b9d','#ffd166','#6bd5ff','#9dff8a']; for (let j=0;j<4;j++){ c.strokeStyle=K[j]; c.lineWidth=S*0.26; c.beginPath(); for (let x=x0;x<=x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)-0.14-j*0.25)); c.stroke(); } c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=2; c.beginPath(); for (let x=x0;x<=x1;x+=0.5) c.lineTo(X(x),Y(T.wys(x)+0.03)); c.stroke(); },
@@ -3445,11 +3575,16 @@ const OZDOBY = {
 const GONCY = {
   lawina(c,q,X,Y,t,T){ if (q.stan===2 && q.x>=q.stop) return; for (let j=26;j>=0;j--){ const x=q.x-j*0.9, y=T.wysZnaku(Math.max(0,x)), r=1+Math.min(4.5,j*0.33)+Math.sin(t*9+j*2)*0.25, k=235-j*2; if (X(x)<-S*5) continue; c.fillStyle=`rgba(${k-14},${k},255,.92)`; c.beginPath(); c.arc(X(x),Y(y+r*0.55),S*r*0.8,0,7); c.fill(); }
     for (let j=0;j<14;j++){ const f=(t*1.8+j*0.137)%1, x=q.x+f*2.6-1; c.fillStyle=`rgba(255,255,255,${0.8*(1-f)})`; c.beginPath(); c.arc(X(x),Y(T.wysZnaku(Math.max(0,x))+0.4+Math.sin(j*5)*0.9+f*1.6),S*(0.25+f*0.4),0,7); c.fill(); } },
+  trex(c,q,X,Y,t,T){ if (q.stan===2 && q.x>=q.stop+1e9) return; const x=q.x-4.7, y=(T.wysZnaku(Math.max(0,x-1.5))+T.wysZnaku(Math.max(0,x+1.5)))/2; if (X(q.x)<-S*3) return; rysujTrexa(c,X(q.x),Y(y),q.stan===2&&q.x>=q.stop?1:T.czas,1.05); c.fillStyle='rgba(210,185,140,.55)'; for (let j=0;j<6;j++){ const f=(T.czas*2+j/6)%1; c.globalAlpha=1-f; c.beginPath(); c.arc(X(x-1-f*4),Y(y+0.2+f*1.2),S*(0.3+f*0.6),0,7); c.fill(); } c.globalAlpha=1; },
 };
 // wygląd wnętrz: kol = skała, wn = wnętrze, brzeg = krawędź stropu, blask = kolor światła, swiatlo = lampy
 const STYLE_JASKIN = {
   wrak:{ kol:'#5a3c26', wn:'#1e130b', plama:'#2f1f13', brzeg:'#a87a4a', zab:'#8a6440', blask:'255,200,110', pion:1.5, tlo(c,x,y,i,r){ c.strokeStyle='rgba(140,95,55,.4)'; c.lineWidth=S*0.34; c.beginPath(); c.moveTo(x-S*0.6,y-S*6); c.quadraticCurveTo(x+S*0.7,y-S*2.4,x-S*0.2,y+S); c.stroke(); if (i%2){ c.fillStyle='rgba(120,200,220,.3)'; c.beginPath(); c.arc(x+S*1.3,y-S*2.2,S*0.5,0,7); c.fill(); c.strokeStyle='rgba(200,160,80,.5)'; c.lineWidth=S*0.12; c.stroke(); } },
     swiatlo(c,x,y,gora,i,t){ if (gora){ const w=Math.sin(t*1.4+i)*S*0.2; c.strokeStyle='#15100a'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x+w,y+S*0.6); c.stroke(); c.fillStyle='#ffdf8a'; c.fillRect(x+w-S*0.16,y+S*0.6,S*0.32,S*0.4); c.strokeStyle='#3a2a1a'; c.strokeRect(x+w-S*0.16,y+S*0.6,S*0.32,S*0.4); } else { c.fillStyle='#8a5a30'; c.beginPath(); c.ellipse(x,y-S*0.3,S*0.3,S*0.36,0,0,7); c.fill(); c.strokeStyle='#d8b060'; c.lineWidth=2; c.beginPath(); c.moveTo(x-S*0.28,y-S*0.42); c.lineTo(x+S*0.28,y-S*0.42); c.moveTo(x-S*0.28,y-S*0.18); c.lineTo(x+S*0.28,y-S*0.18); c.stroke(); } } },
+  szkielet:{ kol:'#6b5a46', wn:'#1d1610', plama:'#33281c', brzeg:'#f3e8cc', zab:'#e8dcbc', blask:'255,200,130', tlo(c,x,y,i,r){ c.strokeStyle='rgba(240,228,198,.5)'; c.lineCap='round'; for (const d of [-2.2,0.6]){ c.lineWidth=S*0.42; c.beginPath(); c.moveTo(x+d*S,y+S*0.6); c.bezierCurveTo(x+(d-1.7)*S,y-S*1.6,x+(d-1.2)*S,y-S*4.4,x+(d+0.8)*S,y-S*7); c.stroke(); } c.lineCap='butt'; },
+    swiatlo(c,x,y,gora,i,t){ if (gora){ c.fillStyle='#f3e8cc'; c.strokeStyle='#5a4630'; c.lineWidth=1.5; for (const d of [-0.75,0,0.75]){ prostokat(c,x+d*S-S*0.3,y-S*0.25,S*0.6,S*0.42,S*0.12); c.fill(); c.stroke(); } } else { c.fillStyle='#ffb04a'; c.beginPath(); c.arc(x,y-S*0.2,S*(0.16+0.03*Math.sin(t*5+i)),0,7); c.fill(); } } },
+  krater:{ kol:'#4a2620', wn:'#1c0a08', plama:'#38120c', brzeg:'#ff8a3a', zab:'#7a3a2a', blask:'255,110,40', tlo(c,x,y,i,r){ c.strokeStyle='rgba(255,110,40,.35)'; c.lineWidth=S*(0.2+r*0.3); c.beginPath(); c.moveTo(x-S,y-S*6); c.quadraticCurveTo(x+S*1.2,y-S*3,x-S*0.3,y+S*0.4); c.stroke(); },
+    swiatlo(c,x,y,gora,i,t){ const f=(t*0.6+i*0.37)%1; c.fillStyle='#ffb04a'; if (gora){ c.beginPath(); c.ellipse(x,y+S*0.12,S*0.22,S*0.16,0,0,7); c.fill(); c.beginPath(); c.arc(x,y+S*(0.2+f*2),S*0.09*(1-f*0.5),0,7); c.fill(); } else { c.beginPath(); c.arc(x,y-S*0.15,S*0.25,Math.PI,0); c.fill(); } } },
   piraci:{ kol:'#4a5a4e', wn:'#121a16', plama:'#202c26', brzeg:'#f0d890', zab:'#7f8f7c', blask:'255,190,80', tlo(c,x,y,i,r){ if (i%2){ c.fillStyle='rgba(255,207,74,.4)'; c.beginPath(); c.moveTo(x-S*1.2,y); c.quadraticCurveTo(x,y-S*(1+r),x+S*1.2,y); c.fill(); } else { c.strokeStyle='rgba(240,230,205,.3)'; c.lineWidth=S*0.13; c.beginPath(); c.arc(x,y-S*2.3,S*0.38,0,7); c.moveTo(x,y-S*1.9); c.lineTo(x,y-S*0.8); c.moveTo(x-S*0.5,y-S*1.5); c.lineTo(x+S*0.5,y-S*1.5); c.moveTo(x-S*0.35,y); c.lineTo(x,y-S*0.8); c.lineTo(x+S*0.35,y); c.stroke(); } },
     swiatlo(c,x,y,gora,i,t){ const yy=gora?y+S*0.55:y-S*0.9; c.fillStyle='#4a3420'; c.fillRect(x-S*0.07,yy,S*0.14,S*0.92); c.fillStyle='#ff8a2e'; c.beginPath(); c.ellipse(x,yy-S*0.1,S*0.17,S*(0.34+0.07*Math.sin(t*13+i)),0,0,7); c.fill(); c.fillStyle='#ffe58a'; c.beginPath(); c.ellipse(x,yy-S*0.03,S*0.09,S*0.19,0,0,7); c.fill(); } },
   strachy:{ kol:'#3a3150', wn:'#130e1c', plama:'#241b34', brzeg:'#8cff9a', zab:'#6b5f86', blask:'140,255,150', cegly:true, tlo(c,x,y,i,r){ const t=performance.now()/1000; if (i%2){ const yy=y-S*(2.2+0.4*Math.sin(t*1.3+i)); c.fillStyle='rgba(215,240,255,.3)'; c.beginPath(); c.arc(x,yy,S*0.6,Math.PI,0); c.lineTo(x+S*0.6,yy+S*0.9); for (let j=0;j<5;j++) c.lineTo(x+S*(0.36-j*0.24),yy+S*(j%2?0.92:0.66)); c.fill(); c.fillStyle='rgba(10,5,20,.8)'; c.beginPath(); c.arc(x-S*0.2,yy,S*0.1,0,7); c.arc(x+S*0.2,yy,S*0.1,0,7); c.fill(); } else { c.fillStyle='rgba(120,90,60,.35)'; c.fillRect(x-S*0.7,y-S*3.2,S*1.4,S*1.9); c.fillStyle='rgba(30,20,45,.8)'; c.fillRect(x-S*0.55,y-S*3.05,S*1.1,S*1.6); c.fillStyle='#ff3a4a'; c.fillRect(x-S*0.28,y-S*2.5,S*0.14,S*0.08); c.fillRect(x+S*0.14,y-S*2.5,S*0.14,S*0.08); } },
@@ -3513,6 +3648,8 @@ function rysujCzesci(X, Y, x0, x1, wid, t){
   for (const q of T.stropy) if (wid(q.x0-3,q.x1+3)) rysujJaskinie(q,X,Y,x0,x1,t);
   for (const q of T.ozdoby) if (q.nora && wid(q.x-4,q.x1+4)) rysujOzdobeGory(q,X,Y,t);      // to, co stoi wewnątrz jaskini
   for (const q of T.suwnice) if (wid(q.x0-6,q.xk+6)){            // tor suwnicy, wózek, liny i magnes
+    if (q.ptak){ const wz=q.czas>=0&&q.czas<q.ile, po=q.czas>=q.ile, od=po?Math.max(0,G.auto.x-q.xk):0, px=q.czas<0?q.x0+7:wz?q.ax:q.xk+od*1.5, py=wz?q.ay+2.5:T.wys(q.czas<0?q.x0+7:q.xk)+6+od*0.7+0.4*Math.sin(t*2);
+      if (q.czas<0) poswiata(X(px),Y(T.wys(px)+0.4),S*2.6,'255,220,90',0.4+0.2*Math.sin(t*6)); if (wz){ c.strokeStyle='#3a1f10'; c.lineWidth=S*0.13; c.beginPath(); for (const d of [-0.5,0.5]){ c.moveTo(X(px+d*0.6),Y(py-0.2)); c.lineTo(X(px+d),Y(py-1.7)); } c.stroke(); } rysujPterodaktyla(c,X(px),Y(py),1.7,t); continue; }
     const g=Math.max(T.wys(q.x0),T.wys(q.xk))+q.h+8, wiezie=q.czas>=0&&q.czas<q.ile, mx=q.czas<0?q.x0+7:wiezie?q.ax:q.xk, my=wiezie?q.ay+1.75:T.wys(q.czas<0?q.x0+7:q.xk)+5.6;
     c.fillStyle='#39445c'; for (const x of [q.x0-3,q.xk+5]){ const y=T.wys(x); c.fillRect(X(x)-S*0.28,Y(g),S*0.56,Y(y)-Y(g)+4); c.fillStyle='#39445c'; } c.fillStyle='#ffd23f'; c.fillRect(X(q.x0-4),Y(g+0.45),X(q.xk+6)-X(q.x0-4),S*0.5); c.fillStyle='#1b2230'; for (let x=q.x0-4;x<q.xk+5;x+=2.4) c.fillRect(X(x),Y(g+0.45),S*0.7,S*0.5);
     c.strokeStyle='#cfd6e2'; c.lineWidth=2.5; c.beginPath(); for (const d of [-0.5,0.5]){ c.moveTo(X(mx+d),Y(g)); c.lineTo(X(mx+d),Y(my)); } c.stroke(); c.fillStyle='#8c96a6'; prostokat(c,X(mx)-S,Y(g+0.1),S*2,S*0.7,S*0.12); c.fill(); poswiata(X(mx),Y(my-0.6),S*(wiezie?2.6:2),wiezie?'120,200,255':'255,210,63',0.45+0.2*Math.sin(t*8)); c.fillStyle='#d8372e'; prostokat(c,X(mx)-S*1.3,Y(my),S*2.6,S*0.42,S*0.1); c.fill(); c.fillStyle='#dfe6f0'; c.fillRect(X(mx)-S*1.3,Y(my-0.4),S*0.6,S*0.2); c.fillRect(X(mx)+S*0.7,Y(my-0.4),S*0.6,S*0.2);
@@ -3692,6 +3829,102 @@ function nocZatoki(ax, ay, kat, t){                 // sztorm: lekki mrok i uko�
   }
   swiatloAuta(ax,ay,kat,0.45); ctx.strokeStyle='rgba(200,230,245,.2)'; ctx.lineWidth=1.3; ctx.beginPath();
   for (let i=0;i<70;i++){ const x=((i*173.3-t*260-G.kam.x*S*0.6)%(W+60)+W+60)%(W+60)-30, y=((i*97.1+t*760)%(H+40))-20; ctx.moveTo(x,y); ctx.lineTo(x-6,y+17); } ctx.stroke();
+}
+// ---------- dolina dinozaurów ----------
+// gładki kształt z punktów; współrzędne w metrach, y w górę (po dinoSkala)
+function gladki(c, P, kol, obrys, gr=0.09){
+  const n=P.length, sr=i=>[(P[i%n][0]+P[(i+1)%n][0])/2,(P[i%n][1]+P[(i+1)%n][1])/2]; c.beginPath(); c.moveTo(...sr(n-1)); for (let i=0;i<n;i++) c.quadraticCurveTo(P[i][0],P[i][1],...sr(i)); c.closePath();
+  if (kol){ c.fillStyle=kol; c.fill(); } if (obrys){ c.strokeStyle=obrys; c.lineWidth=gr; c.stroke(); }
+}
+const dinoSkala=(c,x,y,sk,kier=1,kat=0)=>{ c.save(); c.translate(x,y); c.rotate(-kat); c.scale(S*sk*kier,-S*sk); c.lineJoin='round'; c.lineCap='round'; };
+const kolko=(c,x,y,r,kol)=>{ c.fillStyle=kol; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); };
+function rysujTrexa(c, x, y, t, sk=1, kat=0, sylwetka=null){              // x = czubek pyska, y = ziemia
+  const K=sylwetka||'#7d4a2e', C=sylwetka||'#5c331f', O=sylwetka?null:'#24120a', f=t*9; dinoSkala(c,x-4.7*S*sk,y,sk,1,kat); c.translate(0,0.12*Math.abs(Math.sin(f)));
+  const noga=(q,kol,dx)=>{ const a=Math.sin(q), sx=dx+a*1.2, sy=Math.max(0,Math.cos(q))*0.9; gladki(c,[[dx-0.8,3.2],[dx+0.9,3.2],[dx+0.75+a*0.4,1.7],[sx+0.25,0.9+sy],[sx+0.2,0.3+sy],[sx+1.1,0.05+sy],[sx-0.4,sy],[sx-0.35,0.9+sy],[dx-0.5+a*0.3,1.6]],kol,O); };
+  noga(f+Math.PI,C,-0.3);
+  gladki(c,[[-6.4,3.9+0.3*Math.sin(f*0.5)],[-3.4,3.7],[-1.2,4.4],[0.8,4.7],[1.9,5.9],[2.7,6.7],[3.9,6.6],[4.9,6],[4.8,5.4],[3.4,5.2],[2.6,4.6],[2,3.3],[0.9,2.2],[-0.9,2.1],[-2.8,2.8],[-4.6,3.4]],K,O,0.12);
+  const o=0.35+0.3*Math.abs(Math.sin(f*0.7)); c.save(); c.translate(2.6,5.2); c.rotate(-o); gladki(c,[[0,0.1],[1.3,0.05],[2.1,-0.1],[2,-0.45],[1,-0.6],[0,-0.5]],C,O); if (!sylwetka){ c.fillStyle='#fffbe8'; for (let j=0;j<4;j++){ c.beginPath(); c.moveTo(0.8+j*0.32,-0.05); c.lineTo(0.92+j*0.32,0.32); c.lineTo(1.06+j*0.32,-0.05); c.fill(); } } c.restore();
+  if (!sylwetka){ c.fillStyle='#fffbe8'; for (let j=0;j<5;j++){ c.beginPath(); c.moveTo(3.1+j*0.33,5.42); c.lineTo(3.25+j*0.33,4.95); c.lineTo(3.4+j*0.33,5.45); c.fill(); } kolko(c,3.35,6.15,0.24,'#ffe14a'); kolko(c,3.45,6.13,0.11,'#1a0a04'); kolko(c,4.55,5.95,0.08,'#24120a');
+    c.strokeStyle='#3e2114'; c.lineWidth=0.2; c.beginPath(); for (const u of [-3.2,-2,-0.8,0.4]){ c.moveTo(u,4+u*0.1+0.35); c.lineTo(u+0.2,3.3+u*0.05); } c.stroke(); c.lineWidth=0.14; c.beginPath(); c.moveTo(3,6.62); c.lineTo(3.75,6.3); c.stroke(); }
+  noga(f,K,0.2); gladki(c,[[1.7,3.9],[2.4,3.5],[2.9,3.6],[2.8,3.3],[2.2,3.1],[1.6,3.4]],K,O); c.restore();
+}
+function rysujBrontozaura(c, x, y, sk, kol, kier, t){                       // sylwetka w tle, y = ziemia
+  dinoSkala(c,x,y,sk,kier); const g=Math.sin(t*0.6+x*0.01)*0.4; c.fillStyle=kol; for (const q of [-2.4,-1.5,1.2,2.1]) c.fillRect(q,0,0.75,2.8);
+  gladki(c,[[-9,1.2],[-5,2.6],[-3,4.4],[0,5.1],[2.6,4.6],[4,6.4],[5.2,9+g*0.6],[6.2,10.4+g],[7.6,10.3+g],[7.7,9.7+g],[6.5,9.4+g],[5.7,6.8],[4.4,3.2],[2.6,2],[-2.6,2],[-5,2]],kol); c.restore();
+}
+function rysujPterodaktyla(c, x, y, sk, t, kol='#a8683a', skrz='#d99a5c', obrys='#3a1f10'){
+  dinoSkala(c,x,y,sk); const m=Math.sin(t*7), w=(d,k)=>{ const g=(m*0.8+0.25)*d, X=-0.3+d*0.3; c.fillStyle=k; c.beginPath(); c.moveTo(0.75,0.25); c.quadraticCurveTo(X+0.9,g*2.6,X-0.5,g*4.4); c.lineTo(X-1.5,g*5.2+0.2); c.quadraticCurveTo(X-1.3,g*3,X-1.7,g*1.9); c.quadraticCurveTo(X-1.2,g*1.3,-1.7,0.05); c.closePath(); c.fill(); if (obrys){ c.strokeStyle=obrys; c.lineWidth=0.09; c.stroke(); } };
+  w(0.8,obrys?'#8a5a34':skrz);
+  gladki(c,[[-2.2,0.1],[-0.8,0.4],[0.9,0.45],[1.5,0.75],[1.1,1.35],[2,1.1],[3.4,0.55],[2.1,0.55],[1.6,0.1],[0.6,-0.4],[-0.8,-0.25]],kol,obrys,0.08); if (obrys){ kolko(c,1.85,0.86,0.11,'#fff'); kolko(c,1.88,0.86,0.05,'#111'); }
+  w(1,skrz);
+  c.restore();
+}
+function rysujRaptora(c, x, y, h, t){                                         // wyskakuje z nory przodem do auta
+  c.save(); c.beginPath(); c.rect(x-S*4,y-S*6,S*8,S*6+S*0.1); c.clip(); dinoSkala(c,x,y+(3.4-h)*S,1,-1); const o=0.25+0.2*Math.sin(t*16);
+  gladki(c,[[-0.55,-0.6],[-0.6,1],[-0.35,1.9],[-0.2,2.7],[0.1,3.25],[0.8,3.35],[1.45,3.05],[1.4,2.8],[0.6,2.7],[0.35,2],[0.5,1],[0.45,-0.6]],'#4f8a3a','#17300f'); gladki(c,[[0.1,1.9],[0.3,1],[0.25,-0.5],[0.45,-0.5],[0.5,1]],'#c9d98a');
+  c.save(); c.translate(0.35,2.78); c.rotate(-o); gladki(c,[[0,0.05],[0.6,0],[1,-0.08],[0.9,-0.25],[0.3,-0.3],[0,-0.2]],'#3f7230','#17300f',0.07); c.restore(); c.fillStyle='#fff'; for (let j=0;j<3;j++){ c.beginPath(); c.moveTo(0.7+j*0.2,2.84); c.lineTo(0.78+j*0.2,2.62); c.lineTo(0.88+j*0.2,2.86); c.fill(); }
+  kolko(c,0.45,3.08,0.15,'#ffe14a'); kolko(c,0.5,3.08,0.07,'#111'); c.strokeStyle='#d8402a'; c.lineWidth=0.14; c.beginPath(); for (let j=0;j<5;j++){ c.moveTo(-0.55+j*0.09,1+j*0.45); c.lineTo(-0.85+j*0.09,1.15+j*0.45); } c.stroke();
+  c.strokeStyle='#3f7230'; c.lineWidth=0.18; c.beginPath(); c.moveTo(0.3,1.7); c.lineTo(0.95,1.5); c.lineTo(1.15,1.85); c.stroke(); c.restore(); c.restore();
+}
+function rysujTriceratopsa(c, x, y, a, sz, t){                                // biegnie w lewo, grzbiet ma kształt garbu drogi
+  dinoSkala(c,x,y,1); const f=t*11+x*0.02, h=sz/2, R=u=>a*(1+Math.cos(u*Math.PI*2))/2, O='#2c2620';
+  for (const [q,d] of [[-0.24,0],[-0.17,2],[0.14,3],[0.21,1]]){ c.fillStyle=d%2?'#6a6252':'#595244'; c.strokeStyle=O; c.lineWidth=0.07; const s=Math.sin(f+d*1.6)*0.28; c.beginPath(); c.moveTo(q*sz-0.3,a*0.55); c.lineTo(q*sz+0.3,a*0.55); c.lineTo(q*sz+0.28+s,0); c.lineTo(q*sz-0.34+s,0); c.closePath(); c.fill(); c.stroke(); }
+  c.fillStyle='#857a62'; c.strokeStyle=O; c.lineWidth=0.09; c.beginPath(); for (let u=-0.42;u<=0.501;u+=0.04) c.lineTo(u*sz,R(u)-0.05); for (let u=0.4;u>=-0.42;u-=0.08) c.lineTo(u*sz,Math.max(0.12,R(u)*0.3)); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='rgba(60,50,36,.35)'; for (const [u,v,r] of [[-0.12,0.72,0.3],[0.02,0.6,0.36],[0.14,0.66,0.24]]){ c.beginPath(); c.ellipse(u*sz,a*v,r,r*0.5*Math.min(1,a),0,0,7); c.fill(); }
+  const k=Math.min(1,0.45+a*0.4), g=Math.sin(f)*0.06; c.translate(-h*0.62,a*0.42+g); c.scale(k,k); gladki(c,[[0.5,1.5],[1.1,0.6],[0.9,-0.5],[0,-0.7],[-0.5,0.2],[-0.2,1.2]],'#b5653a',O); gladki(c,[[0.3,0.7],[-0.7,0.75],[-1.7,0.1],[-1.9,-0.45],[-1.1,-0.6],[0.2,-0.5]],'#968a6e',O);
+  c.fillStyle='#fff4d8'; c.strokeStyle=O; c.lineWidth=0.06; for (const P of [[[-0.5,0.7],[-1.7,1.5],[-0.85,0.55]],[[-0.1,0.8],[-1,1.8],[-0.4,0.7]],[[-1.4,0.3],[-1.75,0.85],[-1.65,0.1]]]){ c.beginPath(); P.forEach(q=>c.lineTo(...q)); c.closePath(); c.fill(); c.stroke(); } kolko(c,-0.75,0.22,0.13,'#fff'); kolko(c,-0.8,0.22,0.07,'#111'); c.restore();
+}
+function rysujJajo(x, y, r, obrot){
+  const c=ctx; c.save(); c.translate(x,y); c.rotate(obrot); c.fillStyle='#f1e6c4'; c.strokeStyle='#5d4a2a'; c.lineWidth=Math.max(2,r*0.09); c.beginPath(); c.ellipse(0,0,r*0.99,r*0.86,0,0,7); c.fill(); c.stroke();
+  c.fillStyle='#6fa05a'; for (const [a,b,q] of [[0.5,0.1,0.18],[-0.4,0.35,0.15],[-0.15,-0.45,0.2],[0.3,-0.5,0.1],[-0.65,-0.15,0.11],[0.15,0.5,0.12]]){ c.beginPath(); c.arc(a*r,b*r,q*r,0,7); c.fill(); } c.restore();
+}
+function rysujDino(X, Y, wid, t){
+  const T=G.teren, c=ctx, tt=T.czas; rysujMaszyny(X,Y,wid,t,7);
+  for (const q of T.szyje) if (wid(q.x0-3,q.xk+3)){                                    // brontozaur w dole, szyja pod kołami
+    const dl=q.x1-q.x0, f=u=>q.y+q.h*u*u, O='#1f2f24', N=[], P=[]; c.fillStyle='#4d7a5c'; c.strokeStyle=O; c.lineWidth=S*0.1;
+    c.beginPath(); c.ellipse(X(q.x0+dl*0.2),Y(q.y-5.2),S*Math.min(6,dl*0.34),S*3.1,0,0,7); c.fill(); c.stroke();
+    for (let j=0;j<=16;j++){ const u=j/16, g=1.9-1.25*u+(u<0.2?(0.2-u)*7:0); N.push([X(q.x0+dl*u),Y(f(u))-1]); P.push([X(q.x0+dl*u),Y(f(u)-g)]); } P.reverse();
+    c.fillStyle='#5c9470'; c.beginPath(); for (const z of N) c.lineTo(...z); for (const z of P) c.lineTo(...z); c.closePath(); c.fill(); c.stroke(); c.fillStyle='rgba(25,60,40,.35)'; for (let j=1;j<7;j++){ const u=j/7.5; c.beginPath(); c.ellipse(X(q.x0+dl*u),Y(f(u)-0.55),S*0.42*(1.2-u*0.6),S*0.2,0,0,7); c.fill(); }
+    const a=Math.atan2(q.h*2,dl); dinoSkala(c,X(q.x1),Y(f(1)),1,1,a*0.7); gladki(c,[[-1.6,-0.05],[0,0.02],[0.9,-0.25],[1.25,-0.75],[0.6,-1.15],[-0.4,-1.1],[-1.5,-0.85]],'#5c9470',O); kolko(c,0.1,-0.42,0.19,'#fff'); kolko(c,0.17,-0.44,0.09,'#111'); kolko(c,1,-0.52,0.07,O); c.strokeStyle=O; c.lineWidth=0.08; c.beginPath(); c.moveTo(1.05,-0.88); c.quadraticCurveTo(0.6,-0.78,0.25,-0.92); c.stroke(); c.restore();
+  }
+  for (const q of T.garby) if (wid(q.x0,q.x1)) for (const x of T.garbX(q,tt)){
+    if (x<q.x0+1||x>q.x1-1) continue; const j=Math.min(x-q.x0,q.x1-x)/KROK/8, a=q.a*Math.min(1,j); if (a<0.15) continue;
+    rysujTriceratopsa(c,X(x),Y(q.y),a,q.sz,tt); c.fillStyle='rgba(205,180,130,.5)'; for (let k=0;k<4;k++){ const f=(tt*2+k*0.25)%1; c.globalAlpha=1-f; c.beginPath(); c.arc(X(x+q.sz*0.45+f*2),Y(q.y+0.2+f*0.7),S*(0.2+f*0.35),0,7); c.fill(); } c.globalAlpha=1; }
+  for (const q of T.ramiona) if (wid(q.x-3,q.x+3)){
+    const s=T.mackaStan(q,tt), x=X(q.x), y=Y(q.y); c.fillStyle='#1c120c'; c.beginPath(); c.ellipse(x,y+S*0.08,S*1.05,S*0.24,0,0,7); c.fill(); c.strokeStyle='#7a5a34'; c.lineWidth=S*0.12; c.stroke();
+    if (s.faza===1){ c.fillStyle='rgba(255,90,40,.4)'; c.beginPath(); c.ellipse(x,y,S*1.2,S*0.3,0,0,7); c.fill(); for (const d of [-0.28,0.28]) kolko(c,x+d*S,y-S*0.12,S*0.12,t*7%2<1.5?'#ffe14a':'#5a4a10'); }
+    if (s.h>0.1) rysujRaptora(c,x,y+S*0.1,s.h,tt); }
+  for (const q of T.tlocz) if (wid(q.x-3,q.x+3)){                                      // noga olbrzyma
+    const s=T.prasaStan(q,tt), x=X(q.x), y=Y(q.y+s.h), r=q.r*S; if (s.h>0.1){ c.fillStyle=`rgba(${s.faza===1||s.faza===2?'255,50,40':'10,10,10'},${0.45-0.05*s.h})`; c.beginPath(); c.ellipse(x,Y(q.y)-1,r*1.25,S*0.14,0,0,7); c.fill(); }
+    c.fillStyle='#5f7f86'; c.strokeStyle='#1d2c30'; c.lineWidth=S*0.09; c.beginPath(); c.moveTo(x-r*1.25,-20); c.bezierCurveTo(x-r*1.1,y-r*5,x-r*0.72,y-r*3,x-r*0.95,y-r*0.9); c.quadraticCurveTo(x-r*1.2,y,x-r*0.8,y); c.lineTo(x+r*0.8,y); c.quadraticCurveTo(x+r*1.2,y,x+r*0.95,y-r*0.9); c.bezierCurveTo(x+r*0.72,y-r*3,x+r*1.1,y-r*5,x+r*1.25,-20); c.fill(); c.stroke();
+    c.strokeStyle='rgba(20,40,45,.45)'; c.lineWidth=S*0.07; c.beginPath(); for (const d of [1.3,1.8,2.4,3.2]){ c.moveTo(x-r*0.6,y-r*d); c.quadraticCurveTo(x,y-r*(d-0.25),x+r*0.6,y-r*d); } c.stroke();
+    c.fillStyle='#efe6c8'; c.strokeStyle='#1d2c30'; for (const d of [-0.68,-0.02,0.64]){ c.beginPath(); c.arc(x+d*r,y,r*0.27,Math.PI,0); c.closePath(); c.fill(); c.stroke(); } }
+  for (const q of T.wahadla) if (wid(q.px-9,q.px+9) && q.y<1e4 && q.y!==99){           // kłoda na lianach
+    const px=X(q.px), py=Y(q.py), x=X(q.x), y=Y(q.y), r=q.r*S; c.strokeStyle='rgba(255,230,120,.4)'; c.lineWidth=2; c.setLineDash([6,8]); c.beginPath(); c.arc(px,py,(q.dl+q.r)*S,Math.PI/2-1.25,Math.PI/2+1.25); c.stroke(); c.setLineDash([]);
+    c.strokeStyle='#4a3420'; c.lineWidth=S*0.55; c.beginPath(); c.moveTo(px-S*5,py-S*0.9); c.quadraticCurveTo(px,py-S*0.1,px+S*5,py-S*1.1); c.stroke(); for (const d of [-0.4,0.4]){ c.strokeStyle='#4f8a3a'; c.lineWidth=S*0.13; c.beginPath(); c.moveTo(px+d*S*0.6,py); c.quadraticCurveTo((px+x)/2+d*S*0.9,(py+y)/2,x+d*r,y); c.stroke(); }
+    c.fillStyle='#5fa045'; for (let k=1;k<6;k++){ c.beginPath(); c.ellipse(px+(x-px)*k/6+S*0.2,py+(y-py)*k/6,S*0.2,S*0.09,0.6,0,7); c.fill(); } rysujKlode(x,y,r,0); }
+}
+function tloDino(kx, ky){
+  const c=ctx, t=performance.now()/1000, cz=G&&G.teren.czesc?G.teren.czesc(G.auto.x).id:'', goraco=cz==='wulkan'||cz==='zaglada', sx=W*0.24, sy=H*0.3;
+  poswiata(sx,sy,H*0.5,'255,232,170',0.6); kolko(c,sx,sy,H*0.08,'#fff2c8');
+  if (cz==='zaglada') for (let i=0;i<5;i++){ const f=(t*(0.16+i*0.03)+i*0.37)%1, x=W*(0.25+i*0.2)-f*W*0.35, y=f*H*0.75-20; const g=c.createLinearGradient(x,y,x+90,y-130); g.addColorStop(0,'rgba(255,200,90,.95)'); g.addColorStop(1,'rgba(255,60,20,0)'); c.strokeStyle=g; c.lineWidth=9; c.beginPath(); c.moveTo(x,y); c.lineTo(x+90,y-130); c.stroke(); kolko(c,x,y,7,'#fff0b0'); }
+  { const par=0.03, y=H*0.66, h=H*0.42, L=W+h*2.8, x=((W*0.7+h*1.4-kx*S*par*0.4)%L+L)%L-h*1.4; for (let j=0;j<8;j++){ const f=(t*0.05+j/8)%1; c.fillStyle=`rgba(${goraco?'70,40,44':'110,100,110'},${0.5*(1-f)})`; c.beginPath(); c.arc(x+f*110+Math.sin(j*3)*14,y-h-f*H*0.26,14+f*46,0,7); c.fill(); }      // wulkan
+    c.fillStyle='#4a5a6e'; c.beginPath(); c.moveTo(x-h*1.25,y); c.quadraticCurveTo(x-h*0.35,y-h*0.35,x-h*0.16,y-h); c.lineTo(x-h*0.05,y-h*0.94); c.lineTo(x+h*0.06,y-h*0.97); c.lineTo(x+h*0.16,y-h); c.quadraticCurveTo(x+h*0.4,y-h*0.35,x+h*1.3,y); c.fill();
+    poswiata(x,y-h,h*0.5,'255,110,40',goraco?0.9:0.45); c.strokeStyle=goraco?'#ff7a2a':'rgba(255,120,50,.7)'; c.lineCap='round'; for (const [d,l,g] of [[-0.05,0.55,6],[0.08,0.35,5]]){ c.lineWidth=g; c.beginPath(); c.moveTo(x+d*h,y-h*0.96); c.quadraticCurveTo(x+d*h*3,y-h*(1-l*0.5),x+d*h*2.4,y-h*(1-l)); c.stroke(); } c.lineCap='butt'; }
+  for (let i=0;i<4;i++) rysujPterodaktyla(c,((i*W*0.31+t*(16+i*4)-kx*1.2)%(W+200)+W+200)%(W+200)-100,H*(0.12+0.07*(i%3))+Math.sin(t+i)*8,(10+i*2)/S,t*0.5+i,'rgba(40,46,60,.8)','rgba(40,46,60,.8)',null);
+  [[0.06,0.66,'#5f8f7a',520],[0.13,0.78,'#38684f',430],[0.26,0.91,'#1c4030',300]].forEach(([par,baza,kol,od],n)=>{
+    const prz=kx*S*par, y0=H*baza+Math.max(-H*0.05,Math.min(H*0.05,ky*S*par*0.12)); c.fillStyle=kol;
+    for (let i=Math.floor(prz/od)-1;i<(prz+W)/od+1;i++){ const x=i*od+od*0.5-prz, r=Math.abs(szum(i*2.7,51+n));
+      if (n<2 && (i+n)%2===0) rysujBrontozaura(c,x,y0+6,H*(n?0.026:0.017)/S,kol,i%4<2?1:-1,t+i);
+      for (let j=0;j<(n<2?3:4);j++){ const a=x+(j-1.5)*od*0.24+r*30, h=H*(0.1+0.05*n)*(0.7+0.5*Math.abs(szum(i*3+j*1.7,61))); c.strokeStyle=kol; c.lineWidth=3+n*3; c.beginPath(); c.moveTo(a,y0+8); c.quadraticCurveTo(a+h*0.05,y0-h*0.5,a+h*0.16,y0-h); c.stroke(); c.lineWidth=2+n*2; c.fillStyle=kol; for (const k of [-2.9,-2.3,-1.57,-0.8,-0.2]){ c.beginPath(); c.moveTo(a+h*0.16,y0-h); c.quadraticCurveTo(a+h*0.16+Math.cos(k)*h*0.3,y0-h+Math.sin(k)*h*0.3-h*0.08,a+h*0.16+Math.cos(k)*h*0.5,y0-h+Math.sin(k)*h*0.22+h*0.1); c.stroke(); } } }
+    c.fillStyle=kol; c.beginPath(); c.moveTo(0,H); for (let x=0;x<=W+16;x+=16) c.lineTo(x,y0+szum((x+prz)/60,71+n)*H*0.03-Math.abs(Math.sin((x+prz)/(24+n*8)))*H*0.012); c.lineTo(W,H); c.fill();
+    const m=c.createLinearGradient(0,y0-H*0.08,0,y0+H*0.12); m.addColorStop(0,'rgba(255,236,190,0)'); m.addColorStop(1,'rgba(255,236,190,.16)'); c.fillStyle=m; c.fillRect(0,y0-H*0.08,W,H*0.3);
+  });
+}
+function nocDino(ax, ay, kat, t){                     // pyłki w dżungli, popiół i iskry pod wulkanem
+  const T=G.teren, id=T.czesc(G.auto.x).id, goraco=id==='wulkan'||id==='zaglada'; swiatloAuta(ax,ay,kat,goraco?0.45:0.25);
+  for (let i=0;i<46;i++){ const x=((i*173.3-G.kam.x*S*0.5+Math.sin(t+i)*20)%W+W)%W, y=((i*97.1+(goraco?t*(14+i%7*6):Math.sin(t*0.6+i)*30))%H+H)%H; c4(i,x,y); }
+  function c4(i,x,y){ ctx.fillStyle=goraco?(i%4?'rgba(200,188,184,.55)':'rgba(255,150,50,.95)'):`rgba(240,255,190,${0.25+0.3*Math.sin(t*1.6+i)})`; ctx.fillRect(x,y,i%3+1.2,i%3+1.2); }
 }
 // ---------- upiorny lunapark ----------
 const LAMPKI=['#ff5a6a','#ffd166','#6fe3ff','#8ef08e'];
@@ -3892,7 +4125,7 @@ function nocPuszczy(ax, ay, kat, t){
   ctx.globalAlpha=1;
 }
 
-const TLA={ kanion:tloKanionu, huta:tloHuty, orbita:tloOrbity, lunapark:tloLunaparku, zatoka:tloZatoki, gora:tloGory };
+const TLA={ kanion:tloKanionu, huta:tloHuty, orbita:tloOrbity, lunapark:tloLunaparku, zatoka:tloZatoki, gora:tloGory, dino:tloDino };
 function tlo(poz, kx, ky){
   rysujTlo(poz,kx,ky); if (!G || !G.teren.czesc) return;           // odcień nieba danej części trasy
   const c=ctx, q=G.teren.czesc(G.auto.x); G.nieboG=G.nieboG||{}; for (const z of G.teren.P.czesci) if (z.niebo){ const a=G.nieboG[z.id]=(G.nieboG[z.id]||0)+((z===q?1:0)-(G.nieboG[z.id]||0))*0.03; if (a>0.02){ c.globalAlpha=a; c.fillStyle=z.niebo; c.fillRect(0,0,W,H); c.globalAlpha=1; } }
@@ -4446,7 +4679,7 @@ function rysuj(dt){
   rysujAuto(ctx, G.p, A.kola.map(q=>q.sc), A.kola.map(q=>q.obrot), Object.keys(G.cz),
     {kat:A.kola[1].kat, pochyl:G.pochyl, turbo:G.turbo, boost:G.boost.czas>0, skrzydla:G.skrzydla||0, lot:!A.kola.some(q=>q.naZiemi)});
   ctx.restore(); ctx.globalAlpha=1;
-  if (poz.odcinki) ({puszcza:nocPuszczy,przelecz:nocPrzeleczy,kanion:nocPrzeleczy,lunapark:nocLunaparku,zatoka:nocZatoki,gora:pogodaGory}[poz.styl]||nocHuty)(X(A.x),Y(A.y),A.a,t);
+  if (poz.odcinki) ({puszcza:nocPuszczy,przelecz:nocPrzeleczy,kanion:nocPrzeleczy,lunapark:nocLunaparku,zatoka:nocZatoki,gora:pogodaGory,dino:nocDino}[poz.styl]||nocHuty)(X(A.x),Y(A.y),A.a,t);
   if (T.czesc && poz.styl!=='gora') ciemnoscJaskin(X(A.x),Y(A.y),A.a);
   if (G.cz.magnes){
     ctx.strokeStyle='rgba(230,57,70,.35)'; ctx.lineWidth=2; ctx.setLineDash([6,10]); ctx.lineDashOffset=t*30;
@@ -4660,6 +4893,9 @@ function listaPoziomow(){
         c.fillStyle='#000'; c.beginPath(); c.arc(168,62,44,0,7); c.fill();
       } else if (p.styl==='gora'){
         for (const [x,h,a] of [[70,96,80],[270,106,90],[168,60,80]]){ c.fillStyle='#6d879f'; c.beginPath(); c.moveTo(x-a,126); c.lineTo(x,126-h); c.lineTo(x+a,126); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.moveTo(x-a*0.3,126-h*0.7); c.lineTo(x,126-h); c.lineTo(x+a*0.3,126-h*0.7); c.lineTo(x+a*0.1,126-h*0.76); c.lineTo(x-a*0.08,126-h*0.62); c.fill(); }
+      } else if (p.styl==='dino'){
+        c.fillStyle='#4a5a6e'; c.beginPath(); c.moveTo(196,126); c.quadraticCurveTo(248,88,256,28); c.lineTo(282,28); c.quadraticCurveTo(292,88,336,126); c.fill(); c.fillStyle='#ff7a2a'; c.fillRect(256,26,26,6); c.fillRect(264,30,6,34); for (const [x,y,r] of [[270,14,10],[284,6,12],[300,2,13]]) kolko(c,x,y,r,'rgba(90,80,90,.6)');
+        const s=S; S=1; rysujBrontozaura(c,66,124,8.4,'#1c4030',1,0); rysujPterodaktyla(c,214,34,8,0.4,'#2a3340','#2a3340',null); S=s;
       } else if (p.styl==='zatoka'){
         c.fillStyle='#ffd9a0'; c.beginPath(); c.arc(276,60,22,0,7); c.fill(); c.fillStyle='#1d4f62'; c.fillRect(0,92,336,40);
         c.fillStyle='#10202a'; c.beginPath(); c.moveTo(18,78); c.lineTo(110,78); c.lineTo(94,102); c.lineTo(32,102); c.fill(); c.fillRect(60,18,4,62); c.beginPath(); c.moveTo(40,26); c.lineTo(86,26); c.quadraticCurveTo(96,46,84,64); c.lineTo(42,64); c.quadraticCurveTo(50,46,40,26); c.fill();

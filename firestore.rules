@@ -11,7 +11,7 @@ service cloud.firestore {
     }
     function moj(gracz) { return request.auth != null && request.auth.uid == gracz; }
     function znana(mapa) {
-      return mapa in ['wzgorza','pustynia','zima','ksiezyc','wulkan','puszcza','przelecz','kanion','huta','orbita','lunapark','zatoka','gora'];
+      return mapa in ['wzgorza','pustynia','zima','ksiezyc','wulkan','puszcza','przelecz','kanion','huta','orbita','lunapark','zatoka','gora','dino'];
     }
     function poprawny() {
       let d = request.resource.data;
